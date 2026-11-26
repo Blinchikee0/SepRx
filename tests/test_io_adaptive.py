@@ -47,3 +47,17 @@ def test_eig_positive_and_scheduler_decisions():
     assert sch.should_probe(fc, [], [], [], 0.0, None)["probe"]          # baseline phase
     assert not sch.should_probe(fc, list(t), list(k), [0.03] * 10, 10.5, 10.0)["probe"]   # min gap
     assert sch.should_probe(fc, list(t), list(k), [0.03] * 10, 14.0, 10.0)["probe"]       # max gap
+
+
+def test_mimic_pipeline_on_synthetic_tables():
+    import pytest
+    pd = pytest.importorskip("pandas")
+    from seprx.data.mimic import evaluate, hourly_vitals, run_study, shock_onsets, synthetic_mimic
+    stays, long, s3, vaso, lac = synthetic_mimic(40, seed=1)
+    onset = shock_onsets(s3, vaso, lac, stays)
+    assert len(onset) > 5
+    vit = hourly_vitals(long, stays)
+    study = run_study(vit, onset, leads=(0, 12))
+    assert {"shock", "lead_h"} <= set(study.columns) and study["shock"].nunique() == 2
+    res = evaluate(study)
+    assert ((res["auroc"] >= 0) & (res["auroc"] <= 1)).all()

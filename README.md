@@ -25,7 +25,8 @@ SepRx — исследовательская реализация концепц
 | Результаты | [docs/06_results.md](docs/06_results.md) | 8 вычислительных экспериментов + тесты прошивки |
 | Сборка | [docs/07_build_guide.md](docs/07_build_guide.md) | от нуля до первого измерения τ_rec |
 | Валидация | [docs/08_validation_ethics.md](docs/08_validation_ethics.md) | фазы, этика, подача на конкурс |
-| Железо | [hardware/](hardware/) | BOM (3 шт.), параметрический CAD → STL + чертежи A3 (PDF), схема, энергобюджет |
+| Шаг 1: MIMIC-IV | [docs/09_step1_mimic.md](docs/09_step1_mimic.md) | пассивная базовая линия на реальных данных ОРИТ: SQL, запуск, оценка |
+| Железо | [hardware/](hardware/) | BOM (3 шт.), параметрический CAD → STL + чертежи A3 (PDF), электрические схемы, энергобюджет |
 | Прошивка | [firmware/bench_esp32/](firmware/bench_esp32/) | ESP32-S3: автомат VOT, онлайн-осциллометрия, NIRS на ADS1256, хост-тесты |
 | Код | [seprx/](seprx/) | Python-пакет (numpy/scipy; torch — опционально) |
 
@@ -71,6 +72,7 @@ ml/         latent_sde, set_transformer, contrastive (SimCLR), endotype_net     
 filtering/  particle filter
 pipeline/   closed_loop: монитор, ImmunoChip-анализатор, экран врача
 io/         bench: логгер и разбор данных стенда
+data/       mimic: Шаг 1 — когорта Sepsis-3, начало шока, пассивные индикаторы, AUROC по упреждению
 ```
 
 ## Статус и ограничения

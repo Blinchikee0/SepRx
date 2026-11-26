@@ -1,0 +1,26 @@
+{
+ "n_stays": 160,
+ "n_shock": 58,
+ "best_by_lead": {
+  "0": {
+   "indicator": "hr_var",
+   "auroc": 0.871027721433401
+  },
+  "6": {
+   "indicator": "hr_var",
+   "auroc": 0.7126436781609194
+  },
+  "12": {
+   "indicator": "hr_ar1rob",
+   "auroc": 0.640625
+  },
+  "24": {
+   "indicator": "spo2_var",
+   "auroc": 0.6062259306803595
+  },
+  "36": {
+   "indicator": "rr_var",
+   "auroc": 0.6328320802005012
+  }
+ }
+}
