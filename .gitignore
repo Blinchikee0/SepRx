@@ -11,6 +11,6 @@ dist/
 *.exe
 *.log.tmp
 # raw recordings and any patient data never go to git
-data/
+/data/
 *.session.csv
 session*.csv
