@@ -85,6 +85,47 @@ def farrell_reflectance(rho_cm: np.ndarray, mua: float, musp: float, n: float = 
     return (t1 + t2) / (4.0 * np.pi)
 
 
+def green_semi_infinite(pts: np.ndarray, src_xy: Tuple[float, float], mua: float, musp: float,
+                        n: float = 1.4) -> np.ndarray:
+    """CW diffusion Green's function in a semi-infinite medium (extrapolated boundary).
+
+    Isotropic source at depth z0 = 1/mu_s' under the surface point src_xy, image source at
+    -(z0 + 2 zb).  pts: (..., 3) array of (x, y, z) in cm with z >= 0 pointing into tissue.
+    """
+    mut = mua + musp
+    D = 1.0 / (3.0 * mut)
+    z0 = 1.0 / mut
+    zb = 2.0 * _boundary_A(n) * D
+    mueff = np.sqrt(mua / D)
+    dx = pts[..., 0] - src_xy[0]
+    dy = pts[..., 1] - src_xy[1]
+    r1 = np.sqrt(dx**2 + dy**2 + (pts[..., 2] - z0) ** 2) + 1e-6
+    r2 = np.sqrt(dx**2 + dy**2 + (pts[..., 2] + z0 + 2 * zb) ** 2) + 1e-6
+    return (np.exp(-mueff * r1) / r1 - np.exp(-mueff * r2) / r2) / (4 * np.pi * D)
+
+
+def pmdf(pts: np.ndarray, rho_cm: float, mua: float, musp: float, n: float = 1.4) -> np.ndarray:
+    """Photon measurement density function (sensitivity of -ln R to a local absorption change).
+
+    By reciprocity PMDF(r) ∝ G(r; source) · G(r; detector) — the classic 'banana'.
+    Normalised to unit integral over the supplied grid.
+    """
+    s = green_semi_infinite(pts, (0.0, 0.0), mua, musp, n) * green_semi_infinite(pts, (rho_cm, 0.0), mua, musp, n)
+    s = np.clip(s, 0, None)
+    return s / s.sum()
+
+
+def depth_profile(rho_cm: float, mua: float = 0.2, musp: float = 8.0, z_max: float = 3.0, dz: float = 0.025,
+                  half_width: float = 2.0, dxy: float = 0.1) -> Tuple[np.ndarray, np.ndarray]:
+    """Fraction of the PMDF per depth slice (integrated over x, y)."""
+    x = np.arange(-1.0, rho_cm + 1.0 + 1e-9, dxy)
+    y = np.arange(-half_width, half_width + 1e-9, dxy)
+    z = np.arange(dz / 2, z_max, dz)
+    X, Y, Z = np.meshgrid(x, y, z, indexing="ij")
+    P = pmdf(np.stack([X, Y, Z], -1), rho_cm, mua, musp)
+    return z, P.sum(axis=(0, 1))
+
+
 @dataclass(frozen=True)
 class OptodeGeometry:
     rho1_cm: float = 1.5

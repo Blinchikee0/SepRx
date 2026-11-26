@@ -1,0 +1,11 @@
+{
+ "n_eval_cal": 247,
+ "n_eval_test": 254,
+ "nominal": 0.8,
+ "raw_bayes_coverage": 0.6850393700787402,
+ "cqr_coverage": 0.8661417322834646,
+ "cqr_margin_h": 2.799999999999997,
+ "raw_median_width_h": 47.5,
+ "cqr_median_width_h": 53.099999999999994,
+ "median_abs_error_q50_h": 18.575000000000003
+}

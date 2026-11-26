@@ -19,6 +19,10 @@ flowchart LR
 Тревога запускает **забор крови**, а не лечение. Экран врача показывает числа с неопределённостью и
 **никаких рекомендаций** (`seprx/pipeline/closed_loop.py::doctor_screen_text`).
 
+## Физика одного измерения
+
+![how it works](figures/how_it_works.png)
+
 ## Один VOT-цикл (≈ 4–5 минут)
 
 ```mermaid

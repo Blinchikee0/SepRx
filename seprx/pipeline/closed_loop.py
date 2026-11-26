@@ -38,7 +38,11 @@ class MonitorState:
 class SepRxMonitor:
     def __init__(self, forecaster: Optional[TippingForecaster] = None, cusum: Optional[BaselineCUSUM] = None,
                  alarm_H: float = 12.0, alarm_p: float = 0.5, horizons=(6.0, 12.0, 24.0),
-                 consistency: ConsistencyMonitor = ConsistencyMonitor(), check_consistency: bool = True):
+                 consistency: ConsistencyMonitor = ConsistencyMonitor(), check_consistency: bool = True,
+                 ttt_cqr_margin_h: float = 2.8):
+        # CQR margin (h) that conformalises the 10-90 % time-to-tipping interval (experiment 9);
+        # re-estimate it on your own calibration data before trusting the displayed interval.
+        self.ttt_margin = ttt_cqr_margin_h
         self.check_consistency = check_consistency
         self.fc = forecaster or TippingForecaster()
         self.cusum = cusum or BaselineCUSUM()
@@ -94,7 +98,8 @@ class SepRxMonitor:
             post = self.fc.posterior(np.array(self.T), np.array(self.K), np.array(self.S), t_h)
             self.posterior = post
             st.p_tip = {H: post.p_tip_within(H) for H in self.horizons}
-            st.ttt_q = post.time_to_tip_quantiles((0.1, 0.5, 0.9))
+            q = post.time_to_tip_quantiles((0.1, 0.5, 0.9))
+            st.ttt_q = np.array([q[0] - self.ttt_margin, q[1], q[2] + self.ttt_margin])
             st.p_no_tip = post.p_no_tip
         reasons = []
         if st.cusum.get("alarm"):
@@ -137,7 +142,8 @@ def doctor_screen_text(mon: SepRxMonitor, rep: Optional[EndotypeReport] = None) 
         lines.append(f"tau_rec (last valid): {1 / mon.K[-1]:.1f} s   (baseline {1 / np.mean(mon.K[:4]):.1f} s)")
     if st.p_tip:
         lines.append("P(tipping within 6/12/24 h): " + " / ".join(f"{st.p_tip[h]:.2f}" for h in mon.horizons))
-        lines.append(f"time-to-tipping 10-50-90%: {st.ttt_q[0]:.1f} / {st.ttt_q[1]:.1f} / {st.ttt_q[2]:.1f} h"
+        lines.append(f"time-to-tipping, conformal 80% interval [{max(st.ttt_q[0], 0):.1f}, {st.ttt_q[2]:.1f}] h, "
+                     f"median {st.ttt_q[1]:.1f} h (wide by design: trust P(within H) more than the point value)"
                      f"   P(no tipping) = {st.p_no_tip:.2f}")
     if st.consistency and not st.consistency.get("consistent", True):
         lines.append("!! " + st.consistency["message"])
