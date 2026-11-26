@@ -1,0 +1,16 @@
+ref,item,part / spec,qty,approx_usd_each,notes
+OPT1,Microscope frame,OpenFlexure Microscope (3D-printed open-source) or a used inverted microscope,1,150,zone A imaging; 20x objective
+OPT2,Objective,20x / NA 0.4 plan achromat,1,120,
+CAM1,Camera (prototype),Raspberry Pi Global Shutter Camera (IMX296) with cropped ROI + strobe,1,50,lower flow speed so each cell is caught in several frames
+CAM2,Camera (target),USB3 machine-vision camera with IMX287-class sensor (>2000 fps in narrow ROI),1,600,check ROI frame-rate in the datasheet
+LED1,Strobe,high-power LED + MOSFET driver for 1-5 us pulses,1,15,freezes motion of cells in the constriction
+CPU,Compute,Raspberry Pi 5 (8 GB) or NVIDIA Jetson Orin Nano,1,120,on-device CNN + Set Transformer; video never leaves the reader
+POT,Potentiostat,PalmSens EmStat Pico (OEM; SWV) or open-source Rodeostat,1,300,square-wave voltammetry at 2 frequencies (KDM)
+FLOW,Flow control,open-source syringe pump (e.g. Poseidon) or pressure controller (pump + proportional valve + sensor),1,150,
+TEC,Thermal,20 x 20 mm Peltier + 10k NTC + H-bridge (DRV8871) + Al spreader,1,20,37.0 +/- 0.2 C PID
+DOCK,Reader dock,hardware/cad/stl/reader_dock.stl + 8 pogo pins + O-rings 2.5x1,1,15,
+DISP,Display,7 inch touch display,1,60,
+FRAME,Frame,2020 aluminium extrusion + 3 mm Al panels (300 x 250 x 200),1,80,
+CHIP-A,Constriction chiplet (prototype),PDMS on glass from SU-8 master (15 um constriction; outsourced photolithography),10,20,partner lab / microfluidics foundry; not printable
+CHIP-B,Electrodes,screen-printed gold electrodes (e.g. Metrohm DropSens 220AT) for early E-AB work,20,5,
+REAG,Reagents (LAB ONLY),thiol- and methylene-blue-modified aptamer; 6-mercapto-1-hexanol; LPS E. coli O111:B4; anti-ferritin antibody; ferritin + TNF ELISA kits for reference,1,1500,BSL-2 lab + ethics approval for human blood; never at home

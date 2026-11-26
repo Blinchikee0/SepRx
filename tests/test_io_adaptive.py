@@ -1,0 +1,49 @@
+import numpy as np
+
+from seprx.ews.adaptive import ProbeScheduler, expected_information_gain
+from seprx.ews.tipping import TippingForecaster
+from seprx.io.bench import cycles, parse
+from seprx.physio.nirs import TissueOptics, detector_intensities
+from seprx.physio.microvascular import MicrovascularParams, VOTProtocol, vot_curve
+
+
+def _write_fake_log(path):
+    """Synthesise a firmware log of one complete VOT cycle (10 Hz NIRS frames)."""
+    pr = VOTProtocol()
+    p = MicrovascularParams()
+    t = pr.time()
+    s = vot_curve(t, p, pr.t_occ, pr.t_rel)
+    t0 = 5000
+    lines = [f"E,{t0},PHASE,BASELINE,,target=0,sbp=0,map=0"]
+    lines.append(f"E,{t0 + int(1000 * pr.t_occ)},PHASE,HOLD,,target=150,sbp=120,map=93")
+    lines.append(f"E,{t0 + int(1000 * pr.t_rel)},PHASE,DEFLATE,,target=150,sbp=120,map=93")
+    for ti, si in zip(t, s):
+        I = detector_intensities(TissueOptics(sto2=float(si))) * 1000
+        lines.append(f"N,{t0 + int(1000 * ti)},{I[0, 0]:.0f},{I[0, 1]:.0f},{I[1, 0]:.0f},{I[1, 1]:.0f},10,10,0,2000")
+        lines.append(f"P,{t0 + int(1000 * ti)},0.0,{2 if ti < pr.t_occ else 6}")
+    lines.append(f"E,{t0 + int(1000 * pr.duration) + 10},PHASE,DONE,,target=150,sbp=120,map=93")
+    path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def test_bench_log_roundtrip(tmp_path):
+    f = tmp_path / "s.csv"
+    _write_fake_log(f)
+    log = parse(str(f))
+    recs = cycles(log)
+    assert len(recs) == 1
+    r = recs[0]
+    assert abs(r.t_occ - 60.0) < 0.2 and abs(r.t_rel - 120.0) < 0.2
+    assert np.nanmax(np.abs(np.diff(r.sto2))) < 0.05
+
+
+def test_eig_positive_and_scheduler_decisions():
+    fc = TippingForecaster()
+    rng = np.random.default_rng(0)
+    t = np.arange(10.0)
+    k = 0.07 * np.exp(0.05 * rng.standard_normal(10))
+    r = expected_information_gain(fc, t, k, np.full(10, 0.03), t_now=10.0)
+    assert 0 <= r["EIG"] < 0.7 and 0 <= r["P"] <= 1
+    sch = ProbeScheduler()
+    assert sch.should_probe(fc, [], [], [], 0.0, None)["probe"]          # baseline phase
+    assert not sch.should_probe(fc, list(t), list(k), [0.03] * 10, 10.5, 10.0)["probe"]   # min gap
+    assert sch.should_probe(fc, list(t), list(k), [0.03] * 10, 14.0, 10.0)["probe"]       # max gap

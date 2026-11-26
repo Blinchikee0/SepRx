@@ -1,0 +1,212 @@
+r"""Latent neural SDE with control input and a per-sequence static latent.
+
+Generative model (prior), for one VOT cycle:
+
+    w   ~ N(0, I)                          slowly varying patient state for this cycle
+    z_0 ~ N(0, I)
+    dz  = f_theta(z, u_t, w) dt + diag(g_theta) dW_t        u_t: cuff occlusion (control)
+    y_t ~ N(C z_t + d, diag(sigma^2))
+
+Variational posterior (Li, Wong, Chen & Duvenaud, AISTATS 2020):
+
+    q(w), q(z_0)  from a GRU encoder run backwards over (y, u)
+    dz  = h_phi(z, u_t, w, c_t) dt + diag(g_theta) dW_t    (same diffusion!)
+
+Because both SDEs share the diffusion, Girsanov gives the path KL
+
+    KL = E_q ∫ 1/2 || (h_phi - f_theta) / g_theta ||^2 dt
+
+ELBO = E_q[ sum_t log p(y_t | z_t) ] - KL_path - KL(q(z_0)||p) - KL(q(w)||p).
+
+Resilience read-out.  For a cycle with posterior mean w*, find the resting fixed
+point z* : f_theta(z*, u=0, w*) = 0 (Newton), then
+
+    lambda_1 = max Re eig( ∂f_theta/∂z |_{z*, u=0, w*} )
+
+— the learned analogue of the systemic eigenvalue in the SEPSIS-λ theory.  The
+network is trained to reconstruct *dynamics under a known input*, never to
+classify sepsis, which is what makes the read-out portable across hospitals.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Optional
+
+import numpy as np
+import torch
+from torch import nn
+
+
+def mlp(i, o, h=64, depth=2, act=nn.Tanh):
+    layers, d = [], i
+    for _ in range(depth):
+        layers += [nn.Linear(d, h), act()]
+        d = h
+    layers.append(nn.Linear(d, o))
+    return nn.Sequential(*layers)
+
+
+@dataclass
+class LatentSDEConfig:
+    obs_dim: int = 1
+    u_dim: int = 1
+    z_dim: int = 2
+    w_dim: int = 2
+    ctx_dim: int = 16
+    hidden: int = 64
+    dt: float = 0.1          # model time units per sample
+
+
+class LatentSDE(nn.Module):
+    def __init__(self, cfg: LatentSDEConfig = LatentSDEConfig()):
+        super().__init__()
+        self.cfg = c = cfg
+        self.encoder = nn.GRU(c.obs_dim + c.u_dim, c.ctx_dim, batch_first=True)
+        self.q_head = nn.Linear(c.ctx_dim, 2 * (c.z_dim + c.w_dim))
+        self.f = mlp(c.z_dim + c.u_dim + c.w_dim, c.z_dim, c.hidden)
+        self.h = mlp(c.z_dim + c.u_dim + c.w_dim + c.ctx_dim, c.z_dim, c.hidden)
+        self.log_g = nn.Parameter(torch.full((c.z_dim,), -2.0))
+        self.dec = nn.Linear(c.z_dim, c.obs_dim)
+        self.log_sigma = nn.Parameter(torch.full((c.obs_dim,), -3.0))
+
+    # ------------------------------------------------------------------ parts
+    def g(self):
+        return torch.exp(self.log_g)
+
+    def drift_prior(self, z, u, w):
+        return self.f(torch.cat([z, u, w], -1))
+
+    def encode(self, y, u):
+        """y: (B,T,obs), u: (B,T,u) -> ctx (B,T,ctx), q params for z0 and w."""
+        x = torch.cat([y, u], -1).flip(1)
+        ctx, hT = self.encoder(x)
+        ctx = ctx.flip(1)
+        stats = self.q_head(hT[-1])
+        zd, wd = self.cfg.z_dim, self.cfg.w_dim
+        mz, lz, mw, lw = torch.split(stats, [zd, zd, wd, wd], -1)
+        return ctx, (mz, lz.clamp(-8, 4)), (mw, lw.clamp(-8, 4))
+
+    # ------------------------------------------------------------------- ELBO
+    def elbo(self, y, u, n_samples: int = 1, kl_weight: float = 1.0):
+        B, T, _ = y.shape
+        dt = self.cfg.dt
+        ctx, (mz, lz), (mw, lw) = self.encode(y, u)
+        y_r = y.repeat(n_samples, 1, 1)
+        u_r = u.repeat(n_samples, 1, 1)
+        ctx_r = ctx.repeat(n_samples, 1, 1)
+        z = mz.repeat(n_samples, 1) + torch.exp(0.5 * lz).repeat(n_samples, 1) * torch.randn(B * n_samples, self.cfg.z_dim)
+        w = mw.repeat(n_samples, 1) + torch.exp(0.5 * lw).repeat(n_samples, 1) * torch.randn(B * n_samples, self.cfg.w_dim)
+        g = self.g()
+        sig = torch.exp(self.log_sigma)
+        loglik = 0.0
+        path_kl = 0.0
+        for t in range(T):
+            mu_y = self.dec(z)
+            loglik = loglik + (-0.5 * ((y_r[:, t] - mu_y) / sig) ** 2 - torch.log(sig) - 0.5 * np.log(2 * np.pi)).sum(-1)
+            if t == T - 1:
+                break
+            fz = self.drift_prior(z, u_r[:, t], w)
+            hz = self.h(torch.cat([z, u_r[:, t], w, ctx_r[:, t]], -1))
+            path_kl = path_kl + 0.5 * (((hz - fz) / g) ** 2).sum(-1) * dt
+            z = z + hz * dt + g * np.sqrt(dt) * torch.randn_like(z)
+        kl0 = 0.5 * (torch.exp(lz) + mz**2 - 1 - lz).sum(-1)
+        klw = 0.5 * (torch.exp(lw) + mw**2 - 1 - lw).sum(-1)
+        elbo = loglik.view(n_samples, B).mean(0) - kl_weight * (path_kl.view(n_samples, B).mean(0) + kl0 + klw)
+        return elbo.mean(), {"loglik": float(loglik.detach().mean()), "path_kl": float(path_kl.detach().mean()),
+                             "kl0": float(kl0.detach().mean()), "klw": float(klw.detach().mean())}
+
+    # ------------------------------------------------------------- read-outs
+    @torch.no_grad()
+    def posterior_w(self, y, u):
+        _, _, (mw, lw) = self.encode(y, u)
+        return mw, torch.exp(0.5 * lw)
+
+    @torch.no_grad()
+    def posterior_path(self, y, u):
+        """Deterministic (noise-free) posterior mean path z_t, plus posterior mean w. y,u: (B,T,·)."""
+        ctx, (mz, _), (mw, _) = self.encode(y, u)
+        z, zs = mz, [mz]
+        for t in range(y.shape[1] - 1):
+            z = z + self.h(torch.cat([z, u[:, t], mw, ctx[:, t]], -1)) * self.cfg.dt
+            zs.append(z)
+        return torch.stack(zs, 1), mw
+
+    def local_eigenvalues(self, z_path: torch.Tensor, w: torch.Tensor) -> np.ndarray:
+        """max Re eig(∂f/∂z) at each state of a path (u = 0): lambda_1(x_hat_t) as in the concept."""
+        u0 = torch.zeros(self.cfg.u_dim)
+        out = []
+        for z in z_path:
+            J = torch.autograd.functional.jacobian(lambda zz: self.drift_prior(zz, u0, w), z)
+            out.append(float(torch.linalg.eigvals(J).real.max()))
+        return np.array(out)
+
+    def fixed_point(self, w: torch.Tensor, z_init: Optional[torch.Tensor] = None, iters: int = 30):
+        z = torch.zeros(self.cfg.z_dim) if z_init is None else z_init.clone()
+        u0 = torch.zeros(self.cfg.u_dim)
+        for _ in range(iters):
+            J = torch.autograd.functional.jacobian(lambda zz: self.drift_prior(zz, u0, w), z)
+            fz = self.drift_prior(z, u0, w).detach()
+            step = torch.linalg.lstsq(J, -fz.unsqueeze(-1)).solution.squeeze(-1)
+            z = z + step.clamp(-1, 1)
+            if step.norm() < 1e-6:
+                break
+        return z.detach()
+
+    def leading_eigenvalue(self, w: torch.Tensor, z_init: Optional[torch.Tensor] = None) -> float:
+        """lambda_1 in model time units^-1 (divide by cfg.dt * sample period to convert)."""
+        z = self.fixed_point(w, z_init)
+        u0 = torch.zeros(self.cfg.u_dim)
+        J = torch.autograd.functional.jacobian(lambda zz: self.drift_prior(zz, u0, w), z)
+        return float(torch.linalg.eigvals(J).real.max())
+
+    # ---------------------------------------------- particle-filter adapters
+    def pf_functions(self, u: np.ndarray, w: np.ndarray):
+        """Numpy closures for seprx.filtering.particle_filter using the *prior* SDE."""
+        dt = self.cfg.dt
+        g = self.g().detach().numpy()
+        sig = torch.exp(self.log_sigma).detach().numpy()
+        W = torch.as_tensor(w, dtype=torch.float32)
+
+        def x0(n, rng):
+            return rng.standard_normal((n, self.cfg.z_dim))
+
+        @torch.no_grad()
+        def trans(X, k, rng):
+            Z = torch.as_tensor(X, dtype=torch.float32)
+            U = torch.as_tensor(np.broadcast_to(u[k - 1], (X.shape[0], self.cfg.u_dim)).copy(), dtype=torch.float32)
+            f = self.drift_prior(Z, U, W.expand(X.shape[0], -1)).numpy()
+            return X + f * dt + g * np.sqrt(dt) * rng.standard_normal(X.shape)
+
+        @torch.no_grad()
+        def ll(X, yk):
+            mu = self.dec(torch.as_tensor(X, dtype=torch.float32)).numpy()
+            return (-0.5 * ((yk - mu) / sig) ** 2 - np.log(sig)).sum(-1)
+
+        return x0, trans, ll
+
+
+def train_latent_sde(model: LatentSDE, Y: np.ndarray, U: np.ndarray, epochs: int = 200, batch: int = 32,
+                     lr: float = 3e-3, kl_anneal: int = 50, seed: int = 0, verbose: bool = False):
+    torch.manual_seed(seed)
+    opt = torch.optim.Adam(model.parameters(), lr=lr)
+    Yt = torch.as_tensor(Y, dtype=torch.float32)
+    Ut = torch.as_tensor(U, dtype=torch.float32)
+    n = Yt.shape[0]
+    hist = []
+    for ep in range(epochs):
+        perm = torch.randperm(n)
+        tot = 0.0
+        for i in range(0, n, batch):
+            idx = perm[i:i + batch]
+            klw = min(1.0, (ep + 1) / kl_anneal)
+            elbo, info = model.elbo(Yt[idx], Ut[idx], kl_weight=klw)
+            loss = -elbo
+            opt.zero_grad()
+            loss.backward()
+            nn.utils.clip_grad_norm_(model.parameters(), 10.0)
+            opt.step()
+            tot += float(loss.detach()) * idx.numel()
+        hist.append(tot / n)
+        if verbose and ep % 20 == 0:
+            print(f"epoch {ep:4d}  -ELBO/seq {hist[-1]:.2f}  {info}")
+    return hist

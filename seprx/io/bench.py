@@ -1,0 +1,128 @@
+"""Host side of the bench prototype: serial logger + log parser -> VOTRecord -> fit.
+
+    python -m seprx.io.bench log  --port COM5 --out session.csv      (needs: pip install pyserial)
+    python -m seprx.io.bench analyze session.csv
+
+Firmware line types (see firmware/bench_esp32/src/main.cpp):
+    P,t_ms,p_mmHg,phase      N,t_ms,d1_760,d2_760,d1_850,d2_850,dark1,dark2,motion,ecg      E,t_ms,EVENT,...
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+from dataclasses import dataclass, field
+from typing import List
+
+import numpy as np
+
+from ..physio.nirs import OptodeGeometry, SRSCalibration, srs_sto2
+from ..physio.oscillometry import estimate_bp
+from ..signal.vot import VOTRecord, fit_vot
+
+
+@dataclass
+class BenchLog:
+    P: np.ndarray = field(default_factory=lambda: np.empty((0, 3)))
+    N: np.ndarray = field(default_factory=lambda: np.empty((0, 9)))
+    events: List[list] = field(default_factory=list)
+
+
+def parse(path: str) -> BenchLog:
+    P, N, E = [], [], []
+    with open(path, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            parts = line.strip().split(",")
+            try:
+                if parts[0] == "P" and len(parts) >= 4:
+                    P.append([float(parts[1]), float(parts[2]), float(parts[3])])
+                elif parts[0] == "N" and len(parts) >= 10:
+                    N.append([float(x) for x in parts[1:10]])
+                elif parts[0] == "E":
+                    E.append(parts[1:])
+            except ValueError:
+                continue
+    return BenchLog(np.array(P).reshape(-1, 3), np.array(N).reshape(-1, 9), E)
+
+
+def sto2_from_frames(N: np.ndarray, gain_ratio=(1.0, 1.0), calib: SRSCalibration | None = None) -> np.ndarray:
+    """SRS StO2 per NIRS frame. gain_ratio = (g760, g850): detector-2/detector-1 gain ratio from a phantom."""
+    out = np.full(N.shape[0], np.nan)
+    for i, r in enumerate(N):
+        I = np.array([[r[1], r[2] / gain_ratio[0]], [r[3], r[4] / gain_ratio[1]]], float)
+        if np.all(I > 0):
+            out[i] = srs_sto2(I, OptodeGeometry())[0]
+    return calib(out) if calib is not None else out
+
+
+def cycles(log: BenchLog) -> List[VOTRecord]:
+    """Cut the session into VOT cycles using PHASE events (HOLD start = t_occ, DEFLATE start = t_rel)."""
+    recs = []
+    t_start = t_occ = t_rel = None
+    for e in log.events:
+        if len(e) < 3 or e[1] != "PHASE":
+            continue
+        t, ph = float(e[0]), e[2]
+        if ph == "BASELINE":
+            t_start = t
+        elif ph == "HOLD":
+            t_occ = t
+        elif ph == "DEFLATE":
+            t_rel = t
+        elif ph == "DONE" and None not in (t_start, t_occ, t_rel):
+            sel = (log.N[:, 0] >= t_start) & (log.N[:, 0] <= t)
+            fr = log.N[sel]
+            s = sto2_from_frames(fr)
+            tt = (fr[:, 0] - t_start) / 1000.0
+            recs.append(VOTRecord(t=tt, sto2=s, t_occ=(t_occ - t_start) / 1000, t_rel=(t_rel - t_start) / 1000,
+                                  motion=fr[:, 7] > 0, meta={"t_start_ms": t_start}))
+            t_start = t_occ = t_rel = None
+        elif ph == "ABORT":
+            t_start = t_occ = t_rel = None
+    return recs
+
+
+def analyze(path: str) -> None:
+    log = parse(path)
+    print(f"{log.P.shape[0]} pressure samples, {log.N.shape[0]} NIRS frames, {len(log.events)} events")
+    for i, rec in enumerate(cycles(log)):
+        f = fit_vot(rec)
+        bp = None
+        selp = (log.P[:, 0] >= rec.meta["t_start_ms"]) & (log.P[:, 2] == 3)   # phase INFLATE
+        if selp.sum() > 200:
+            bp = estimate_bp(log.P[selp, 0] / 1000.0, log.P[selp, 1])
+        print(f"cycle {i}: tau_rec={f.tau_rec:.1f}s  k_rec={f.k_rec:.4f}/s (±{100 * f.log_k_se:.0f}%)  ok={f.ok} {f.reasons}"
+              + (f"  BP≈{bp.sbp:.0f}/{bp.dbp:.0f} (MAP {bp.map:.0f})" if bp is not None and bp.ok else ""))
+
+
+def log_serial(port: str, out: str, baud: int = 921600) -> None:
+    import serial  # pyserial (optional dependency)
+    with serial.Serial(port, baud, timeout=1) as s, open(out, "w", encoding="utf-8") as f:
+        print("logging… keys: type 's' + Enter in a second terminal is NOT supported here; use the device button "
+              "or a serial terminal. Ctrl+C to stop.")
+        try:
+            while True:
+                line = s.readline().decode("utf-8", errors="replace")
+                if line:
+                    f.write(line)
+        except KeyboardInterrupt:
+            pass
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="seprx.io.bench")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    a = sub.add_parser("analyze")
+    a.add_argument("path")
+    lg = sub.add_parser("log")
+    lg.add_argument("--port", required=True)
+    lg.add_argument("--out", required=True)
+    args = ap.parse_args(argv)
+    if args.cmd == "analyze":
+        analyze(args.path)
+    else:
+        log_serial(args.port, args.out)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

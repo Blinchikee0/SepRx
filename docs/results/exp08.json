@@ -1,0 +1,38 @@
+[
+ {
+  "phototype": 1,
+  "k_rec_rel_bias": -0.0007245585386040504,
+  "k_rec_rel_sd": 0.033406972830232536,
+  "sto2_abs_bias_pts": 0.013096391292428122
+ },
+ {
+  "phototype": 2,
+  "k_rec_rel_bias": 0.006141596165373281,
+  "k_rec_rel_sd": 0.025043762469488355,
+  "sto2_abs_bias_pts": -0.3733975240789317
+ },
+ {
+  "phototype": 3,
+  "k_rec_rel_bias": 0.006143219004942793,
+  "k_rec_rel_sd": 0.026170237968529724,
+  "sto2_abs_bias_pts": -0.7553573129753394
+ },
+ {
+  "phototype": 4,
+  "k_rec_rel_bias": -0.00781727084028901,
+  "k_rec_rel_sd": 0.03724175067830676,
+  "sto2_abs_bias_pts": -1.509515129832498
+ },
+ {
+  "phototype": 5,
+  "k_rec_rel_bias": -0.021547424901792823,
+  "k_rec_rel_sd": 0.04046307328045567,
+  "sto2_abs_bias_pts": -2.5946375461210445
+ },
+ {
+  "phototype": 6,
+  "k_rec_rel_bias": -0.011317244857675277,
+  "k_rec_rel_sd": 0.03750735098270899,
+  "sto2_abs_bias_pts": -3.9721154470652142
+ }
+]

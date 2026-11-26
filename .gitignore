@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+build/
+dist/
+.pio/
+.vscode/
+*.exe
+*.log.tmp
+# raw recordings and any patient data never go to git
+data/
+*.session.csv
+session*.csv

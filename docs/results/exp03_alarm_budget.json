@@ -1,0 +1,30 @@
+[
+ {
+  "budget_P_FA_per_7d": 0.05,
+  "h": 6.201,
+  "ARL0_tests": 3123.5,
+  "ARL_shift1": 12.78,
+  "ARL_shift2": 4.81
+ },
+ {
+  "budget_P_FA_per_7d": 0.1,
+  "h": 5.496,
+  "ARL0_tests": 1536.4,
+  "ARL_shift1": 11.37,
+  "ARL_shift2": 4.34
+ },
+ {
+  "budget_P_FA_per_7d": 0.2,
+  "h": 4.766,
+  "ARL0_tests": 734.0,
+  "ARL_shift1": 9.91,
+  "ARL_shift2": 3.85
+ },
+ {
+  "budget_P_FA_per_7d": 0.5,
+  "h": 3.682,
+  "ARL0_tests": 241.2,
+  "ARL_shift1": 7.75,
+  "ARL_shift2": 3.13
+ }
+]

@@ -1,0 +1,76 @@
+"""Experiment 5 — deep endotyping: SimCLR cell encoder + Set Transformer + kinetics, vs classical.
+
+Run:  python experiments/exp05_deep_endotype.py
+"""
+from __future__ import annotations
+
+import json
+import pathlib
+import sys
+import time
+
+import numpy as np
+import torch
+from sklearn.metrics import balanced_accuracy_score, roc_auc_score
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+from seprx.conformal.classification import SplitConformalClassifier, class_coverage, coverage, mean_set_size  # noqa
+from seprx.endotype.classical import ClassicalEndotyper  # noqa: E402
+from seprx.endotype.synth import AssayConfig, sample_cohort, to_matrix  # noqa: E402
+from seprx.ml.contrastive import CellEncoder, pretrain_simclr  # noqa: E402
+from seprx.ml.endotype_net import EndotypeNet, predict_proba, train_endotype_net  # noqa: E402
+
+OUT = pathlib.Path(__file__).resolve().parents[1] / "docs"
+
+
+def metrics(p, y, cp=None):
+    r = {"bal_acc": float(balanced_accuracy_score(y, p.argmax(1))), "auroc": float(roc_auc_score(y, p, multi_class="ovr"))}
+    if cp is not None:
+        s = cp.predict_set(p)
+        r.update({"coverage": coverage(s, y), "class_cov": class_coverage(s, y), "set_size": mean_set_size(s),
+                  "discordant": float(np.mean(s[:, 0] & s[:, 1]))})
+    return r
+
+
+def main(n=700, n_img=96, seed=0):
+    torch.set_num_threads(max(1, torch.get_num_threads()))
+    rng = np.random.default_rng(seed)
+    t0 = time.time()
+    coh = sample_cohort(n, rng, AssayConfig(n_cells=500, n_images=n_img, incubation_min=60))
+    X, y, keys = to_matrix(coh)
+    imgs = np.stack([s.images for s in coh])                     # (n, n_img, 1, 24, 24)
+    print(f"cohort {time.time() - t0:.1f}s, prevalence {np.bincount(y) / n}")
+    a, b = int(0.57 * n), int(0.78 * n)
+    extra_keys = ["log_ferritin", "tnf_log_end", "tnf_cubic_coef"]
+    E = np.array([[s.features[k] for k in extra_keys] for s in coh])
+    mu, sd = E[:a].mean(0), E[:a].std(0) + 1e-9
+    E = (E - mu) / sd
+
+    res = {}
+    # classical baselines
+    cl = ClassicalEndotyper().fit(X[:a], y[:a], X[a:b], y[a:b])
+    res["classical_all_features"] = metrics(cl.predict_proba(X[b:]), y[b:], cl.cp)
+    idx = [keys.index(k) for k in extra_keys]
+    cl2 = ClassicalEndotyper().fit(X[:a, idx], y[:a], X[a:b, idx], y[a:b])
+    res["classical_no_cells"] = metrics(cl2.predict_proba(X[b:, idx]), y[b:], cl2.cp)
+
+    # SimCLR pretraining on unlabeled cells from training patients
+    enc = CellEncoder(64)
+    pool = torch.as_tensor(imgs[:a].reshape(-1, 1, 24, 24))
+    pool = pool[torch.randperm(pool.shape[0])[:20000]]
+    t0 = time.time()
+    h = pretrain_simclr(enc, pool, epochs=4, batch=256, verbose=True)
+    print(f"simclr {time.time() - t0:.1f}s")
+    net = EndotypeNet(enc, extra_dim=E.shape[1])
+    t0 = time.time()
+    train_endotype_net(net, imgs[:a], E[:a], y[:a], epochs=25, batch=16, verbose=True)
+    print(f"endotype net {time.time() - t0:.1f}s")
+    cp = SplitConformalClassifier(alpha=0.1, score="aps", mondrian="class").fit(predict_proba(net, imgs[a:b], E[a:b]), y[a:b])
+    res["deep_simclr_settransformer"] = metrics(predict_proba(net, imgs[b:], E[b:]), y[b:], cp)
+    res["simclr_loss_curve"] = h
+    json.dump(res, open(OUT / "results" / "exp05.json", "w"), indent=1, default=float)
+    print(json.dumps(res, indent=1, default=float))
+
+
+if __name__ == "__main__":
+    main()

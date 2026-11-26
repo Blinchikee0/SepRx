@@ -1,0 +1,136 @@
+dynamic septic=True  #00 shock=  49.4 alarm=22.0 logBF=+26.6
+dynamic septic=True  #01 shock=  24.3 alarm=15.0 logBF=+14.4
+dynamic septic=True  #02 shock=  23.1 alarm=17.0 logBF=+14.6
+dynamic septic=True  #03 shock=  23.1 alarm=20.0 logBF=+15.1
+dynamic septic=True  #04 shock=  29.6 alarm=21.0 logBF=+21.2
+dynamic septic=True  #05 shock=  25.1 alarm=19.0 logBF=+25.2
+dynamic septic=True  #06 shock=  51.1 alarm=32.0 logBF=+33.9
+dynamic septic=True  #07 shock=  64.6 alarm=40.0 logBF=+25.9
+dynamic septic=True  #08 shock=  60.7 alarm=37.0 logBF=+27.6
+dynamic septic=True  #09 shock=  22.4 alarm=16.0 logBF=+15.4
+dynamic septic=True  #10 shock=  37.6 alarm=24.0 logBF=+14.4
+dynamic septic=True  #11 shock=  33.9 alarm=20.0 logBF=+26.4
+dynamic septic=True  #12 shock=  39.1 alarm=28.0 logBF=+20.3
+dynamic septic=True  #13 shock=  42.8 alarm=27.0 logBF=+15.8
+dynamic septic=True  #14 shock=  53.3 alarm=27.0 logBF=+25.2
+dynamic septic=True  #15 shock=  24.9 alarm=15.0 logBF=+10.8
+dynamic septic=True  #16 shock=  37.6 alarm=27.0 logBF=+18.1
+dynamic septic=True  #17 shock=  31.9 alarm=23.0 logBF=+26.8
+dynamic septic=True  #18 shock=  36.6 alarm=21.0 logBF=+16.1
+dynamic septic=True  #19 shock=  30.1 alarm=22.0 logBF=+17.1
+dynamic septic=True  #20 shock=  34.1 alarm=24.0 logBF=+27.3
+dynamic septic=True  #21 shock=  29.3 alarm=20.0 logBF=+19.6
+dynamic septic=True  #22 shock=  24.1 alarm=17.0 logBF=+12.5
+dynamic septic=True  #23 shock=  30.5 alarm=18.0 logBF=+15.4
+dynamic septic=True  #24 shock=  26.0 alarm=22.0 logBF=+13.5
+dynamic septic=True  #25 shock=  24.4 alarm=17.0 logBF=+10.5
+dynamic septic=True  #26 shock=  52.9 alarm=27.0 logBF=+27.6
+dynamic septic=True  #27 shock=  33.4 alarm=22.0 logBF=+14.1
+dynamic septic=True  #28 shock=  35.4 alarm=25.0 logBF=+6.6
+dynamic septic=True  #29 shock=  45.7 alarm=18.0 logBF=+19.0
+dynamic septic=True  #30 shock=  40.1 alarm=24.0 logBF=+21.5
+dynamic septic=True  #31 shock=  33.8 alarm=23.0 logBF=+19.1
+dynamic septic=True  #32 shock=  59.7 alarm=35.0 logBF=+38.3
+dynamic septic=True  #33 shock=  40.7 alarm=26.0 logBF=+31.3
+dynamic septic=True  #34 shock=  33.4 alarm=22.0 logBF=+27.4
+dynamic septic=True  #35 shock=  42.4 alarm=22.0 logBF=+22.2
+dynamic septic=True  #36 shock=  26.5 alarm=20.0 logBF=+29.9
+dynamic septic=True  #37 shock=  59.5 alarm=28.0 logBF=+23.0
+dynamic septic=True  #38 shock=  33.1 alarm=24.0 logBF=+16.6
+dynamic septic=True  #39 shock=  35.3 alarm=22.0 logBF=+19.3
+dynamic septic=False #00 shock=   inf alarm=None logBF=-0.9
+dynamic septic=False #01 shock=   inf alarm=None logBF=-1.6
+dynamic septic=False #02 shock=   inf alarm=None logBF=-1.2
+dynamic septic=False #03 shock=   inf alarm=None logBF=-2.9
+dynamic septic=False #04 shock=   inf alarm=None logBF=-0.6
+dynamic septic=False #05 shock=   inf alarm=None logBF=-0.4
+dynamic septic=False #06 shock=   inf alarm=None logBF=-1.1
+dynamic septic=False #07 shock=   inf alarm=None logBF=-0.4
+dynamic septic=False #08 shock=   inf alarm=None logBF=-2.0
+dynamic septic=False #09 shock=   inf alarm=None logBF=-1.3
+dynamic septic=False #10 shock=   inf alarm=None logBF=-1.0
+dynamic septic=False #11 shock=   inf alarm=None logBF=-1.2
+dynamic septic=False #12 shock=   inf alarm=None logBF=-2.4
+dynamic septic=False #13 shock=   inf alarm=None logBF=-0.6
+dynamic septic=False #14 shock=   inf alarm=None logBF=-1.5
+dynamic septic=False #15 shock=   inf alarm=None logBF=-2.4
+dynamic septic=False #16 shock=   inf alarm=None logBF=-1.0
+dynamic septic=False #17 shock=   inf alarm=None logBF=-0.4
+dynamic septic=False #18 shock=   inf alarm=None logBF=-1.9
+dynamic septic=False #19 shock=   inf alarm=None logBF=-1.0
+dynamic septic=False #20 shock=   inf alarm=None logBF=-1.5
+dynamic septic=False #21 shock=   inf alarm=None logBF=-1.7
+dynamic septic=False #22 shock=   inf alarm=None logBF=-1.6
+dynamic septic=False #23 shock=   inf alarm=None logBF=-2.7
+dynamic septic=False #24 shock=   inf alarm=None logBF=-1.0
+dynamic septic=False #25 shock=   inf alarm=None logBF=-2.1
+dynamic septic=False #26 shock=   inf alarm=None logBF=-1.8
+dynamic septic=False #27 shock=   inf alarm=None logBF=-1.6
+dynamic septic=False #28 shock=   inf alarm=None logBF=-1.7
+dynamic septic=False #29 shock=   inf alarm=None logBF=-1.1
+dynamic septic=False #30 shock=   inf alarm=None logBF=-1.1
+dynamic septic=False #31 shock=   inf alarm=None logBF=-1.4
+dynamic septic=False #32 shock=   inf alarm=None logBF=-1.0
+dynamic septic=False #33 shock=   inf alarm=27.0 logBF=-1.2
+dynamic septic=False #34 shock=   inf alarm=None logBF=-0.6
+dynamic septic=False #35 shock=   inf alarm=None logBF=-2.2
+dynamic septic=False #36 shock=   inf alarm=None logBF=-0.7
+dynamic septic=False #37 shock=   inf alarm=None logBF=-0.7
+dynamic septic=False #38 shock=   inf alarm=52.0 logBF=-1.1
+dynamic septic=False #39 shock=   inf alarm=None logBF=-0.3
+level   septic=True  #00 shock=  33.3 alarm=13.0 logBF=-7.0
+level   septic=True  #01 shock=  24.0 alarm=12.0 logBF=-1.4
+level   septic=True  #02 shock=  50.6 alarm=17.0 logBF=-11.5
+level   septic=True  #03 shock=  35.1 alarm=18.0 logBF=+3.9
+level   septic=True  #04 shock=  27.5 alarm=13.0 logBF=-1.2
+level   septic=True  #05 shock=  35.9 alarm=15.0 logBF=-5.1
+level   septic=True  #06 shock=  25.8 alarm=13.0 logBF=+2.3
+level   septic=True  #07 shock=  27.0 alarm=12.0 logBF=-1.3
+level   septic=True  #08 shock=  21.7 alarm=12.0 logBF=+1.7
+level   septic=True  #09 shock=  29.1 alarm=16.0 logBF=+8.8
+level   septic=True  #10 shock=  41.9 alarm=16.0 logBF=-10.1
+level   septic=True  #11 shock=  37.9 alarm=17.0 logBF=-0.3
+level   septic=True  #12 shock=  30.6 alarm=17.0 logBF=+0.3
+level   septic=True  #13 shock=  45.2 alarm=17.0 logBF=-5.3
+level   septic=True  #14 shock=  58.0 alarm=21.0 logBF=-10.1
+level   septic=True  #15 shock=  23.9 alarm=11.0 logBF=-4.1
+level   septic=True  #16 shock=  29.6 alarm=13.0 logBF=-9.2
+level   septic=True  #17 shock=  29.2 alarm=12.0 logBF=-7.4
+level   septic=True  #18 shock=  52.0 alarm=20.0 logBF=-6.8
+level   septic=True  #19 shock=  52.7 alarm=19.0 logBF=-8.8
+level   septic=True  #20 shock=  60.1 alarm=19.0 logBF=-7.4
+level   septic=True  #21 shock=  44.0 alarm=17.0 logBF=-5.5
+level   septic=True  #22 shock=  52.9 alarm=19.0 logBF=-5.1
+level   septic=True  #23 shock=  54.4 alarm=16.0 logBF=-11.7
+level   septic=True  #24 shock=  41.2 alarm=13.0 logBF=-13.5
+level   septic=True  #25 shock=  29.6 alarm=11.0 logBF=-8.4
+level   septic=True  #26 shock=  35.0 alarm=16.0 logBF=-4.0
+level   septic=True  #27 shock=  37.0 alarm=14.0 logBF=-4.3
+level   septic=True  #28 shock=  30.6 alarm=16.0 logBF=+7.0
+level   septic=True  #29 shock=  40.9 alarm=17.0 logBF=-5.6
+level   septic=True  #30 shock=  50.9 alarm=18.0 logBF=-9.0
+level   septic=True  #31 shock=  22.4 alarm=11.0 logBF=+0.2
+level   septic=True  #32 shock=  27.4 alarm=13.0 logBF=+2.7
+level   septic=True  #33 shock=  27.2 alarm=16.0 logBF=+7.4
+level   septic=True  #34 shock=  21.6 alarm=9.0 logBF=-6.0
+level   septic=True  #35 shock=  26.9 alarm=15.0 logBF=+5.9
+level   septic=True  #36 shock=  58.0 alarm=20.0 logBF=-5.5
+level   septic=True  #37 shock=  30.1 alarm=15.0 logBF=+1.4
+level   septic=True  #38 shock=  33.2 alarm=15.0 logBF=-8.9
+level   septic=True  #39 shock=  25.0 alarm=12.0 logBF=+0.8
+{
+ "n_per_arm": 40,
+ "sensitivity_alarm_before_shock": 1.0,
+ "lead_time_h_median": 11.25,
+ "lead_time_h_IQR": [
+  8.858333333333334,
+  16.883333333333333
+ ],
+ "false_alarm_stays_fraction": 0.05,
+ "false_alarms_per_patient_day": 0.016666666666666666,
+ "logBF_dynamic_median": 19.456256341961883,
+ "logBF_level_median": -5.107667657912627,
+ "power_logBF>1_under_dynamic": 1.0,
+ "false_positive_logBF>1_under_level": 0.225,
+ "valid_test_fraction": 0.950277000945872
+}

@@ -1,0 +1,30 @@
+
+A. concept as written: 24/day, raw ECG streamed over BLE
+   pump (inflation)                     1134 J  (14.3 %)
+   valve (pull-in 0.2 s + hold)         1021 J  (12.9 %)
+   NIRS LEDs + AFE                       484 J  ( 6.1 %)
+   ECG + respiration AFE                 726 J  ( 9.1 %)
+   IMU + temperature                      42 J  ( 0.5 %)
+   MCU (avg)                             907 J  (11.4 %)
+   BLE radio (avg)                      3629 J  (45.7 %)
+   TOTAL                                7943 J  ->  battery needed ~ 702 mAh for 7 days
+
+B. edge features only (HRV, RR on device), BLE ~1 mW avg
+   pump (inflation)                     1134 J  (21.7 %)
+   valve (pull-in 0.2 s + hold)         1021 J  (19.6 %)
+   NIRS LEDs + AFE                       484 J  ( 9.3 %)
+   ECG + respiration AFE                 726 J  (13.9 %)
+   IMU + temperature                      42 J  ( 0.8 %)
+   MCU (avg)                            1210 J  (23.2 %)
+   BLE radio (avg)                       605 J  (11.6 %)
+   TOTAL                                5222 J  ->  battery needed ~ 461 mAh for 7 days
+
+C. B + adaptive probing (~9 occlusions/day, exp07)
+   pump (inflation)                      425 J  (11.9 %)
+   valve (pull-in 0.2 s + hold)          383 J  (10.7 %)
+   NIRS LEDs + AFE                       181 J  ( 5.1 %)
+   ECG + respiration AFE                 726 J  (20.3 %)
+   IMU + temperature                      42 J  ( 1.2 %)
+   MCU (avg)                            1210 J  (33.9 %)
+   BLE radio (avg)                       605 J  (16.9 %)
+   TOTAL                                3572 J  ->  battery needed ~ 316 mAh for 7 days

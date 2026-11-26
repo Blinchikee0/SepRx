@@ -1,0 +1,36 @@
+Kd=1e-09 inc= 30 ferritin+TNF       balAcc=0.673 AUROC=0.804 cov=0.936 size=1.77 discordant=0.050
+Kd=1e-09 inc= 30 +cells             balAcc=0.858 AUROC=0.958 cov=0.948 size=1.41 discordant=0.056
+Kd=1e-09 inc= 30 +cells+mechanoLPS  balAcc=0.889 AUROC=0.973 cov=0.970 size=1.41 discordant=0.064
+Kd=1e-09 inc= 60 ferritin+TNF       balAcc=0.738 AUROC=0.849 cov=0.938 size=1.74 discordant=0.076
+Kd=1e-09 inc= 60 +cells             balAcc=0.866 AUROC=0.952 cov=0.954 size=1.49 discordant=0.056
+Kd=1e-09 inc= 60 +cells+mechanoLPS  balAcc=0.881 AUROC=0.966 cov=0.952 size=1.37 discordant=0.052
+Kd=1e-09 inc=120 ferritin+TNF       balAcc=0.820 AUROC=0.925 cov=0.954 size=1.62 discordant=0.076
+Kd=1e-09 inc=120 +cells             balAcc=0.843 AUROC=0.954 cov=0.934 size=1.39 discordant=0.062
+Kd=1e-09 inc=120 +cells+mechanoLPS  balAcc=0.869 AUROC=0.965 cov=0.954 size=1.39 discordant=0.068
+Kd=1e-10 inc= 30 ferritin+TNF       balAcc=0.787 AUROC=0.903 cov=0.918 size=1.53 discordant=0.052
+Kd=1e-10 inc= 30 +cells             balAcc=0.862 AUROC=0.960 cov=0.944 size=1.39 discordant=0.052
+Kd=1e-10 inc= 30 +cells+mechanoLPS  balAcc=0.886 AUROC=0.974 cov=0.964 size=1.39 discordant=0.066
+Kd=1e-10 inc= 60 ferritin+TNF       balAcc=0.895 AUROC=0.973 cov=0.966 size=1.33 discordant=0.060
+Kd=1e-10 inc= 60 +cells             balAcc=0.889 AUROC=0.968 cov=0.964 size=1.33 discordant=0.068
+Kd=1e-10 inc= 60 +cells+mechanoLPS  balAcc=0.886 AUROC=0.971 cov=0.966 size=1.32 discordant=0.066
+Kd=1e-10 inc=120 ferritin+TNF       balAcc=0.888 AUROC=0.979 cov=0.970 size=1.27 discordant=0.060
+Kd=1e-10 inc=120 +cells             balAcc=0.892 AUROC=0.976 cov=0.960 size=1.28 discordant=0.070
+Kd=1e-10 inc=120 +cells+mechanoLPS  balAcc=0.889 AUROC=0.976 cov=0.958 size=1.27 discordant=0.066
+Kd=1e-11 inc= 30 ferritin+TNF       balAcc=0.889 AUROC=0.975 cov=0.968 size=1.27 discordant=0.062
+Kd=1e-11 inc= 30 +cells             balAcc=0.907 AUROC=0.976 cov=0.966 size=1.31 discordant=0.058
+Kd=1e-11 inc= 30 +cells+mechanoLPS  balAcc=0.903 AUROC=0.978 cov=0.970 size=1.30 discordant=0.060
+Kd=1e-11 inc= 60 ferritin+TNF       balAcc=0.929 AUROC=0.983 cov=0.980 size=1.25 discordant=0.056
+Kd=1e-11 inc= 60 +cells             balAcc=0.901 AUROC=0.978 cov=0.966 size=1.23 discordant=0.064
+Kd=1e-11 inc= 60 +cells+mechanoLPS  balAcc=0.895 AUROC=0.978 cov=0.966 size=1.24 discordant=0.060
+Kd=1e-11 inc=120 ferritin+TNF       balAcc=0.896 AUROC=0.981 cov=0.964 size=1.26 discordant=0.060
+Kd=1e-11 inc=120 +cells             balAcc=0.898 AUROC=0.978 cov=0.960 size=1.28 discordant=0.074
+Kd=1e-11 inc=120 +cells+mechanoLPS  balAcc=0.895 AUROC=0.978 cov=0.956 size=1.26 discordant=0.070
+Kd=1e-12 inc= 30 ferritin+TNF       balAcc=0.893 AUROC=0.980 cov=0.972 size=1.24 discordant=0.058
+Kd=1e-12 inc= 30 +cells             balAcc=0.907 AUROC=0.980 cov=0.974 size=1.27 discordant=0.056
+Kd=1e-12 inc= 30 +cells+mechanoLPS  balAcc=0.904 AUROC=0.981 cov=0.976 size=1.27 discordant=0.056
+Kd=1e-12 inc= 60 ferritin+TNF       balAcc=0.926 AUROC=0.983 cov=0.980 size=1.25 discordant=0.056
+Kd=1e-12 inc= 60 +cells             balAcc=0.901 AUROC=0.978 cov=0.966 size=1.25 discordant=0.068
+Kd=1e-12 inc= 60 +cells+mechanoLPS  balAcc=0.894 AUROC=0.978 cov=0.962 size=1.24 discordant=0.068
+Kd=1e-12 inc=120 ferritin+TNF       balAcc=0.890 AUROC=0.978 cov=0.960 size=1.25 discordant=0.060
+Kd=1e-12 inc=120 +cells             balAcc=0.883 AUROC=0.976 cov=0.956 size=1.28 discordant=0.070
+Kd=1e-12 inc=120 +cells+mechanoLPS  balAcc=0.887 AUROC=0.977 cov=0.956 size=1.27 discordant=0.066

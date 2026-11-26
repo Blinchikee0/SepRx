@@ -1,0 +1,16 @@
+{
+ "n_per_arm": 40,
+ "sensitivity_alarm_before_shock": 1.0,
+ "lead_time_h_median": 11.25,
+ "lead_time_h_IQR": [
+  8.858333333333334,
+  16.883333333333333
+ ],
+ "false_alarm_stays_fraction": 0.05,
+ "false_alarms_per_patient_day": 0.016666666666666666,
+ "logBF_dynamic_median": 19.456256341961883,
+ "logBF_level_median": -5.107667657912627,
+ "power_logBF>1_under_dynamic": 1.0,
+ "false_positive_logBF>1_under_level": 0.225,
+ "valid_test_fraction": 0.950277000945872
+}
