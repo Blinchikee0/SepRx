@@ -87,8 +87,10 @@ python -m seprx.io.bench analyze session1.csv
 ```
 
 What to expect: linear desaturation during the occlusion (QC "slowdown" 0.9 or higher), a rise with a hyperaemic
-overshoot after release, tau_rec around 10-30 s. The analysis prints a standard error for k_rec. If you want more
-honest intervals, the fit supports `se="bootstrap"` (about 2 s per cycle).
+overshoot after release, tau_rec around 10-30 s. With three or more valid cycles in the session, the analysis first
+fits them jointly to get your own S_a and tau_h and then fits each cycle with that personal prior, which is about five
+times more accurate than fitting each cycle alone (docs/06, section 18). If a challenge in your protocol could change
+the hyperaemia itself (cooling, for example), run the analysis once more with `--no-personal` and compare.
 
 ## Step 6: the experiment for a research project (step 2 of the report)
 

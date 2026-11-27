@@ -70,3 +70,27 @@ def test_failed_nirs_frame_becomes_a_gap():
     failed = [100, 0, 0, 0, 0, 0, 0, 0, 0]   # what the firmware sends when ADC conversions time out
     s = sto2_from_frames(np.array([good, failed], float))
     assert np.isfinite(s[0]) and np.isnan(s[1])
+
+
+def test_bench_analyze_uses_a_personal_prior_for_a_multi_cycle_session(tmp_path, capsys):
+    from seprx.io.bench import analyze
+    pr, p = VOTProtocol(), MicrovascularParams()
+    t = pr.time()
+    rng = np.random.default_rng(0)
+    lines = []
+    for c in range(4):
+        t0 = 5000 + c * 700_000
+        s = vot_curve(t, p.with_(h=p.h * (1 + 0.1 * c)), pr.t_occ, pr.t_rel) + 0.002 * rng.standard_normal(t.size)
+        lines.append(f"E,{t0},PHASE,BASELINE,,target=0,sbp=0,map=0")
+        lines.append(f"E,{t0 + int(1000 * pr.t_occ)},PHASE,HOLD,,target=150,sbp=120,map=93")
+        lines.append(f"E,{t0 + int(1000 * pr.t_rel)},PHASE,DEFLATE,,target=150,sbp=120,map=93")
+        for ti, si in zip(t, s):
+            I = detector_intensities(TissueOptics(sto2=float(np.clip(si, 0, 1)))) * 1000
+            lines.append(f"N,{t0 + int(1000 * ti)},{I[0, 0]:.0f},{I[0, 1]:.0f},{I[1, 0]:.0f},{I[1, 1]:.0f},10,10,0,0")
+        lines.append(f"E,{t0 + int(1000 * pr.duration) + 10},PHASE,DONE,,target=150,sbp=120,map=93")
+    f = tmp_path / "session.csv"
+    f.write_text("\n".join(lines), encoding="utf-8")
+    analyze(str(f))
+    out = capsys.readouterr().out
+    assert "personal prior from this session" in out
+    assert out.count("cycle ") == 4

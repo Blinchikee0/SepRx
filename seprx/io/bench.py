@@ -17,7 +17,7 @@ import numpy as np
 
 from ..physio.nirs import OptodeGeometry, SRSCalibration, srs_sto2
 from ..physio.oscillometry import estimate_bp
-from ..signal.vot import VOTRecord, fit_vot
+from ..signal.vot import VOTRecord, fit_vot, patient_prior
 
 
 @dataclass
@@ -81,11 +81,19 @@ def cycles(log: BenchLog) -> List[VOTRecord]:
     return recs
 
 
-def analyze(path: str) -> None:
+def analyze(path: str, personal: bool = True) -> None:
+    """Fit every VOT cycle of a session. All cycles come from one person, so by default the S_a and tau_h
+    of the session's valid cycles are fitted jointly and used as a personal prior (docs/06, section 18)."""
     log = parse(path)
     print(f"{log.P.shape[0]} pressure samples, {log.N.shape[0]} NIRS frames, {len(log.events)} events")
-    for i, rec in enumerate(cycles(log)):
-        f = fit_vot(rec)
+    recs = cycles(log)
+    fits = [fit_vot(r) for r in recs]
+    if personal and sum(f.ok for f in fits) >= 3:
+        pp = patient_prior(recs)
+        fits = [fit_vot(r, prior=pp) for r in recs]
+        print(f"personal prior from this session: S_a {pp.s_art[0]:.3f} (sd {pp.s_art[1]:.3f}), "
+              f"tau_h {np.exp(pp.log_tau_h[0]):.0f} s (sd {100 * pp.log_tau_h[1]:.0f}%)")
+    for i, (rec, f) in enumerate(zip(recs, fits)):
         bp = None
         selp = (log.P[:, 0] >= rec.meta["t_start_ms"]) & (log.P[:, 2] == 3)   # phase INFLATE
         if selp.sum() > 200:
@@ -113,12 +121,14 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("analyze")
     a.add_argument("path")
+    a.add_argument("--no-personal", action="store_true",
+                   help="fit each cycle with the population prior only (e.g. if a challenge changes tau_h)")
     lg = sub.add_parser("log")
     lg.add_argument("--port", required=True)
     lg.add_argument("--out", required=True)
     args = ap.parse_args(argv)
     if args.cmd == "analyze":
-        analyze(args.path)
+        analyze(args.path, personal=not args.no_personal)
     else:
         log_serial(args.port, args.out)
     return 0
