@@ -15,7 +15,8 @@
 - VOT fit: optional parametric bootstrap SE, `fit_vot(rec, se="bootstrap", n_boot=30)`. In experiment 13 (120 records) 95% interval
   coverage goes from 0.80 to 0.85 and 68% coverage from 0.59 to 0.61. Better, not yet nominal. About 2 s per fit;
   Laplace stays the default.
-- Latent SDE: `free_bits_w` option against posterior collapse of the cycle latent; first runs in progress.
+- Latent SDE: `free_bits_w` against posterior collapse of the cycle latent. With the free drift the readout works on
+  both seeds (Spearman 0.56 and 0.79, was 0.07 and 0.69); the structured drift still collapses. Only 2 seeds so far.
 
 ### Docs and code style
 

@@ -261,11 +261,18 @@ never used):
 | A(w) with a skew-symmetric part + NN correction | 0.49 / 0.73 (mean 0.61) | 0.35 / 0.35 |
 | A(w) diagonal + NN correction | 0.34 / 0.35 | 0.35 / 0.35 |
 | A(w) purely linear (no correction) | 0.35 / 0.35 | 0.35 / -0.05; clearly worse fit (-ELBO -103 to -115 vs -170 to -190) |
+| free MLP drift + free bits on w (v0.3) | 0.56 / 0.79 (mean 0.67) | - |
+| A(w) diagonal + NN correction + free bits (v0.3) | -0.31 / 0.66 | 0.35 / 0.36 |
 
 The same value of 0.353 across different architectures points to posterior collapse of the cycle latent w: the KL
 penalty pushes q(w) onto the prior and A(w) barely depends on the data. Structure reduces the spread across seeds but
-does not on its own make the rate identifiable. The practical recommendation stays the same: the recovery rate comes
-from the mechanistic MAP fit, and the neural SDE is a research tool.
+does not on its own make the rate identifiable.
+
+Free bits (v0.3) help the free model: both seeds now give a usable readout (0.56 and 0.79, the best single run so
+far) instead of 0.07 and 0.69. They do not fix the structured model, whose A(w) eigenvalues still sit at 0.353 and
+whose path readout swings between seeds. Two seeds per variant is not enough to call it settled, so this is a lead,
+not a result. The practical recommendation stays the same: the recovery rate comes from the mechanistic MAP fit, and
+the neural SDE is a research tool.
 
 ## 17. Benchmark v0.1 to v0.2 (`benchmarks/bench.py`, same seeds)
 

@@ -1,0 +1,5 @@
+structured_diag_freebits 0 {'path': -0.3101648351648352, 'A_fast': 0.353113553113553, 'A_slow': 0.353113553113553} -ELBO -126.7 290s
+structured_diag_freebits 1 {'path': 0.6612179487179486, 'A_fast': 0.3552655677655677, 'A_slow': 0.3699633699633699} -ELBO -174.0 152s
+free_freebits 0 {'path': 0.5586996336996336} -ELBO -167.8 108s
+free_freebits 1 {'path': 0.7856227106227106} -ELBO -187.7 207s
+exp11 exit=0

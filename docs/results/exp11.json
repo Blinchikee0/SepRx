@@ -66,5 +66,37 @@
   },
   "final_neg_elbo": -102.81019592285156,
   "train_s": 24166.375709056854
+ },
+ "structured_diag_freebits_seed0": {
+  "spearman": {
+   "path": -0.3101648351648352,
+   "A_fast": 0.353113553113553,
+   "A_slow": 0.353113553113553
+  },
+  "final_neg_elbo": -126.71280606587727,
+  "train_s": 290.1763610839844
+ },
+ "structured_diag_freebits_seed1": {
+  "spearman": {
+   "path": 0.6612179487179486,
+   "A_fast": 0.3552655677655677,
+   "A_slow": 0.3699633699633699
+  },
+  "final_neg_elbo": -173.992307027181,
+  "train_s": 152.34239840507507
+ },
+ "free_freebits_seed0": {
+  "spearman": {
+   "path": 0.5586996336996336
+  },
+  "final_neg_elbo": -167.76283264160156,
+  "train_s": 108.3550968170166
+ },
+ "free_freebits_seed1": {
+  "spearman": {
+   "path": 0.7856227106227106
+  },
+  "final_neg_elbo": -187.668820699056,
+  "train_s": 207.15014624595642
  }
 }
