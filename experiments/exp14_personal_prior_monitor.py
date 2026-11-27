@@ -45,7 +45,7 @@ def main(n=40, seed=11):
     rows = []
     t0 = time.time()
     for hyp, septic in (("dynamic", True), ("dynamic", False), ("level", True)):
-        for i in range(n):
+        for _ in range(n):
             pt = random_patient(rng, septic=septic, hypothesis=hyp)
             shock, t_end, out = follow(pt)
             rows.append({"hyp": hyp, "septic": septic, "shock": shock, "hours": t_end, "arms": out})

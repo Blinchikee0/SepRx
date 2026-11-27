@@ -33,7 +33,6 @@ CACHE = ROOT / "benchmarks" / ".cache"
 
 def extra_features(df, pid_order):
     """Charting counts and measured-only HR-MAP correlation, rows aligned with the feature table."""
-    out = {}
     g_all = {p: g for p, g in df.groupby("pid", sort=False)}
     cols_f, cols_r = [], []
     for p in dict.fromkeys(pid_order):            # unique, in table order
@@ -54,7 +53,6 @@ def extra_features(df, pid_order):
             if not ok.any():
                 rs.append(np.full(n, np.nan))
                 continue
-            ff = np.where(ok, x, np.nan)
             idx = np.where(ok, np.arange(n), -1)
             np.maximum.accumulate(idx, out=idx)
             ffv = np.where(idx >= 0, x[np.maximum(idx, 0)], x[np.argmax(ok)])

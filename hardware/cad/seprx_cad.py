@@ -142,7 +142,7 @@ def bench_box_lid() -> Tuple[Manifold, Dict]:
     lid = rbox(L, W, t, 4.0) + (rbox(L - 2 * b["wall"] - 0.4, W - 2 * b["wall"] - 0.4, 3.0, 2.0, z=-3.0)
                                 - rbox(L - 2 * b["wall"] - 4.4, W - 2 * b["wall"] - 4.4, 3.0, 1.0, z=-3.0))
     lid = lid - cyl(11.25, 10, 40, -15, -5)          # Ø22.5 emergency STOP (mushroom, NC contact)
-    for i, x in enumerate((-45.0, -35.0, -25.0)):    # 3 status LEDs Ø5
+    for x in (-45.0, -35.0, -25.0):    # 3 status LEDs Ø5
         lid = lid - cyl(2.55, 10, x, 25, -5)
     lid = lid - box(30, 20, 0.6, x=-20, y=-15, z=t - 0.6)   # label recess
     meta = {"title": "Bench controller box - lid", "material": "PETG",

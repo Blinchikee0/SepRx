@@ -27,7 +27,7 @@ from functools import lru_cache
 from scipy.special import ndtr
 
 
-@dataclass
+@dataclass(frozen=True)
 class BaselinePrior:
     m_pop: float = np.log(16.0)     # population mean of log tau_rec (s)
     s_pop: float = 0.35             # between-patient SD

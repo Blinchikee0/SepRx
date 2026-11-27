@@ -15,7 +15,7 @@ def consistency_z(l1: float, se1: float, l2: float, se2: float) -> float:
     return float((l1 - l2) / np.sqrt(se1**2 + se2**2 + 1e-18))
 
 
-@dataclass
+@dataclass(frozen=True)
 class ConsistencyMonitor:
     z_max: float = 3.0
     inflate: float = 2.0       # interval inflation factor when inconsistent

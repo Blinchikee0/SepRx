@@ -18,7 +18,7 @@ cohort with known outcomes (Phase-1/3 data in reality; the simulator here):
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from typing import List, Optional, Sequence
+from typing import List, Sequence
 
 import numpy as np
 
@@ -166,10 +166,13 @@ def fit_baseline_prior(series: Sequence[TrainSeries], n_base: int = 12, floor: f
 
 
 def simulate_training_series(n_septic: int, n_stable: int, seed: int = 0, max_h: float = 72.0,
-                             hypothesis: str = "dynamic") -> List[TrainSeries]:
-    """Training cohort from the simulator (replace by Phase-1/3 data in practice)."""
+                             hypothesis: str = "dynamic", personal_prior_after: int = 0) -> List[TrainSeries]:
+    """Training cohort from the simulator (replace by Phase-1/3 data in practice).
+
+    personal_prior_after > 0 fits each patient's series as the monitor does with that setting.
+    """
     from ..physio.patient import random_patient
-    from ..signal.vot import fit_vot
+    from ..signal.vot import fit_series
 
     rng = np.random.default_rng(seed)
     out = []
@@ -178,9 +181,10 @@ def simulate_training_series(n_septic: int, n_stable: int, seed: int = 0, max_h:
             pt = random_patient(rng, septic=septic, hypothesis=hypothesis)
             ev = pt.shock_time
             t_end = min(max_h, ev - 0.5) if np.isfinite(ev) else max_h
+            hours = np.arange(0.0, t_end + 1e-9, 1.0)
+            fits = fit_series([pt.vot_record(float(th)) for th in hours], personal_prior_after)
             T, K, S = [], [], []
-            for th in np.arange(0.0, t_end + 1e-9, 1.0):
-                f = fit_vot(pt.vot_record(float(th)))
+            for th, f in zip(hours, fits):
                 if f.ok:
                     T.append(th), K.append(f.k_rec), S.append(f.log_k_se)
             out.append(TrainSeries(np.array(T), np.array(K), np.array(S), float(ev) if np.isfinite(ev) else np.inf))

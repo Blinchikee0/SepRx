@@ -289,6 +289,24 @@ def patient_prior(records: List[VOTRecord], base: VOTFitPrior = DEFAULT_PRIOR,
                        log_tau_h=(float(res.x[0]), float(max(inflate * se_lt, min_sd[1]))))
 
 
+def fit_series(records: List[VOTRecord], personal_prior_after: int = 10, se: str = "laplace") -> List[VOTFit]:
+    """Fit one patient's tests in time order, the way the monitor does.
+
+    Tests are fitted with the population prior until `personal_prior_after` of them pass QC. Then a
+    personal prior is built from those tests and every test, earlier ones included, is fitted with it.
+    With personal_prior_after=0 every test keeps the population prior.
+    """
+    fits = [fit_vot(r, se=se) for r in records]
+    if personal_prior_after <= 0:
+        return fits
+    ok = np.flatnonzero([f.ok for f in fits])
+    if ok.size < personal_prior_after:
+        return fits
+    first = ok[personal_prior_after - 1] + 1
+    pp = patient_prior(records[:first])
+    return [fit_vot(r, se=se, prior=pp) for r in records]
+
+
 def quality_check(rec: VOTRecord, fit: VOTFit,
                   min_desat_pct_s: float = 0.05, max_baseline_slope: float = 0.05, min_decel: float = 0.9,
                   min_r2: float = 0.90, max_resid_sd: float = 0.02, max_rel_se: float = 0.5):

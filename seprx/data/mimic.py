@@ -209,7 +209,7 @@ def synthetic_mimic(n: int = 120, frac_shock: float = 0.4, seed: int = 0):
     the confounds that make passive indicators hard.
     """
     _need_pandas()
-    from ..physio.systemic import SystemicModel, fold_time, linear_mu, transition_time
+    from ..physio.systemic import SystemicModel, linear_mu, transition_time
 
     rng = np.random.default_rng(seed)
     t0 = pd.Timestamp("2150-01-01")

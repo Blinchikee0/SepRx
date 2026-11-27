@@ -49,7 +49,7 @@ class ImmuneSample:
     features: Dict[str, float] = field(default_factory=dict)
 
 
-@dataclass
+@dataclass(frozen=True)
 class AssayConfig:
     incubation_min: float = 30.0
     sensor: EABSensor = field(default_factory=lambda: EABSensor(kd_molar=1e-11))

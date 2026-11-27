@@ -135,7 +135,7 @@ def load(path: str):
     return pd.read_parquet(path)
 
 
-def onsets(df) -> "pd.Series":
+def onsets(df):
     """pid -> sepsis onset hour t_sepsis = first SepsisLabel==1 hour + 6 (Challenge convention)."""
     first = df.loc[df.SepsisLabel == 1].groupby("pid")["hour"].min()
     return first + 6

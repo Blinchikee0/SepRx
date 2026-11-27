@@ -132,7 +132,7 @@ def calibration():
                 (e13["B_personal_prior"]["population_prior"], "population prior,\nlater tests", "#b8c2cc"),
                 (e13["B_personal_prior"]["personal_prior"], "personal prior\n(own first 10 tests)", GREEN)]
         x = np.arange(len(arms))
-        for j, (s, lab, col) in enumerate(arms):
+        for j, (s, _lab, col) in enumerate(arms):
             b.bar(j, s["cov95"], 0.6, color=col)
             b.text(j, s["cov95"] + 0.01, f"{s['cov95']:.2f}\nerror {100 * s['rmse_logk']:.1f}%", ha="center",
                    fontsize=9, va="bottom")

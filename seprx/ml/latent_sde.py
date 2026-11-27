@@ -46,7 +46,7 @@ def mlp(i, o, h=64, depth=2, act=nn.Tanh):
     return nn.Sequential(*layers)
 
 
-@dataclass
+@dataclass(frozen=True)
 class LatentSDEConfig:
     obs_dim: int = 1
     u_dim: int = 1

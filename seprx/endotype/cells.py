@@ -67,7 +67,7 @@ def render(cells: Dict[str, np.ndarray], rng: np.random.Generator, px_per_um: fl
     ty = cells["type"]
     # nuclei
     nuc = np.zeros_like(body)
-    for k, (dx, dy, r) in enumerate([(-0.45, 0.0, 0.28), (0.0, 0.15, 0.28), (0.45, -0.05, 0.28)]):
+    for dx, dy, r in [(-0.45, 0.0, 0.28), (0.0, 0.15, 0.28), (0.45, -0.05, 0.28)]:
         m = ty == 0
         nuc[m] |= ((X[m] - dx * a[m, None, None]) ** 2 + (Y[m] - dy * b[m, None, None]) ** 2
                    <= (r * b[m, None, None] * 1.4) ** 2)

@@ -12,8 +12,7 @@ from typing import Dict, List, Optional
 import numpy as np
 from scipy.signal import lfilter
 
-from ..conformal.classification import SplitConformalClassifier
-from ..endotype.classical import ClassicalEndotyper, EndotypeReport, make_report
+from ..endotype.classical import ClassicalEndotyper, EndotypeReport
 from ..endotype.synth import AssayConfig, ImmuneSample, sample_cohort, to_matrix
 from ..ews.cusum import BaselineCUSUM
 from ..ews.tipping import TippingForecaster, TippingPosterior

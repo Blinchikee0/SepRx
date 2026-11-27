@@ -51,7 +51,7 @@ def test_eig_positive_and_scheduler_decisions():
 
 def test_mimic_pipeline_on_synthetic_tables():
     import pytest
-    pd = pytest.importorskip("pandas")
+    pytest.importorskip("pandas")
     from seprx.data.mimic import evaluate, hourly_vitals, run_study, shock_onsets, synthetic_mimic
     stays, long, s3, vaso, lac = synthetic_mimic(40, seed=1)
     onset = shock_onsets(s3, vaso, lac, stays)

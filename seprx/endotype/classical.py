@@ -7,7 +7,7 @@ Multinomial logistic regression on per-sample summary features.  Serves as
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import List, Optional
+from typing import List
 
 import numpy as np
 from sklearn.linear_model import LogisticRegression

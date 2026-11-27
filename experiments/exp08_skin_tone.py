@@ -27,7 +27,7 @@ def main(n=40):
     for ph in range(1, 7):
         pt = VirtualPatient(phototype=ph, seed=100 + ph, p_motion=0, p_incomplete=0, test_jitter=0.0)
         kb, sb = [], []
-        for i in range(n):
+        for _ in range(n):
             rec = pt.vot_record(0.0)
             f = fit_vot(rec)
             kb.append(f.k_rec / rec.meta["k_rec_true"] - 1)

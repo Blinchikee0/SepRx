@@ -74,7 +74,7 @@ def test_self_starting_cusum_stable_vs_shift():
     for _ in range(40):
         c = BaselineCUSUM()
         base = np.log(16) + rng.normal(0, 0.3)
-        for i in range(168):
+        for _ in range(168):
             c.update(base + 0.1 * rng.standard_normal())
         fa += c.cusum.alarm_index is not None
     assert fa / 40 <= 0.35

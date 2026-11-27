@@ -18,9 +18,9 @@ dependencies = [
 
 [project.optional-dependencies]
 ml = ["torch>=2.1"]
-data = ["pandas>=1.5"]
+data = ["pandas>=1.5", "scikit-learn>=1.7"]
 cad = ["manifold3d>=3.0"]
-dev = ["pytest>=7"]
+dev = ["pytest>=7", "ruff>=0.6"]
 
 [project.scripts]
 seprx = "seprx.cli:main"
@@ -32,3 +32,9 @@ include = ["seprx*"]
 testpaths = ["tests"]
 addopts = "-q"
 markers = ["slow: long-running tests", "torch: requires PyTorch"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E9", "F", "B007", "B023"]

@@ -40,7 +40,7 @@ import numpy as np
 LOG2PI = np.log(2 * np.pi)
 
 
-@dataclass
+@dataclass(frozen=True)
 class TippingPrior:
     a_mean: float = 0.30
     a_sd: float = 0.30
