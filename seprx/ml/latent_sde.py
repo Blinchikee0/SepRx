@@ -23,7 +23,7 @@ point z* : f_theta(z*, u=0, w*) = 0 (Newton), then
 
     lambda_1 = max Re eig( ∂f_theta/∂z |_{z*, u=0, w*} )
 
-— the learned analogue of the systemic eigenvalue in the SEPSIS-λ theory.  The
+ -  the learned analogue of the systemic eigenvalue in the SEPSIS-λ theory.  The
 network is trained to reconstruct *dynamics under a known input*, never to
 classify sepsis, which is what makes the read-out portable across hospitals.
 """
@@ -69,8 +69,8 @@ class LatentSDE(nn.Module):
         A(w) = -diag(softplus(d(w)) + 1e-3) + (K(w) - K(w)^T)
 
     The symmetric part of A is negative definite, so every eigenvalue has Re < 0 (stable by
-    construction), and — unlike a free MLP — the eigenvalues of A are invariant to the choice of
-    latent coordinates and fixed by the input→output transfer function: they are identifiable
+    construction), and - unlike a free MLP - the eigenvalues of A are invariant to the choice of
+    latent coordinates and fixed by the input->output transfer function: they are identifiable
     recovery rates of the cycle, read out without Newton fixed points or path Jacobians.
     """
 
@@ -90,7 +90,7 @@ class LatentSDE(nn.Module):
             self.alpha = nn.Parameter(torch.tensor(float(c.res_scale)))
             self._triu = torch.triu_indices(c.z_dim, c.z_dim, offset=1)
 
-    # ------------------------------------------------------------------ parts
+    # parts
     def g(self):
         return torch.exp(self.log_g)
 
@@ -136,7 +136,7 @@ class LatentSDE(nn.Module):
         mz, lz, mw, lw = torch.split(stats, [zd, zd, wd, wd], -1)
         return ctx, (mz, lz.clamp(-8, 4)), (mw, lw.clamp(-8, 4))
 
-    # ------------------------------------------------------------------- ELBO
+    # ELBO
     def elbo(self, y, u, n_samples: int = 1, kl_weight: float = 1.0):
         B, T, _ = y.shape
         dt = self.cfg.dt
@@ -170,7 +170,7 @@ class LatentSDE(nn.Module):
         return elbo.mean(), {"loglik": float(loglik.detach().mean()), "path_kl": float(path_kl.detach().mean()),
                              "kl0": float(kl0.detach().mean()), "klw": float(klw.detach().mean())}
 
-    # ------------------------------------------------------------- read-outs
+    # read-outs
     @torch.no_grad()
     def posterior_w(self, y, u):
         _, _, (mw, lw) = self.encode(y, u)
@@ -214,7 +214,7 @@ class LatentSDE(nn.Module):
         J = torch.autograd.functional.jacobian(lambda zz: self.drift_prior(zz, u0, w), z)
         return float(torch.linalg.eigvals(J).real.max())
 
-    # ---------------------------------------------- particle-filter adapters
+    # particle-filter adapters
     def pf_functions(self, u: np.ndarray, w: np.ndarray):
         """Numpy closures for seprx.filtering.particle_filter using the *prior* SDE."""
         dt = self.cfg.dt

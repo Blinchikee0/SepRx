@@ -15,7 +15,7 @@ struct NirsFrame {
 class NirsFrontEnd {
  public:
   bool begin(SPIClass& spi, int cs, int drdy, int led760, int led850);
-  // averages `n_avg` raw frames (≈ 5 ms each) -> one output frame
+  // averages `n_avg` raw frames (~ 5 ms each) -> one output frame
   NirsFrame read_frame(uint8_t n_avg = 20);
 
  private:

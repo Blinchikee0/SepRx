@@ -52,7 +52,7 @@ def test_monitor_alarms_before_shock_and_not_in_stable():
     assert mon2.alarm_time is None
 
 
-# ------------------------------------------------------------------ torch parts
+# torch parts
 torch = pytest.importorskip("torch")
 
 

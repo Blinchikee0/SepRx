@@ -5,7 +5,7 @@ The fit uses the exact semi-analytic solution of the oxygen-balance model in
 
     theta = (log m, log q0, log h, log tau_h, S_a)
 
-by trust-region least squares.  The covariance is the Gauss–Newton
+by trust-region least squares.  The covariance is the Gauss-Newton
 approximation sigma^2 (J^T J)^{-1}, inflated by (1+rho)/(1-rho) where rho is the
 lag-1 autocorrelation of residuals (effective-sample-size correction for
 coloured noise).  The primary output is the recovery rate
@@ -103,7 +103,7 @@ class VOTFitPrior:
     """Weak population priors for the weakly identified directions of the fit (MAP + Laplace).
 
     (S_a, q0, h) trade off along a likelihood ridge; without regularisation the least-squares
-    optimum wanders along it with the noise and the Gauss–Newton SE is far too small there.
+    optimum wanders along it with the noise and the Gauss-Newton SE is far too small there.
     The priors act only on S_a (in the *observed* StO2 scale) and on the hyperemia decay tau_h;
     the recovery rate itself (q0, h) is left free.
     """
@@ -115,7 +115,8 @@ DEFAULT_PRIOR = VOTFitPrior()
 
 
 def fit_vot(rec: VOTRecord, s_art_fixed: Optional[float] = None,
-            prior: Optional[VOTFitPrior] = DEFAULT_PRIOR, multistart: bool = False) -> VOTFit:
+            prior: Optional[VOTFitPrior] = DEFAULT_PRIOR, multistart: bool = False,
+            se: str = "laplace", n_boot: int = 30) -> VOTFit:
     out = VOTFit()
     feats = model_free_features(rec)
     out.features = feats
@@ -140,7 +141,7 @@ def fit_vot(rec: VOTRecord, s_art_fixed: Optional[float] = None,
         return vot_curve(t, _unpack(x), rec.t_occ, rec.t_rel) - s
 
     starts = [x0]
-    if multistart and s_art_fixed is None:      # exploratory option; see docs/06 §13 — not default
+    if multistart and s_art_fixed is None:      # exploratory, worse in exp. 13
         for sa in (sb0 + 0.10, sb0 + 0.18, 0.92):
             sa = float(np.clip(sa, 0.86, 0.999))
             q = m0 / max(sa - sb0, 0.03)
@@ -167,9 +168,7 @@ def fit_vot(rec: VOTRecord, s_art_fixed: Optional[float] = None,
             return out
         r = res.fun
     else:
-        # Pilot noise level from the flat baseline (before the occlusion): variance and lag-1
-        # autocorrelation of the de-meaned baseline give the effective per-sample noise, so the
-        # MAP problem can be solved in ONE pass (no preliminary unregularised fit).
+        # noise level from the flat baseline, so the MAP fit needs only one pass
         bmask = (t >= rec.t_occ - 45) & (t < rec.t_occ - 1)
         bs = s[bmask] - np.mean(s[bmask]) if bmask.sum() > 20 else s - np.median(s)
         rho0 = float(np.clip(np.corrcoef(bs[:-1], bs[1:])[0, 1], 0.0, 0.95)) if bs.size > 3 else 0.0
@@ -191,12 +190,12 @@ def fit_vot(rec: VOTRecord, s_art_fixed: Optional[float] = None,
     sigma2 = float(r @ r) / max(n - k, 1)
     rho = float(np.corrcoef(r[:-1], r[1:])[0, 1]) if n > 3 else 0.0
     rho = float(np.clip(rho, 0.0, 0.95))
-    s_eff = np.sqrt(sigma2 * (1 + rho) / (1 - rho))      # noise per *effective* sample
+    s_eff = np.sqrt(sigma2 * (1 + rho) / (1 - rho))      # noise per effective sample
     if prior is not None:
         res.jac[n:] *= s_eff / s_pilot                    # re-scale prior rows to the final noise estimate
 
     p = _unpack(res.x)
-    J = res.jac                                   # includes the prior rows when prior is used
+    J = res.jac
     if s_art_fixed is not None:
         J = J[:, :4]
     C = s_eff**2 * np.linalg.pinv(J.T @ J)
@@ -204,6 +203,20 @@ def fit_vot(rec: VOTRecord, s_art_fixed: Optional[float] = None,
     var_logk = float(g @ C @ g)
     out.k_rec = p.k_rec
     out.log_k_se = float(np.sqrt(max(var_logk, 0.0)))
+    if se == "bootstrap":
+        # parametric bootstrap with AR(1) residuals; unlike Laplace it sees the curved ridge
+        from scipy.signal import lfilter
+        rng = np.random.default_rng(abs(hash((round(out.k_rec, 9), n))) % (2**32))
+        mfit = vot_curve(t, p, rec.t_occ, rec.t_rel)
+        sd = float(np.std(r))
+        logk = []
+        for _ in range(n_boot):
+            w = rng.standard_normal(t.size)
+            w[0] /= np.sqrt(1 - rho**2)
+            e = lfilter([sd * np.sqrt(1 - rho**2)], [1.0, -rho], w)
+            sim = VOTRecord(t=t, sto2=mfit + e, t_occ=rec.t_occ, t_rel=rec.t_rel, spo2=rec.spo2)
+            logk.append(np.log(fit_vot(sim, s_art_fixed=s_art_fixed, prior=prior).k_rec))
+        out.log_k_se = max(out.log_k_se, float(np.std(logk, ddof=1)))
     out.k_rec_se = out.k_rec * out.log_k_se
     out.tau_rec = 1.0 / out.k_rec
     out.params = {"s_art": p.s_art, "m": p.m, "q0": p.q0, "h": p.h, "tau_h": p.tau_h, "s_base": p.s_base}

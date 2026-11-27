@@ -1,4 +1,4 @@
-// SepRx bench firmware — ESP32-S3 (Arduino framework, PlatformIO)
+// SepRx bench firmware - ESP32-S3 (Arduino framework, PlatformIO)
 //
 // Serial protocol (921600 baud, CSV):
 //   P,t_ms,p_mmHg,phase                        100 Hz cuff pressure (oscillometry, control)

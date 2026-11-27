@@ -1,4 +1,4 @@
-"""Experiment 10 — empirical-Bayes calibration of the forecaster and the CUSUM baseline.
+"""Experiment 10: empirical-Bayes calibration of the forecaster and the CUSUM baseline.
 
 1. Train: simulate a cohort with known outcomes (seed 1001), fit all VOT tests, estimate the priors
    (seprx.ews.empirical_bayes); (p_no_tip, prior temperature) chosen by 3-fold cross-validated log score.

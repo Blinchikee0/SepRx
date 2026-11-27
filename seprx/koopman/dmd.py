@@ -1,10 +1,10 @@
-r"""Dynamic mode decomposition — the transparent, linear 'Koopman' cross-check.
+r"""Dynamic mode decomposition - the transparent, linear 'Koopman' cross-check.
 
 Exact DMD (Tu et al. 2014).  Snapshots X = [x_0..x_{m-1}], X' = [x_1..x_m].
     X = U S V^*,  rank-r truncation,  A_tilde = U_r^* X' V_r S_r^{-1}
     A_tilde W = W Lambda,  Phi = X' V_r S_r^{-1} W,   omega = log(Lambda) / dt
 
-Hankel (time-delay) DMD embeds a scalar signal x into delay coordinates —
+Hankel (time-delay) DMD embeds a scalar signal x into delay coordinates  - 
 equivalent to Prony / matrix-pencil estimation of exponential decay rates,
 which is exactly what a VOT recovery is.
 
@@ -13,7 +13,7 @@ DMD with control (Proctor, Brunton & Kutz 2016).  X' = A X + B U.
     A_tilde = U_h^* X' V_t S_t^{-1} U_t1^* U_h,   B_tilde = U_h^* X' V_t S_t^{-1} U_t2^*
 
 Rank selection: optimal hard threshold of Gavish & Donoho (2014) for unknown
-noise,  tau = omega(beta) * median(s),  omega(beta) ≈ 0.56 b^3 - 0.95 b^2 + 1.82 b + 1.43.
+noise,  tau = omega(beta) * median(s),  omega(beta) ~ 0.56 b^3 - 0.95 b^2 + 1.82 b + 1.43.
 """
 from __future__ import annotations
 
@@ -133,7 +133,7 @@ def recovery_rate_dmd_batch(t: np.ndarray, Y: np.ndarray, t_rel: float, baseline
     """Hankel-DMD recovery rate for B series at once (batched SVD / eig / pinv).
 
     Row 0 defines the truncation rank (SVHT) for every delay and that SAME rank is used for all
-    rows — i.e. one fixed estimator, which is what a parametric-bootstrap comparison requires.
+    rows - i.e. one fixed estimator, which is what a parametric-bootstrap comparison requires.
     Returns rates (B,), the median over the delay ensemble (NaN where no stable mode exists).
     """
     from numpy.lib.stride_tricks import sliding_window_view

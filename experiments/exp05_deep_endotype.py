@@ -1,4 +1,4 @@
-"""Experiment 5 — deep endotyping: SimCLR cell encoder + Set Transformer + kinetics, vs classical.
+"""Experiment 5: deep endotyping: SimCLR cell encoder + Set Transformer + kinetics, vs classical.
 
 Run:  python experiments/exp05_deep_endotype.py
 """
@@ -14,6 +14,7 @@ import torch
 from sklearn.metrics import balanced_accuracy_score, roc_auc_score
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+from seprx.conformal.calibration import apply_temperature, ece, fit_temperature  # noqa: E402
 from seprx.conformal.classification import SplitConformalClassifier, class_coverage, coverage, mean_set_size  # noqa
 from seprx.endotype.classical import ClassicalEndotyper  # noqa: E402
 from seprx.endotype.synth import AssayConfig, sample_cohort, to_matrix  # noqa: E402
@@ -65,8 +66,22 @@ def main(n=700, n_img=96, seed=0):
     t0 = time.time()
     train_endotype_net(net, imgs[:a], E[:a], y[:a], epochs=25, batch=16, verbose=True)
     print(f"endotype net {time.time() - t0:.1f}s")
-    cp = SplitConformalClassifier(alpha=0.1, score="aps", mondrian="class").fit(predict_proba(net, imgs[a:b], E[a:b]), y[a:b])
-    res["deep_simclr_settransformer"] = metrics(predict_proba(net, imgs[b:], E[b:]), y[b:], cp)
+    p_cal, p_te = predict_proba(net, imgs[a:b], E[a:b]), predict_proba(net, imgs[b:], E[b:])
+    cp = SplitConformalClassifier(alpha=0.1, score="aps", mondrian="class").fit(p_cal, y[a:b])
+    res["deep_raw_aps"] = metrics(p_te, y[b:], cp) | {"ece": ece(p_te, y[b:])}
+
+    # temperature scaling on the calibration split, then class-conditional LAC
+    T = fit_temperature(p_cal, y[a:b])
+    pc, pt = apply_temperature(p_cal, T), apply_temperature(p_te, T)
+    cp = SplitConformalClassifier(alpha=0.1, score="lac", mondrian="class").fit(pc, y[a:b])
+    res["deep_temperature_lac"] = metrics(pt, y[b:], cp) | {"ece": ece(pt, y[b:]), "temperature": T}
+
+    # ensemble: mean of the calibrated deep model and the classical model
+    qc = 0.5 * (pc + cl.predict_proba(X[a:b]))
+    qt = 0.5 * (pt + cl.predict_proba(X[b:]))
+    cp = SplitConformalClassifier(alpha=0.1, score="lac", mondrian="class").fit(qc, y[a:b])
+    res["ensemble_deep_classical_lac"] = metrics(qt, y[b:], cp) | {"ece": ece(qt, y[b:])}
+    res["classical_all_features"]["ece"] = ece(cl.predict_proba(X[b:]), y[b:])
     res["simclr_loss_curve"] = h
     json.dump(res, open(OUT / "results" / "exp05.json", "w"), indent=1, default=float)
     print(json.dumps(res, indent=1, default=float))

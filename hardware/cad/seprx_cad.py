@@ -27,7 +27,7 @@ from manifold3d import CrossSection, JoinType, Manifold
 SEG = 64
 
 
-# ----------------------------------------------------------------- primitives
+# primitives
 def box(sx, sy, sz, x=0.0, y=0.0, z=0.0, center_xy=True) -> Manifold:
     m = Manifold.cube((sx, sy, sz), False)
     if center_xy:
@@ -68,7 +68,7 @@ def write_stl(m: Manifold, path) -> None:
         f.write(rec.tobytes())
 
 
-# ======================================================== BENCH: optode holder
+# BENCH: optode holder
 OPT = dict(L=66.0, W=24.0, H=8.0, R_arm=45.0, led_x=0.0, pd1_x=15.0, pd2_x=30.0, x0=-14.0,
            led_d=5.2, aperture=3.0, opt101=(10.2, 7.2), pocket_depth=5.0, slot=(3.2, 19.0))
 
@@ -107,7 +107,7 @@ def optode_holder() -> Tuple[Manifold, Dict]:
     return body, meta
 
 
-# ====================================================== BENCH: controller box
+# BENCH: controller box
 BOX = dict(L=130.0, W=90.0, H=50.0, wall=2.4, lid=3.0)
 
 
@@ -129,7 +129,7 @@ def bench_box_base() -> Tuple[Manifold, Dict]:
     shell = shell - cyl(6.1, t * 3, 0, 0, 0).rotate((0, 90, 0)).translate((-L / 2 - t, 20, 25))
     for i in range(6):
         shell = shell - box(2.0, t * 3, 18, x=-30 + 8 * i, y=W / 2, z=12)
-    meta = {"title": "Bench controller box — base", "material": "PETG, 3 walls, 25% infill",
+    meta = {"title": "Bench controller box - base", "material": "PETG, 3 walls, 25% infill",
             "notes": ["posts for M3 heat-set inserts (Ø4.2 x 5.7)", "pump cradle Ø27.6, valve clip 12 x 16 mm",
                       "USB-C slot 12 x 7, Ø6 tube port (to cuff), M12 gland for optode cable, side vents"],
             "dims": [], "sections": {"top": 10.0}}
@@ -145,14 +145,14 @@ def bench_box_lid() -> Tuple[Manifold, Dict]:
     for i, x in enumerate((-45.0, -35.0, -25.0)):    # 3 status LEDs Ø5
         lid = lid - cyl(2.55, 10, x, 25, -5)
     lid = lid - box(30, 20, 0.6, x=-20, y=-15, z=t - 0.6)   # label recess
-    meta = {"title": "Bench controller box — lid", "material": "PETG",
+    meta = {"title": "Bench controller box - lid", "material": "PETG",
             "notes": ["Ø22.5 hole: latching mushroom STOP switch (wired in series with SAFE_OK chain)",
                       "status LEDs: POWER / ARMED / OCCLUSION; label recess 30 x 20"],
             "dims": [], "sections": {}}
     return lid, meta
 
 
-# ================================================= WEARABLE: patch housing v1
+# WEARABLE: patch housing v1
 PATCH = dict(L=55.0, W=35.0, H=12.0, wall=1.6, floor=1.6, base_h=9.0, tab=7.0,
              led_x=-15.0, pd1_x=0.0, pd2_x=15.0, ap=3.0, window=6.2, window_depth=0.8)
 
@@ -185,13 +185,13 @@ def patch_base() -> Tuple[Manifold, Dict]:
     # pneumatic port boss + Ø1.6 channel (barb for 1.5 mm ID tube)
     boss = cyl(2.2, 4.0, 0, 0, 0).rotate((0, 90, 0)).translate((L / 2 - 0.5, -8, 5.5))
     base = base + boss - cyl(0.8, 12, 0, 0, 0).rotate((0, 90, 0)).translate((L / 2 - 6, -8, 5.5))
-    meta = {"title": "Wearable patch v1 — base (55 x 35 x 12 mm)",
+    meta = {"title": "Wearable patch v1 - base (55 x 35 x 12 mm)",
             "material": "prototype: SLA tough resin or PETG; product: rigid TPU + silicone overmould",
             "notes": ["optical axis: LED x=-15, PD1 x=0 (15 mm), PD2 x=+15 (30 mm)",
                       "Ø6.2 x 0.8 recesses for PMMA windows glued with optical epoxy",
                       "1 mm ribs isolate source from detectors inside the housing",
                       "PCB ledge at z=4.6; 4x M2 bosses; Ø1.6 pneumatic channel to bladder",
-                      "battery 603040 LiPo (~700 mAh) sits above the PCB — see power budget"],
+                      "battery 603040 LiPo (~700 mAh) sits above the PCB - see power budget"],
             "dims": [("top", (p["led_x"], 0), (p["pd1_x"], 0), -12, "15"), ("top", (p["led_x"], 0), (p["pd2_x"], 0), -15.5, "30")],
             "sections": {"front": 0.0}}
     return base, meta
@@ -212,7 +212,7 @@ def patch_lid() -> Tuple[Manifold, Dict]:
             lid = lid - cyl(1.1, h + 2, x, y, -1) - cyl(1.1, 1.21, x, y, h - 1.2, r2=2.1)
     lid = lid - cyl(1.6, h + 2, 18, 10, -1)            # light pipe Ø3.2
     lid = lid - cyl(3.0, 0.6, 18, -10, h - 0.6)        # button membrane recess
-    meta = {"title": "Wearable patch v1 — lid", "material": "as base",
+    meta = {"title": "Wearable patch v1 - lid", "material": "as base",
             "notes": ["0.8 mm groove for Ø1 mm silicone cord (IP67 target)", "Ø3.2 light pipe, Ø6 button recess",
                       "4x M2 countersunk"], "dims": [], "sections": {}}
     return lid, meta
@@ -222,7 +222,7 @@ def cuff_bladder() -> Tuple[Manifold, Dict]:
     w, l, seam = 60.0, 200.0, 5.0
     sheet = rbox(l, w, 1.2, 6.0) - rbox(l - 2 * seam, w - 2 * seam, 0.6, 3.0, z=0.3)
     sheet = sheet + (cyl(3.0, 4.0, 0, w / 2 - seam - 4, 1.0) - cyl(0.8, 6, 0, w / 2 - seam - 4, 0))
-    meta = {"title": "Forearm cuff bladder (TPU, welded) — template",
+    meta = {"title": "Forearm cuff bladder (TPU, welded) - template",
             "material": "2x TPU film 0.15 mm, RF/ultrasonic weld 5 mm; port: TPU flange + Ø1.5 tube",
             "notes": ["inner chamber 190 x 50 mm; width ~40% of forearm circumference (AHA cuff rule)",
                       "place DISTAL edge of bladder 20 mm proximal to the optical head",
@@ -232,7 +232,7 @@ def cuff_bladder() -> Tuple[Manifold, Dict]:
     return sheet, meta
 
 
-# ========================================================= IMMUNOCHIP cartridge
+# IMMUNOCHIP cartridge
 CARD = dict(L=85.6, W=54.0, T=3.0)
 
 
@@ -265,7 +265,7 @@ def cartridge() -> Tuple[Manifold, Dict]:
     # pneumatic ports (reader manifold) Ø1.2
     for y in (-20.0, -14.0, 20.0):
         card = card - cyl(0.6, T + 2, -38, y, -1)
-    # electrode contact pads area (printed on lid film) — locating recess on top
+    # electrode contact pads area (printed on lid film) - locating recess on top
     card = card - box(16, 9, 0.1, x=33, y=20, z=T - 0.1)
     # alignment: hole + slot for Ø2 dowels
     card = card - cyl(1.05, T + 2, -38, 0, -1) - box(4.2, 2.1, T + 2, x=36, y=-22, z=-1)
@@ -322,7 +322,7 @@ def reader_layout() -> Tuple[Manifold, Dict]:
     )
     screen = box(170, 4, 110, x=0, y=-W / 2 + 2, z=60)
     m = frame + parts + screen
-    meta = {"title": "ImmunoChip reader — layout envelope (300 x 250 x 200 mm)",
+    meta = {"title": "ImmunoChip reader - layout envelope (300 x 250 x 200 mm)",
             "material": "2020 aluminium extrusion frame + 3 mm Al panels",
             "notes": ["optical tower: strobe LED (top) -> card zone A -> 20x objective -> global-shutter / high-speed camera",
                       "dock at bench height, slot facing the user", "compute + potentiostat + pneumatics on the right",

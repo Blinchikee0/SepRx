@@ -30,7 +30,7 @@ def _save(d, name):
     d.save(str(OUT / f"{name}.png"), dpi=140)
 
 
-# ---------------------------------------------------------------------------- A
+# A
 def block_a_555():
     """Hardware occlusion window: TLC555 monostable, T = 1.1 R1 C1 ~ 120 s."""
     with schemdraw.Drawing(show=False) as d:
@@ -74,7 +74,7 @@ def block_a_555():
         _save(d, "sch_A_555_window")
 
 
-# ---------------------------------------------------------------------------- B
+# B
 def block_b_reset():
     with schemdraw.Drawing(show=False) as d:
         d.config(unit=2.0)
@@ -91,7 +91,7 @@ def block_b_reset():
         _save(d, "sch_B_reset")
 
 
-# ---------------------------------------------------------------------------- C
+# C
 def block_c_comparator():
     with schemdraw.Drawing(show=False) as d:
         d.config(unit=2.0)
@@ -125,7 +125,7 @@ def block_c_comparator():
         _save(d, "sch_C_overpressure")
 
 
-# ---------------------------------------------------------------------------- D
+# D
 def block_d_actuators():
     with schemdraw.Drawing(show=False) as d:
         d.config(unit=2.0)
@@ -176,7 +176,7 @@ def safety_chain():
     plt.close(fig)
 
 
-# ---------------------------------------------------------------------------- NIRS
+# NIRS
 def nirs_frontend():
     with schemdraw.Drawing(show=False) as d:
         d.config(unit=2.0)
@@ -228,7 +228,7 @@ def nirs_frontend():
         _save(d, "nirs_frontend")
 
 
-# ---------------------------------------------------------------------------- block diagram
+# block diagram
 def block_diagram():
     fig, ax = plt.subplots(figsize=(13, 7))
     ax.set_xlim(0, 13)

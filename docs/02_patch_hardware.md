@@ -1,79 +1,86 @@
-# 02. Носимый патч: детали, 3D-модели, как работает
+# 02. The patch: parts, 3D models, operation
 
-Две версии:
-- **v0 «стенд» (Шаг 2 отчёта)** — собирается из готовых модулей за 150–250 $; цель — доказать, что τ_rec
-  измеряется повторяемо и реагирует на управляемые воздействия. **Это то, что нужно собрать первым.**
-- **v1 «носимый макет» (Шаг 3)** — 55 × 35 × 12 мм, гибкая плата, nRF52840; только после успеха v0.
+There are two versions.
 
-## v0: что купить
+- v0, the bench rig (step 2 of the original report). Built from off-the-shelf modules for roughly 150-250 USD. Its job is
+  to show that tau_rec can be measured repeatably and that it responds to controlled challenges. Build this first.
+- v1, the wearable mock-up (step 3). 55 x 35 x 12 mm, flex PCB, nRF52840. Only after v0 works.
 
-Полный список с артикулами и ориентировочными ценами: [`hardware/bom/bench_v0.csv`](../hardware/bom/bench_v0.csv).
-Ключевое:
+## v0 parts
 
-| Блок | Деталь | Зачем |
+The full list with part numbers and rough prices is in [`hardware/bom/bench_v0.csv`](../hardware/bom/bench_v0.csv).
+
+| Block | Part | Why |
 |---|---|---|
-| Мозг | ESP32-S3-DevKitC-1 | 100 Гц управление, BLE/USB |
-| Давление (управление) | Adafruit MPRLS | точное давление + осциллометрия |
-| Давление (защита) | XGZP6847A 40 кПа, аналоговый | **независимый** датчик для аппаратного компаратора |
-| Защита | LM393 + TLC555 + 4 MOSFET + NC-кнопка STOP | аппаратное окно ≈120 с и отсечка 250 мм рт. ст. |
-| Пневматика | насос 3–6 В от тонометра, **клапан нормально открытый**, механический клапан ~300 мм рт. ст., детская/малая манжета | окклюзия предплечья |
-| NIRS | светодиоды 760 + 850 нм, 2 × OPT101, ADS1256 24 бит | StO₂ методом SRS (15 и 30 мм) |
-| Прочее | LIS3DH (движение), AD8232 (ЭКГ, опц.), TMP117 ×2 (опц.) | QC и доп. каналы |
-| Эталон | анероидный тонометр с тройником | калибровка датчиков давления |
+| MCU | ESP32-S3-DevKitC-1 | 100 Hz control loop, BLE and USB |
+| Pressure, control | Adafruit MPRLS breakout, or an XGZP6847A 40 kPa read through the ADS1256 | cuff pressure and oscillometry |
+| Pressure, safety | XGZP6847A 40 kPa, analog | separate sensor that only feeds the hardware comparator |
+| Safety board | LM393, TLC555, 4 MOSFETs, NC STOP button | ~120 s hardware window and a 250 mmHg trip |
+| Pneumatics | 3-6 V blood pressure pump, normally open valve, ~300 mmHg mechanical relief valve, small adult or pediatric cuff | forearm occlusion |
+| NIRS | 760 and 850 nm 5 mm LEDs, 2 x OPT101, ADS1256 | StO2 by spatially resolved spectroscopy at 15 and 30 mm |
+| Other | LIS3DH (motion), AD8232 (ECG, optional), 2 x TMP117 (optional) | QC and extra channels |
+| Reference | aneroid sphygmomanometer with a tee | pressure calibration |
 
-## v0: что напечатать
+Two identical XGZP6847A sensors (one for control, one for safety) are fine. What matters is that they are separate
+devices on separate circuits. Check both against the reference gauge at 0, 100, 200 and 250 mmHg before use.
 
-| Файл | Материал | Заметки |
+## v0 printed parts
+
+| File | Material | Notes |
 |---|---|---|
-| `hardware/cad/stl/optode_holder.stl` | PETG/TPU **чёрный** | ложе R45 мм под предплечье; LED Ø5.2, 2 гнезда DIP-8, апертуры Ø3; ремень 19 мм |
-| `hardware/cad/stl/bench_box_base.stl` | PETG | стойки под вставки M3, люлька насоса Ø27.6, зажим клапана, USB, Ø6 трубка, M12 ввод |
-| `hardware/cad/stl/bench_box_lid.stl` | PETG | отверстие Ø22.5 под грибок STOP, 3 индикатора |
+| `hardware/cad/stl/optode_holder.stl` | black PETG or TPU | R45 mm underside for the forearm, 5.2 mm LED hole, two DIP-8 pockets, 3 mm apertures, 19 mm strap |
+| `hardware/cad/stl/bench_box_base.stl` | PETG | M3 insert posts, 27.6 mm pump cradle, valve clip, USB slot, 6 mm tube port, M12 gland |
+| `hardware/cad/stl/bench_box_lid.stl` | PETG | 22.5 mm hole for the STOP button, 3 status LEDs |
 
-Чертежи всех деталей (виды, разрезы, размеры, материал): `hardware/cad/drawings/*.png` и единый
-`hardware/cad/drawings/SepRx_drawings.pdf`. Модели параметрические: правьте числа в
-`hardware/cad/seprx_cad.py` и запускайте `python hardware/cad/build.py`.
+Drawings with views, sections and dimensions are in `hardware/cad/drawings/` and in one PDF,
+`hardware/cad/drawings/SepRx_drawings.pdf`. The models are parametric: change the numbers in
+`hardware/cad/seprx_cad.py` and run `python hardware/cad/build.py`.
 
-## v0: как собрать и включить
-Пошагово, с проверками безопасности — [07_build_guide.md](07_build_guide.md). Схема — [`hardware/electronics/bench_wiring.md`](../hardware/electronics/bench_wiring.md).
+## Assembly
 
-## Протокол цикла (прошивка `firmware/bench_esp32`)
+Step by step with the safety checks: [07_build_guide.md](07_build_guide.md). Wiring:
+[`hardware/electronics/bench_wiring.md`](../hardware/electronics/bench_wiring.md).
 
-| Фаза | Длительность | Что происходит | Аборт если |
+## Cycle protocol (firmware in `firmware/bench_esp32`)
+
+| Phase | Duration | What happens | Aborts if |
 |---|---|---|---|
-| PRECHECK | мгновенно | манжета пуста? датчик жив? | давление > 5 мм рт. ст. |
-| BASELINE | 60 с | запись StO₂ в покое; движение перезапускает окно | движение > 5 мин подряд |
-| INFLATE | ~10–25 с | ARM → окно 555; клапан закрыт, насос; осциллометрия ищет САД | окно не открылось за 0.3 с; > 30 с; САД не найдено ниже 220 |
-| HOLD | 60 с | давление САД+30 (≤ 220), подкачка при утечке | клапан закрыт > 92 с; окно 555 закрылось |
-| DEFLATE | ~2 с | клапан открыт | давление не упало за 10 с |
-| RECOVERY | 120 с | главное измерение: реоксигенация, гиперемия | — |
-| (между циклами) | ≥ 10 мин | отдых, ≤ 24 циклов/сутки | — |
+| PRECHECK | instant | cuff empty, sensor alive | pressure above 5 mmHg |
+| BASELINE | 60 s | StO2 at rest, motion restarts the window | motion for more than 5 min |
+| INFLATE | ~10-25 s | ARM opens the 555 window, valve closed, pump on, oscillometry looks for SBP | window not open after 0.3 s, longer than 30 s, no SBP below 220 |
+| HOLD | 60 s | SBP + 30 (max 220), top-up on leak | valve closed longer than 92 s, 555 window closed |
+| DEFLATE | ~2 s | valve open | pressure not down after 10 s |
+| RECOVERY | 120 s | the main measurement: reoxygenation and hyperemia | |
+| between cycles | at least 10 min | rest, at most 24 cycles a day | |
 
-Глобально в любой фазе: STOP, аппаратный компаратор, давление > 240, отказ датчика → немедленный ABORT
-(насос выкл., клапан открыт), зуммер. Выход из ABORT — только командой пользователя.
+In any phase, STOP, the hardware comparator, pressure above 240 or a sensor fault cause an immediate abort: pump off,
+valve open, buzzer on. Only the user can clear the abort.
 
-## Изменения конструкции относительно отчёта (обоснования — в [00_assessment.md](00_assessment.md) §3)
+## Changes compared with the original report
 
-1. **Оптика дистальнее пузыря на ~2 см**, не под ним. Лента 100 мм: пузырь 60 мм (проксимально) + оптическая зона.
-2. **Ширина пузыря ≈ 40 % окружности конечности** (правило AHA для манжет); узкие манжеты требуют большего давления.
-   Шаблон пузыря: `cuff_bladder` (60 × 200 мм, шов 5 мм).
-3. **САД из осциллометрии** на той же манжете при каждой накачке; без найденного САД окклюзия не выполняется.
-4. **QC полноты окклюзии** по линейности десатурации (замедление < 0.9 → тест бракуется).
-5. **Адаптивное окно восстановления** ≥ 3 τ_rec и **адаптивное расписание** (~9 окклюзий/сутки вместо 24).
-6. **Батарея ≥ 500 мА·ч** и обработка на устройстве (см. ниже).
-7. **Двухканальная безопасность**: отдельный маленький МК-супервизор со своим датчиком давления владеет клапаном.
+The reasoning is in [00_assessment.md](00_assessment.md), section 3.
 
-## v1 (носимый макет)
+1. Optical head about 2 cm distal to the bladder, not under it. A 100 mm band: 60 mm bladder (proximal) plus the optical zone.
+2. Bladder width about 40% of limb circumference (AHA cuff rule). Narrow cuffs need more pressure. Template: `cuff_bladder`
+   (60 x 200 mm, 5 mm seam).
+3. SBP from oscillometry on the same cuff at every inflation. No SBP, no occlusion.
+4. Occlusion completeness checked from the linearity of the desaturation (a slowdown ratio below 0.9 rejects the test).
+5. Recovery window of at least 3 tau_rec, and adaptive scheduling (~9 occlusions a day instead of 24).
+6. Battery of at least 500 mAh and on-device processing (below).
+7. Two-channel safety: a small separate supervisor MCU with its own pressure sensor owns the valve.
 
-BOM: [`hardware/bom/wearable_v1.csv`](../hardware/bom/wearable_v1.csv). Корпус: `patch_base` + `patch_lid`
-(SLA-прототип; изделие — жёсткий TPU с силиконовым обливом, IP67 за счёт силиконового шнура Ø1 мм).
+## v1 wearable
 
-### Энергобюджет (`python hardware/power_budget.py`)
+BOM: [`hardware/bom/wearable_v1.csv`](../hardware/bom/wearable_v1.csv). Housing: `patch_base` and `patch_lid`
+(SLA prototype; a product would use rigid TPU with a silicone overmould and a 1 mm silicone cord for IP67).
 
-| Сценарий | Энергия за 7 сут | Нужна батарея |
+### Power budget (`python hardware/power_budget.py`)
+
+| Scenario | Energy over 7 days | Battery needed |
 |---|---|---|
-| A. как в отчёте: 24/сут, сырая ЭКГ по BLE | 7943 Дж | **≈ 700 мА·ч** |
-| B. только признаки по BLE (ВСР, ЧД считаются на МК) | 5222 Дж | ≈ 460 мА·ч |
-| C. B + адаптивное расписание (~9/сут) | 3572 Дж | ≈ 320 мА·ч |
+| A. as in the report: 24 occlusions/day, raw ECG over BLE | 7943 J | about 700 mAh |
+| B. only features over BLE (HRV and respiration computed on the MCU) | 5222 J | about 460 mAh |
+| C. B plus adaptive scheduling (~9/day) | 3572 J | about 320 mAh |
 
-В сценарии A почти половина энергии уходит на радиоканал, ещё ~27 % — на насос и удержание клапана.
-Отсюда два вывода: считать на устройстве и снижать ток удержания клапана ШИМ-ом.
+In scenario A almost half of the energy goes to the radio and another 27% to the pump and to holding the valve. So:
+compute on the device, and reduce the valve hold current with PWM.

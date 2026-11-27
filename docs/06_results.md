@@ -1,252 +1,294 @@
-# 06. Результаты вычислительных экспериментов
+# 06. Results of the computational experiments
 
-Все эксперименты воспроизводятся командами из `experiments/` (сид фиксирован); сырые числа — `docs/results/*.json`.
-Все результаты получены **на симуляторе** и проверяют логику и методы, а не клиническую эффективность.
+Every experiment can be reproduced with the scripts in `experiments/` (fixed seeds). Raw numbers are in
+`docs/results/*.json`. Except for sections 15 and 15a, all results come from the simulator. They test the logic and
+the methods, not clinical performance.
 
-## 1. Активное против пассивного (`exp01_passive_vs_active.py`)
+## 1. Active vs passive (`exp01_passive_vs_active.py`)
 
 ![exp01](figures/exp01_passive_vs_active.png)
 
-- **Точность (CRLB):** одна 2-мин проба (A = 15 п.п.) ≈ час пассивной записи; 6 ч пассивной записи точнее —
-  при условии стационарности, которой у срыва нет. При фиксированной интенсивности шума преимущество одной пробы
-  сокращается с 1.5× до 1.05× по мере приближения к срыву.
-- **Робастность (120 повторов, λ = −0.02 с⁻¹):**
+- Precision (CRLB): one 2 min probe (A = 15 points) is worth about an hour of passive recording, and 6 h of passive
+  recording is better still, if the system is stationary, which it is not near tipping. At a fixed noise intensity
+  the advantage of one probe shrinks from 1.5x to 1.05x as tipping approaches.
+- Robustness (120 repeats, lambda = -0.02 1/s), bias of each estimator:
 
-| Сценарий | AR(1) МНК | γ(2)/γ(1) | Активная проба |
+| Scenario | AR(1) OLS | gamma(2)/gamma(1) | Active probe |
 |---|---|---|---|
-| идеальный | +207 % | +5 % | −1 % |
-| нестационарный D | +110 % | +12 % | 0 % |
-| окрашенный шум | +120 % | −96 % | +1 % |
-| дрейф λ в окне | +467 % | +97 % | +14 % |
+| ideal | +207% | +5% | -1% |
+| non-stationary D | +110% | +12% | 0% |
+| coloured noise | +120% | -96% | +1% |
+| lambda drifting in the window | +467% | +97% | +14% |
 
-Вывод: активное зондирование выигрывает **несмещённостью**, а не точностью. Окрашенный шум делает пассивную
-оценку ложно «критически замедленной» — это прямой механизм ложных тревог пассивных систем.
+Active probing wins by being unbiased, not by being more precise. Coloured noise makes the passive estimate look
+falsely "critically slowed", which is a direct route to false alarms in passive systems.
 
-## 2. Виртуальная Фаза 3 (`exp02_lead_time_and_hypothesis.py`, 40 пациентов на группу)
+## 2. Virtual Phase 3 (`exp02_lead_time_and_hypothesis.py`, 40 patients per arm)
 
 ![exp02](figures/exp02_lead_time_hypothesis.png)
 
-| Метрика | Значение |
+| Metric | Value |
 |---|---|
-| Чувствительность (тревога до шока) | 100 % |
-| Упреждение, медиана (IQR) | **11.3 ч** (8.9–16.9) |
-| Ложные тревоги у стабильных | 5 % госпитализаций, **0.017 / пациенто-день** (цель ≤ 1 на госпитализацию) |
-| Доля годных тестов после QC | 95 % |
-| log BF (√ против линейного): H_dyn / H_level | **+19.5 / −5.1** (медианы) |
-| Порог log BF > 5: мощность / ложноположительно | 100 % / 10 % |
+| Sensitivity (alarm before shock) | 100% |
+| Lead time, median (IQR) | 11.3 h (8.9-16.9) |
+| False alarms in stable patients | 5% of stays, 0.017 per patient-day (target: at most 1 per stay) |
+| Valid tests after QC | 95% |
+| log BF (square root vs linear), H_dyn / H_level | +19.5 / -5.1 (medians) |
+| Threshold log BF > 5: power / false positives | 100% / 10% |
 
-Важно: тревога срабатывает и при H_level (просто как биомаркёр, упреждение 18 ч). Различает гипотезы именно
-**форма** траектории — байес-фактор.
+The alarm also fires under H_level (as a plain biomarker, 18 h lead time). What separates the hypotheses is the shape
+of the trajectory, i.e. the Bayes factor.
 
-## 3. Бюджет тревог (`seprx.ews.cusum`)
+## 3. Alarm budget (`seprx.ews.cusum`)
 
-| P(ложная тревога за 7 сут) | h | ARL₀ (тестов) | ARL при сдвиге 1σ | 2σ |
+| P(false alarm within 7 days) | h | ARL0 (tests) | ARL at 1 sigma shift | 2 sigma |
 |---|---|---|---|---|
-| 5 % | 6.20 | 3124 | 12.8 | 4.8 |
-| 10 % | 5.50 | 1536 | 11.4 | 4.3 |
-| **20 % (по умолчанию)** | **4.77** | **734** | **9.9** | **3.9** |
-| 50 % | 3.68 | 241 | 7.8 | 3.1 |
+| 5% | 6.20 | 3124 | 12.8 | 4.8 |
+| 10% | 5.50 | 1536 | 11.4 | 4.3 |
+| 20% (default) | 4.77 | 734 | 9.9 | 3.9 |
+| 50% | 3.68 | 241 | 7.8 | 3.1 |
 
-## 4. Проектное пространство ImmunoChip (`exp04_endotype_design_space.py`)
+## 4. ImmunoChip design space (`exp04_endotype_design_space.py`)
 
 ![exp04](figures/exp04_endotype_design_space.png)
 
-Требование: K_d ≤ 10 пМ при 30 мин инкубации или ≤ 100 пМ при 60 мин (AUROC ≥ 0.97 по ферритину + TNF).
-Типичный аптамер (1 нМ) при 30 мин: AUROC 0.80. Подробно — [03_immunochip.md](03_immunochip.md).
+Requirement: K_d of 10 pM or less at 30 min incubation, or 100 pM or less at 60 min (AUROC 0.97 or more from ferritin
+and TNF). A typical aptamer (1 nM) at 30 min gives AUROC 0.80. Details in [03_immunochip.md](03_immunochip.md).
 
-## 5. Глубокое эндотипирование (`exp05_deep_endotype.py`)
-Классика (ферритин + TNF) 0.915 / 0.978; SimCLR + Set Transformer 0.886 / 0.974 (сбаланс. точность / AUROC).
-Глубокая модель не превзошла классику на синтетике — см. [05_ml.md](05_ml.md).
+## 5. Deep endotyping (`exp05_deep_endotype.py`)
 
-## 6. Латентное нейро-SDE (`exp06_latent_sde.py`)
+Test split of 154 synthetic patients, alpha = 0.1.
+
+| Model | Bal. acc. | AUROC | Coverage | Set size | Discordant | ECE |
+|---|---|---|---|---|---|---|
+| Classical, all features | 0.870 | 0.968 | 0.903 | 1.12 | 0.6% | 0.022 |
+| Classical, ferritin + TNF | 0.915 | 0.978 | 0.864 | 1.01 | 0% | - |
+| Deep, raw softmax, APS | 0.833 | 0.967 | 0.909 | 1.51 | 13.0% | 0.068 |
+| Deep, temperature scaled, LAC | 0.833 | 0.967 | 0.909 | 1.12 | 0% | 0.046 |
+| Mean of calibrated deep and classical, LAC | 0.866 | 0.971 | 0.890 | 1.08 | 0% | 0.080 |
+
+The fitted temperature is above 1, i.e. the network was overconfident. Rescaling does not change the ranking or the
+argmax, but it makes the conformal sets small and removes the discordant cases. The classical model is still the one
+to use on the device. See [05_ml.md](05_ml.md).
+
+## 6. Latent neural SDE (`exp06_latent_sde.py`)
 
 ![exp06](figures/exp06_latent_sde.png)
 
-Без меток: λ₁ вдоль апостериорной траектории после сброса — Спирмен **0.76** с истинным k_rec;
-в точке покоя — −0.32. Фильтр частиц: RMSE реконструкции StO₂ 0.14 п.п.
+Without labels, lambda_1 along the posterior trajectory after release has Spearman 0.76 with the true k_rec. At the
+resting point it is -0.32. Particle filter: StO2 reconstruction RMSE 0.14 points.
 
-## 7. Адаптивное зондирование (`exp07_adaptive_probing.py`, 20 + 20 пациентов)
+## 7. Adaptive probing (`exp07_adaptive_probing.py`, 20 + 20 patients)
 
-| Режим | Окклюзий/сутки (стабильные) | Чувствительность | Упреждение, медиана | Ложные тревоги |
+| Mode | Occlusions/day (stable) | Sensitivity | Median lead time | False alarms |
 |---|---|---|---|---|
-| Каждый час | 24.3 (24.3) | 100 % | 10.7 ч | 0 % |
-| **Адаптивно (EIG)** | **9.2 (7.3)** | 95 % | 6.4 ч | 0 % |
+| Every hour | 24.3 (24.3) | 100% | 10.7 h | 0% |
+| Adaptive (EIG) | 9.2 (7.3) | 95% | 6.4 h | 0% |
 
-## 8. Цвет кожи (`exp08_skin_tone.py`)
+## 8. Skin tone (`exp08_skin_tone.py`)
 
-| Фототип | Смещение StO₂ (п.п.) | Смещение k_rec |
+| Skin type | StO2 bias (points) | k_rec bias |
 |---|---|---|
-| I | 0.0 | −0.1 % |
-| III | −0.8 | +0.6 % |
-| V | −2.6 | −2.2 % |
-| VI | **−4.0** | **−1.1 %** |
+| I | 0.0 | -0.1% |
+| III | -0.8 | +0.6% |
+| V | -2.6 | -2.2% |
+| VI | -4.0 | -1.1% |
 
-Динамическая метрика практически нечувствительна к оптическому смещению (в модели однородного поглощения меланином).
+The dynamic metric is almost insensitive to the optical bias (in a model with homogeneous melanin absorption).
 
-## 9. Демонстрация контура (`python -m seprx demo --out demo.png`)
+## 9. Loop demo (`python -m seprx demo --out demo.png`)
 
 ![demo](figures/demo_screen.png)
 
-Пациент с дрейфом к складке: тревога на 20-м часу, шок на 28-м (упреждение 8 ч), эндотип с конформным множеством
-{MALS, иммунопаралич} → корректно выдано «DISCORDANT, для выбора препарата не использовать».
+A patient drifting towards the fold: alarm at hour 20, shock at hour 28 (8 h lead time). The endotype conformal set is
+{MALS, immunoparalysis}, so the screen correctly says "DISCORDANT, do not use for drug choice".
 
-## 10. Прошивка (`firmware/bench_esp32/host_sim`)
-8/8 сценариев: нормальный цикл (САД 120 → оценка 119.1, окклюзия ровно 60.0 с), STOP во время удержания,
-утечка, неисправное аппаратное окно, интервал отдыха, САД выше предела, слишком короткое окно 555,
-развёртка САД 95–185 / ЧСС 55–120 (ошибка САД −4.1…−0.5 мм рт. ст.).
+## 10. Firmware (`firmware/bench_esp32/host_sim`)
 
-## 11. Честность интервала «время до срыва» (`exp09_calibrated_time_to_tip.py`)
+8 of 8 scenarios pass: normal cycle (SBP 120, estimate 119.1, occlusion exactly 60.0 s), STOP during the hold, leak,
+faulty hardware window, rest interval, SBP above the limit, 555 window too short, and a sweep of SBP 95-185 and HR
+55-120 (SBP error -4.1 to -0.5 mmHg).
 
-Калибровочная и тестовая когорты по 40 пациентов (≈250 моментов оценки в каждой, за 3–24 ч до шока):
+## 11. Are the time-to-tipping intervals honest? (`exp09_calibrated_time_to_tip.py`)
 
-| Интервал | Номинал | Фактическое покрытие | Медианная ширина |
+Calibration and test cohorts of 40 patients each (about 250 evaluation times each, 3-24 h before shock):
+
+| Interval | Nominal | Actual coverage | Median width |
 |---|---|---|---|
-| байесовский 10–90 % | 80 % | **68.5 %** (недопокрытие: модель описывает складку, а событие — наблюдаемый шок) | 47.5 ч |
-| + конформная поправка CQR (+2.8 ч) | 80 % | **86.6 %** | 53.1 ч |
+| Bayesian 10-90% | 80% | 68.5% (under-covers: the model describes the fold, the event is observed shock) | 47.5 h |
+| plus CQR correction (+2.8 h) | 80% | 86.6% | 53.1 h |
 
-Медианная ошибка точечного прогноза — 18.6 ч. Вывод для экрана врача: показывать **вероятность срыва за 6/12/24 ч**
-и конформный интервал, а не «срыв через N часов». Поправка встроена в `SepRxMonitor(ttt_cqr_margin_h=2.8)` и
-должна переоцениваться на собственных калибровочных данных.
+Median error of the point forecast is 18.6 h. So the clinician screen should show the probability of tipping within
+6/12/24 h and the conformal interval, not "tipping in N hours". The correction is built into
+`SepRxMonitor(ttt_cqr_margin_h=2.8)` and has to be re-estimated on local calibration data.
 
-## 12. Физика измерения (`fig_how_it_works.py`)
+## 12. Measurement physics (`fig_how_it_works.py`)
 
 ![how](figures/how_it_works.png)
 
-Диффузионная теория (полубесконечная среда, μa = 0.2 см⁻¹, μs' = 8 см⁻¹): DPF ≈ 4.8 (15 мм) и 5.1 (30 мм);
-доля чувствительности в верхних 5 мм (кожа + жир): 73 % у детектора 15 мм, 52 % у 30 мм, **34 % у разности SRS** —
-количественное обоснование двух расстояний в отчёте.
+Diffusion theory (semi-infinite medium, mu_a = 0.2 1/cm, mu_s' = 8 1/cm): DPF about 4.8 (15 mm) and 5.1 (30 mm). Share
+of the sensitivity in the top 5 mm (skin and fat): 73% for the 15 mm detector, 52% for 30 mm, 34% for the SRS
+difference. That is the quantitative reason for the two distances in the report.
 
----
+# v0.2: accuracy and efficiency
 
-# v0.2 — точность и эффективность
+## 13. VOT fit: MAP vs least squares (200 identical records, skin types I-VI)
 
-## 13. Подгонка VOT: MAP против МНК (200 одинаковых записей, разброс фототипов I–VI)
+| Variant | RMSE of log k_rec | Bias | 95% CI coverage | 68% CI coverage | Time |
+|---|---|---|---|---|---|
+| v0.1: least squares, one start | 4.79% | -0.57% | 0.875 | - | 79 ms* |
+| multi-start (rejected) | 6.52% | +1.21% | 0.850 | - | 578 ms* |
+| v0.2: MAP with weak priors, one pass, Laplace SE | 4.08% | +0.04% | 0.890 | - | 77 ms* (18 ms on an idle machine) |
 
-| Вариант | RMSE log k_rec | Смещение | Покрытие 95 % ДИ | Время |
+\* timed while other experiments were running.
+
+The 95% interval under-covers because the likelihood has a curved ridge. Experiment 13
+(`exp13_vot_uncertainty.py`, 120 clean records, different seeds from the table above) compares the two SE options:
+
+| SE | 68% interval coverage | 95% interval coverage | Median abs(z) (0.67 if calibrated) | Time per fit |
 |---|---|---|---|---|
-| v0.1: МНК, один старт | 4.79 % | −0.57 % | 0.875 | 79 мс* |
-| многократный старт (отвергнут) | 6.52 % | +1.21 % | 0.850 | 578 мс* |
-| **v0.2: MAP со слабыми априорными, один проход** | **4.08 %** | **+0.04 %** | 0.890 | 77 мс* (18 мс без фоновой нагрузки) |
+| Laplace (default) | 0.59 | 0.80 | 0.80 | ~20-80 ms |
+| parametric bootstrap, 30 replicates (v0.3) | 0.61 | 0.85 | 0.80 | ~2 s |
 
-\* замеры при параллельно идущих экспериментах. Покрытие 95 %-ного интервала всё ещё ниже номинала (нелинейный «гребень» правдоподобия):
-для честных 95 % стандартную ошибку нужно умножать примерно на 1.5 (оценка по симуляции). На прогноз это влияет слабо — там доминирует σ_phys.
+The bootstrap helps, mostly in the tails, but does not reach nominal coverage. The remaining error is bias rather than
+spread, so a wider SE alone will not fix it. For now the safe reading is: treat the printed 95% interval as roughly an
+85% interval. The forecast is hardly affected, because sigma_phys dominates the error there.
 
-## 14. Эмпирический Байес для прогноза и CUSUM (`exp10_empirical_bayes.py`)
+## 14. Empirical Bayes for the forecast and the CUSUM (`exp10_empirical_bayes.py`)
 
-Обучение: 60 + 60 виртуальных пациентов (сид 1001); проверка: независимые 30 + 30 (сид 21), одни и те же подгонки для всех вариантов.
-Интервалы времени до шока конформизованы перекрёстным CQR по пациентам (номинал 80 %).
+Training: 60 + 60 virtual patients (seed 1001). Test: an independent 30 + 30 (seed 21), with the same fits for every
+variant. Time-to-shock intervals are conformalised with cross-validated CQR over patients (nominal 80%).
 
-| Вариант | Log-loss P(12 ч) | AUROC | Медиана ошибки времени | Ширина конформного интервала | Покрытие | Упреждение | Ложные тревоги/сут |
+| Variant | Log-loss P(12 h) | AUROC | Median time error | Conformal width | Coverage | Lead time | False alarms/day |
 |---|---|---|---|---|---|---|---|
-| v0.1 ручные априорные | 0.177 | 0.978 | 14.9 ч | 52.7 ч | 0.81 | 10.1 ч | 0 |
-| ЭБ, подбор p_no_tip на тех же данных | 0.272 | 0.959 | 8.5 ч | 32.6 ч | 0.81 | 13.1 ч | 0.033 |
-| ЭБ, кросс-валидация (κ = 5, p = 0.2) | 0.175 | 0.976 | 17.1 ч | 55.5 ч | 0.81 | 13.1 ч | 0.033 |
-| **v0.2: ЭБ комбинированный** | **0.175** | 0.976 | **8.5 ч** | **32.6 ч** | 0.81 | **13.1 ч** | 0.033 |
+| v0.1 hand-set priors | 0.177 | 0.978 | 14.9 h | 52.7 h | 0.81 | 10.1 h | 0 |
+| EB, p_no_tip tuned on the same data | 0.272 | 0.959 | 8.5 h | 32.6 h | 0.81 | 13.1 h | 0.033 |
+| EB, cross-validated (kappa = 5, p = 0.2) | 0.175 | 0.976 | 17.1 h | 55.5 h | 0.81 | 13.1 h | 0.033 |
+| v0.2: EB combined | 0.175 | 0.976 | 8.5 h | 32.6 h | 0.81 | 13.1 h | 0.033 |
 
-Что выучено: задержка «складка → наблюдаемый шок» **2.5 ч**; внутрипациентный разброс базовой линии s_w = 0.074 (вручную было 0.12 —
-CUSUM был излишне осторожен). Подбор гиперпараметров на тех же данных, что и оценки, переобучает (log-loss 0.27):
-кросс-валидация обязательна. Узкие априорные лучше для времени до шока, темперированные — для вероятности, поэтому
-v0.2 использует обе модели (каждый выход откалиброван отдельно). Бюджет ложных тревог соблюдён: 3 из 30 стабильных госпитализаций (10 % < 20 %).
+What was learned: the delay from the fold to observed shock is 2.5 h, and the within-patient spread of the baseline is
+s_w = 0.074 (the hand-set value was 0.12, so the CUSUM was too cautious). Tuning hyperparameters on the same data that
+gives the estimates over-fits (log-loss 0.27), so cross-validation is required. Narrow priors are better for the time
+to shock and tempered priors for the probability, so v0.2 uses both models, each output calibrated separately. The
+false alarm budget holds: 3 of 30 stable stays (10%, under the 20% budget).
 
-## 15. РЕАЛЬНЫЕ ДАННЫЕ: PhysioNet/CinC Challenge 2019 (`exp12_physionet2019.py`)
+## 15. Real data: PhysioNet/CinC Challenge 2019 (`exp12_physionet2019.py`)
 
-40 336 госпитализаций ОРИТ из двух больниц (A: 20 336, B: 20 000), 1 552 210 часов, 2 932 случая сепсиса (Sepsis-3).
-Открытые данные, CC BY 4.0; загрузка с официального S3 PhysioNet с проверкой MD5 всех 40 336 файлов (0 ошибок).
-Цитирование: Reyna MA et al., *Crit Care Med* 48(2):210–217 (2020); doi:10.13026/v64v-d857.
+40,336 ICU stays from two hospitals (A: 20,336, B: 20,000), 1,552,210 hours, 2,932 sepsis cases (Sepsis-3).
+Open data, CC BY 4.0, downloaded from the official PhysioNet S3 bucket with an MD5 check of all 40,336 files (0
+errors). Citation: Reyna MA et al., Crit Care Med 48(2):210-217 (2020); doi:10.13026/v64v-d857.
 
-**Q1. Пассивные тренды критического замедления (Шаг 1 отчёта) — на реальных почасовых витальных показателях не работают.**
-τ Кендалла индикаторов (дисперсия, AR(1), γ₂/γ₁, корреляция ЧСС–САД) за 24 ч до момента «начало − упреждение», причинный детрендинг:
+### Q1. Passive slowing down trends (step 1 of the report) do not work on real hourly vitals
 
-| Упреждение | Сепсис / контроль | Лучший индикатор | AUROC |
+Kendall tau of the indicators (variance, AR(1), gamma2/gamma1, HR-MAP correlation) over the 24 h before
+"onset minus lead time", with causal detrending:
+
+| Lead time | Sepsis / control | Best indicator | AUROC |
 |---|---|---|---|
-| 0 ч | 1 422 / 5 695 | дисперсия ЧСС | 0.524 |
-| 6 ч | 1 281 / 3 300 | AR(1) SpO₂ | 0.515 |
-| 12 ч | 1 161 / 1 561 | AR(1) ЧСС | 0.521 |
-| 24 ч | 942 / **40** | (не интерпретируется: 40 контролей) | — |
+| 0 h | 1,422 / 5,695 | HR variance | 0.524 |
+| 6 h | 1,281 / 3,300 | SpO2 AR(1) | 0.515 |
+| 12 h | 1,161 / 1,561 | HR AR(1) | 0.521 |
+| 24 h | 942 / 40 | (not interpretable with 40 controls) | - |
 
-Это сильный отрицательный результат для *пассивного* подхода и прямое эмпирическое подкрепление центрального тезиса
-SEPSIS-λ (пассивное наблюдение не даёт надёжного сигнала устойчивости). Оговорки: почасовые записи, а не непрерывные кривые;
-конечная точка — начало сепсиса, а не септический шок.
+A strong negative result for the passive approach, and direct empirical support for the main claim of SEPSIS-λ that
+passive observation does not give a reliable resilience signal. Caveats: hourly charting rather than continuous
+waveforms, and the endpoint is sepsis onset rather than septic shock.
 
-**Q2–Q3. Модели раннего предупреждения: кажущийся прирост от «динамики» оказался артефактом записей.**
-Градиентный бустинг, 207 причинных признаков, порог полезности выбирается на обучающих пациентах:
+### Q2-Q3. Early warning models: the apparent gain from "dynamics" is a charting artefact
 
-| Сценарий | Признаки | AUROC | AUPRC | Нормированная полезность |
-|---|---|---|---|---|
-| внутри (70/30 по пациентам) | клинические | 0.833 | 0.108 | 0.380 |
-| | клинические + CSD (с переносом вперёд) | 0.851 | 0.183 | 0.417 |
-| больница A → B | клинические | 0.749 | 0.063 | 0.254 |
-| | клинические + CSD (с переносом вперёд) | 0.791 | 0.100 | 0.332 |
-| больница B → A | клинические | 0.764 | 0.084 | 0.303 |
-| | клинические + CSD (с переносом вперёд) | 0.786 | 0.120 | 0.322 |
+Gradient boosting with 207 causal features. Since v0.3 the utility threshold is picked on out-of-fold predictions
+(GroupKFold by patient on the training set), so the training estimate of utility is honest:
 
-Прирост статистически значим (патиентный бутстрэп, `exp12b`: ΔAUPRC +0.093 [0.078; 0.107], Δполезность +0.065 [0.052; 0.079]),
-но **абляция и контрольный эксперимент показали, что это не физиология** (`exp12b`, `exp12c`, одно разбиение):
+| Scenario | Features | AUROC | AUPRC | Utility (test) | Utility (OOF, train) |
+|---|---|---|---|---|---|
+| within (70/30 by patient) | clinical | 0.836 | 0.108 | 0.394 | 0.390 |
+| | clinical + CSD (forward-filled) | 0.857 | 0.201 | 0.453 | 0.431 |
+| hospital A to B | clinical | 0.724 | 0.057 | 0.199 | 0.404 |
+| | clinical + CSD (forward-filled) | 0.772 | 0.091 | 0.297 | 0.443 |
+| hospital B to A | clinical | 0.758 | 0.081 | 0.272 | 0.361 |
+| | clinical + CSD (forward-filled) | 0.781 | 0.115 | 0.328 | 0.405 |
 
-| Добавлено к клиническим признакам | AUPRC | Полезность |
+Within one hospital the fix does what it should. With the v0.2 in-sample threshold the clinical model had a training
+utility of 0.72 and 0.380 on test. The out-of-fold threshold gives 0.390 on train and 0.394 on test, so the gap is
+gone and the test score is slightly higher.
+
+Across hospitals it got worse, and that is worth saying plainly. v0.2 scored 0.254 (A to B) and 0.303 (B to A) for
+the clinical model; now it is 0.199 and 0.272, and the AUROC also dropped a little (0.749 to 0.724 for A to B). Two
+things changed at once: the model now runs 600 boosting rounds instead of 300 (early stopping never triggered), which
+fits the source hospital more closely, and the threshold is now tuned honestly on the source hospital, whose
+probability scale does not carry over to the other one. The out-of-fold utility on the source hospital (0.36-0.44)
+against 0.20-0.33 on the target shows the size of that shift. The practical conclusion: an alert threshold has to be
+re-set on local data at every new site. The ranking of the feature sets, and the charting artefact below, are the
+same in all six scenarios.
+
+The gain is statistically significant (patient bootstrap, `exp12b`: delta AUPRC +0.093 [0.078, 0.107], delta utility
++0.065 [0.052, 0.079]), but the ablation and a control experiment show it is not physiology (`exp12b`, `exp12c`, one
+split):
+
+| Added to the clinical features | AUPRC | Utility |
 |---|---|---|
-| — (только клинические) | 0.115 | 0.379 |
-| дисперсия / AR(1) / γ₂/γ₁ / 12-ч изменения (по отдельности) | 0.118–0.124 | 0.373–0.377 |
-| корреляция ЧСС–САД по рядам **с переносом вперёд** | **0.204** | **0.437** |
-| явная частота измерений (число измерений за 6/12/24 ч) | 0.119 | 0.381 |
-| частота измерений + корреляция (перенос вперёд) | 0.202 | 0.441 |
-| корреляция ЧСС–САД **только по реально измеренным часам** | 0.120 | 0.380 |
-| частота измерений + корреляция по измеренным часам | 0.117 | 0.377 |
+| nothing (clinical only) | 0.115 | 0.379 |
+| variance / AR(1) / gamma2/gamma1 / 12 h changes (each on its own) | 0.118-0.124 | 0.373-0.377 |
+| HR-MAP correlation on forward-filled series | 0.204 | 0.437 |
+| charting frequency (number of measurements in 6/12/24 h) | 0.119 | 0.381 |
+| charting frequency + correlation (forward-filled) | 0.202 | 0.441 |
+| HR-MAP correlation on measured hours only | 0.120 | 0.380 |
+| charting frequency + correlation on measured hours | 0.117 | 0.377 |
 
-Почти весь прирост даёт одна пара признаков — корреляция ЧСС–САД, посчитанная по рядам с переносом вперёд. Там, где
-давление не измеряли, ряд постоянен, и признак кодирует **совместный временной паттерн записей** (когда и вместе ли
-вносятся ЧСС и САД), а не сердечно-сосудистую связь. Та же корреляция по реально измеренным часам ничего не добавляет;
-простое число измерений этот паттерн не улавливает. Физиологически интерпретируемые индикаторы критического замедления
-дают лишь +0.003…+0.009 AUPRC.
+Almost all of the gain comes from one pair of features: the HR-MAP correlation computed on forward-filled series.
+Where blood pressure was not measured the series is constant, so the feature encodes the joint timing of charting
+(when HR and MAP are entered, and whether together), not cardiovascular coupling. The same correlation on the hours
+that were actually measured adds nothing, and a plain count of measurements does not capture this pattern.
+Physiologically meaningful slowing down indicators add only +0.003 to +0.009 AUPRC.
 
-**Итог по реальным данным:** почасовые записи ОРИТ не несут устойчивого сигнала критического замедления — ни в виде трендов
-(Q1), ни в сильной модели. Это прямое эмпирическое подкрепление главного тезиса SEPSIS-λ: для измерения устойчивости нужен
-*активный* стандартизованный зонд, а не пассивные почасовые данные. Методический урок: «признаки динамики» на
-перенесённых вперёд рядах обязаны проверяться против артефакта паттерна записей.
+Bottom line on real data: hourly ICU charting carries no robust critical slowing down signal, neither as trends (Q1)
+nor inside a strong model. That supports the main claim of SEPSIS-λ: measuring resilience needs an active,
+standardised probe, not passive hourly data. Methods lesson: "dynamics" features on forward-filled series must be
+checked against the charting pattern.
 
-Ориентир по уровню модели: полезность 0.38 — уровень лучших команд Challenge 2019 (≈ 0.36 на их скрытом тесте;
-наборы не идентичны). Признаки строго причинные (тест `test_features_are_causal`); в первоначальном конвейере найдены и
-устранены три утечки «из будущего».
+For scale: a utility of about 0.39 is in the range of the best Challenge 2019 teams (about 0.36 on their hidden test
+set; the data sets are not identical). The features are strictly causal (test `test_features_are_causal`). Three
+look-ahead leaks in the first version of the pipeline were found and removed.
 
-## 16. Структурированное латентное нейро-SDE (`exp11_structured_sde.py`) — отрицательный результат
+## 16. Structured latent neural SDE (`exp11_structured_sde.py`), a negative result
 
-Одни данные, эпохи и сиды; Спирмен считываемой скорости с истинным k_rec на отложенных циклах (метки k_rec не используются):
+Same data, epochs and seeds. Spearman of the readout rate with the true k_rec on held-out cycles (k_rec labels are
+never used):
 
-| Вариант | Считывание по пути после сброса (сиды 0 / 1) | Собственные значения A(w) |
+| Variant | Readout along the path after release (seeds 0 / 1) | Eigenvalues of A(w) |
 |---|---|---|
-| свободный MLP-дрейф | 0.07 / 0.69 — нестабильно | — |
-| A(w) с кососимметричной частью + NN-поправка | 0.49 / 0.73 (среднее 0.61) | 0.35 / 0.35 |
-| A(w) диагональная + NN-поправка | 0.34 / 0.35 | 0.35 / 0.35 |
-| A(w) чисто линейная (без поправки) | 0.35 / 0.35 | 0.35 / −0.05; подгонка заметно хуже (−ELBO −103…−115 против −170…−190) |
+| free MLP drift | 0.07 / 0.69, unstable | - |
+| A(w) with a skew-symmetric part + NN correction | 0.49 / 0.73 (mean 0.61) | 0.35 / 0.35 |
+| A(w) diagonal + NN correction | 0.34 / 0.35 | 0.35 / 0.35 |
+| A(w) purely linear (no correction) | 0.35 / 0.35 | 0.35 / -0.05; clearly worse fit (-ELBO -103 to -115 vs -170 to -190) |
 
-Повторяющееся значение 0.353 у разных архитектур — признак **коллапса апостериорного распределения** латентного вектора цикла w:
-штраф KL прижимает q(w) к априорному, и A(w) почти не зависит от данных. Вывод: структура снижает разброс между сидами,
-но сама по себе не даёт идентифицируемой скорости. Добавлена опция «свободных битов» для KL по w (`free_bits_w`,
-Kingma et al. 2016) — её проверка следующий шаг. Практическая рекомендация не меняется: скорость восстановления берётся
-из механистической MAP-подгонки, нейро-SDE — исследовательский инструмент.
+The same value of 0.353 across different architectures points to posterior collapse of the cycle latent w: the KL
+penalty pushes q(w) onto the prior and A(w) barely depends on the data. Structure reduces the spread across seeds but
+does not on its own make the rate identifiable. The practical recommendation stays the same: the recovery rate comes
+from the mechanistic MAP fit, and the neural SDE is a research tool.
 
-## 17. Бенчмарк v0.1 → v0.2 (`benchmarks/bench.py`, одинаковые сиды)
+## 17. Benchmark v0.1 to v0.2 (`benchmarks/bench.py`, same seeds)
 
-| Скорость | v0.1 | v0.2 | Ускорение |
+| Speed | v0.1 | v0.2 | Speed-up |
 |---|---|---|---|
-| монитор, один тест (с проверкой согласованности) | 0.365 с | 0.046 с | 7.9× |
-| апостериорное прогноза (40 тестов) | 59 мс | 0.31 мс | 190× |
-| EIG адаптивного расписания | 126 мс | 1.6 мс | 77× |
-| калибровка CUSUM | 1.97 с | 0.08 с | 24× |
-| подгонка VOT | 93 мс | 33 мс | 2.8× |
-| когорта 200 иммунных образцов | 1.21 с | 0.25 с | 4.8× |
-| конвейер MIMIC, 40 госпитализаций | 3.25 с | 1.57 с | 2.1× |
+| monitor, one test (with consistency check) | 0.365 s | 0.046 s | 7.9x |
+| forecast posterior (40 tests) | 59 ms | 0.31 ms | 190x |
+| EIG for adaptive scheduling | 126 ms | 1.6 ms | 77x |
+| CUSUM calibration | 1.97 s | 0.08 s | 24x |
+| VOT fit | 93 ms | 33 ms | 2.8x |
+| cohort of 200 immune samples | 1.21 s | 0.25 s | 4.8x |
+| MIMIC pipeline, 40 stays | 3.25 s | 1.57 s | 2.1x |
 
-| Точность | v0.1 | v0.2 |
+| Accuracy | v0.1 | v0.2 |
 |---|---|---|
-| VOT: RMSE log k_rec / смещение | 4.72 % / −0.61 % | **4.06 % / −0.02 %** |
-| VOT: покрытие 95 % ДИ | 0.880 | 0.893 |
-| Прогноз: Brier / log-loss P(шок за 12 ч) | 0.054 / 0.182 | **0.051 / 0.175** (эмп. Байес) |
-| Прогноз: AUROC | 0.979 | 0.976 |
-| Упреждение тревоги (медиана) / ложные тревоги в сутки | 10.1 ч / 0 | **13.1 ч** / 0.033 (в пределах бюджета) |
-| Эндотип: AUROC | 0.978 | 0.978 (потолок синтетики) |
-| Эндотип: размер конформного множества / доля DISCORDANT | 1.36 / 6.9 % | **1.16 / 2.7 %** |
+| VOT: RMSE of log k_rec / bias | 4.72% / -0.61% | 4.06% / -0.02% |
+| VOT: 95% CI coverage | 0.880 | 0.893 |
+| Forecast: Brier / log-loss of P(shock within 12 h) | 0.054 / 0.182 | 0.051 / 0.175 (empirical Bayes) |
+| Forecast: AUROC | 0.979 | 0.976 |
+| Alarm lead time (median) / false alarms per day | 10.1 h / 0 | 13.1 h / 0.033 (within budget) |
+| Endotype: AUROC | 0.978 | 0.978 (ceiling of the synthetic data) |
+| Endotype: conformal set size / discordant rate | 1.36 / 6.9% | 1.16 / 2.7% |
 
-В колонке v0.2 для прогноза в бенчмарке используется только темперированная модель; комбинированная схема с отдельной
-моделью времени (эксп. 10) дополнительно снижает медианную ошибку времени до шока 14.9 → 8.5 ч и ширину конформного
-интервала 52.7 → 32.6 ч.
+In the v0.2 column the benchmark uses only the tempered forecast model. The combined scheme with a separate timing
+model (exp. 10) also brings the median time-to-shock error from 14.9 to 8.5 h and the conformal width from 52.7 to
+32.6 h.

@@ -91,13 +91,13 @@ def analyze(path: str) -> None:
         if selp.sum() > 200:
             bp = estimate_bp(log.P[selp, 0] / 1000.0, log.P[selp, 1])
         print(f"cycle {i}: tau_rec={f.tau_rec:.1f}s  k_rec={f.k_rec:.4f}/s (±{100 * f.log_k_se:.0f}%)  ok={f.ok} {f.reasons}"
-              + (f"  BP≈{bp.sbp:.0f}/{bp.dbp:.0f} (MAP {bp.map:.0f})" if bp is not None and bp.ok else ""))
+              + (f"  BP~{bp.sbp:.0f}/{bp.dbp:.0f} (MAP {bp.map:.0f})" if bp is not None and bp.ok else ""))
 
 
 def log_serial(port: str, out: str, baud: int = 921600) -> None:
     import serial  # pyserial (optional dependency)
     with serial.Serial(port, baud, timeout=1) as s, open(out, "w", encoding="utf-8") as f:
-        print("logging… keys: type 's' + Enter in a second terminal is NOT supported here; use the device button "
+        print("logging... keys: type 's' + Enter in a second terminal is NOT supported here; use the device button "
               "or a serial terminal. Ctrl+C to stop.")
         try:
             while True:

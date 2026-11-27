@@ -1,6 +1,6 @@
 r"""Bootstrap particle filter (sequential importance resampling).
 
-    x_k ~ p(x_k | x_{k-1}, u_k)   (transition, e.g. Euler–Maruyama step of the learned SDE)
+    x_k ~ p(x_k | x_{k-1}, u_k)   (transition, e.g. Euler-Maruyama step of the learned SDE)
     w_k ∝ w_{k-1} p(y_k | x_k)
     resample (systematic) when ESS = 1 / sum w^2 < ess_frac * N
 

@@ -1,4 +1,4 @@
-"""Experiment 7 — Bayesian adaptive probing vs. fixed hourly occlusions.
+"""Experiment 7: Bayesian adaptive probing vs. fixed hourly occlusions.
 
 Question: can expected-information-gain scheduling cut the number of occlusions
 (the main Phase-0 safety unknown) without losing alarm lead time?

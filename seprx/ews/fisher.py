@@ -55,7 +55,7 @@ def passive_fisher(lam: float, D: float, s2: float, dt: float, n: int, n_grid: i
         tm[i] -= h
         grads.append((_logS(w, *tp, dt) - _logS(w, *tm, dt)) / (2 * h))
     G = np.array(grads)                     # (k, n_grid)
-    # (n / 4pi) ∫_{-pi}^{pi} = (n / 2pi) ∫_0^pi ; ∫_0^pi ≈ (pi / n_grid) Σ
+    # (n / 4pi) ∫_{-pi}^{pi} = (n / 2pi) ∫_0^pi ; ∫_0^pi ~ (pi / n_grid) Σ
     return n / (2 * np.pi) * (np.pi / n_grid) * (G @ G.T)
 
 

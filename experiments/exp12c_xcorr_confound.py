@@ -1,6 +1,6 @@
-"""Experiment 12c — is the HR–MAP cross-correlation gain physiology or charting frequency?
+"""Experiment 12c: is the HR-MAP cross-correlation gain physiology or charting frequency?
 
-In exp 12b almost the whole CSD gain came from the HR–MAP cross-correlation, computed on FORWARD-
+In exp 12b almost the whole CSD gain came from the HR-MAP cross-correlation, computed on FORWARD-
 FILLED series.  Where MAP is not re-measured for hours the filled series is flat, so the feature can
 encode HOW OFTEN vitals are charted (informative missingness), not cardiovascular coupling.
 Controls (same patient split as exp 12b, causal features only):
@@ -32,7 +32,7 @@ CACHE = ROOT / "benchmarks" / ".cache"
 
 
 def extra_features(df, pid_order):
-    """Charting counts and measured-only HR–MAP correlation, rows aligned with the feature table."""
+    """Charting counts and measured-only HR-MAP correlation, rows aligned with the feature table."""
     out = {}
     g_all = {p: g for p, g in df.groupby("pid", sort=False)}
     cols_f, cols_r = [], []

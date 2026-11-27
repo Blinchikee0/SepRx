@@ -1,6 +1,6 @@
-"""Experiment 1 — Is active probing really better than passive critical-slowing-down indicators?
+"""Experiment 1: Is active probing really better than passive critical-slowing-down indicators?
 
-Part A: Cramér–Rao bounds (exact Fisher information, see seprx.ews.fisher)
+Part A: Cramér-Rao bounds (exact Fisher information, see seprx.ews.fisher)
          passive 1 h and 6 h windows vs. ONE 2-min active probe, as lambda -> 0,
          in two regimes: (i) fixed stationary variance, (ii) fixed noise intensity D
          (variance grows ∝ 1/|lambda| as critical slowing predicts).

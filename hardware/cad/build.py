@@ -13,6 +13,7 @@ import numpy as np
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import seprx_cad as cad  # noqa: E402
+from raster import crop, render_mesh  # noqa: E402
 
 import matplotlib  # noqa: E402
 
@@ -20,14 +21,13 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.backends.backend_pdf import PdfPages  # noqa: E402
 from matplotlib.patches import Polygon as MplPolygon  # noqa: E402
-from mpl_toolkits.mplot3d.art3d import Poly3DCollection  # noqa: E402
 
 STL = HERE / "stl"
 DRW = HERE / "drawings"
 RND = HERE / "renders"
 
 
-# ------------------------------------------------------------------ helpers
+# helpers
 def polys_of(cs):
     return [np.asarray(p) for p in cs.to_polygons()]
 
@@ -89,10 +89,10 @@ def drawing(name, m, meta, pdf=None):
                           left=0.04, right=0.98, top=0.93, bottom=0.2)
     ax_top = fig.add_subplot(gs[0, 0])
     ax_sec = fig.add_subplot(gs[0, 1])
-    ax_iso = fig.add_subplot(gs[0, 2], projection="3d")
+    ax_iso = fig.add_subplot(gs[0, 2])
     ax_front = fig.add_subplot(gs[1, 0])
     ax_side = fig.add_subplot(gs[1, 1])
-    ax_iso2 = fig.add_subplot(gs[1, 2], projection="3d")
+    ax_iso2 = fig.add_subplot(gs[1, 2])
 
     bb = m.bounding_box()
     sx, sy, sz = bb[3] - bb[0], bb[4] - bb[1], bb[5] - bb[2]
@@ -145,7 +145,7 @@ def drawing(name, m, meta, pdf=None):
     fig.text(0.04, 0.15, notes, fontsize=8.5, va="top")
     fig.text(0.72, 0.15, f"Part: {name}\nUnits: mm   Scale: n.t.s.\nEnvelope: {sx:.1f} x {sy:.1f} x {sz:.1f}\n"
                          f"Volume: {m.volume() / 1000:.1f} cm³\nRev: 0.1 (concept)   Generator: hardware/cad/build.py\n"
-                         "NOT A MEDICAL DEVICE — research prototype",
+                         "NOT A MEDICAL DEVICE - research prototype",
              fontsize=8.5, va="top", family="monospace",
              bbox=dict(boxstyle="square", fc="#fbfcfc", ec="#1b2631"))
     out = DRW / f"{name}.png"
@@ -156,36 +156,20 @@ def drawing(name, m, meta, pdf=None):
     return out
 
 
-def render_into(ax, m, color=(0.55, 0.68, 0.82), elev=28, azim=-55):
+def shaded(m, elev=28, azim=-55, size=900, color=(0.42, 0.58, 0.74)):
     mesh = m.to_mesh()
     V = np.asarray(mesh.vert_properties)[:, :3]
     F = np.asarray(mesh.tri_verts)
-    tri = V[F]
-    n = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
-    n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
-    light = np.array([0.4, -0.5, 0.75])
-    light /= np.linalg.norm(light)
-    shade = 0.35 + 0.65 * np.clip(n @ light, 0, 1)
-    fc = np.clip(np.outer(shade, color), 0, 1)
-    pc = Poly3DCollection(tri, facecolors=fc, edgecolors=fc, linewidths=0.15, zsort="min")
-    ax.add_collection3d(pc)
-    lo, hi = V.min(0), V.max(0)
-    ext = np.maximum(hi - lo, 1e-3)
-    ax.set_xlim(lo[0], hi[0])
-    ax.set_ylim(lo[1], hi[1])
-    ax.set_zlim(lo[2], hi[2])
-    ax.view_init(elev, azim)
-    ax.set_box_aspect(tuple(np.maximum(ext / ext.max(), 0.12)), zoom=0.95)
+    return crop(render_mesh(V, F, size=size, elev=elev, azim=azim, color=color))
+
+
+def render_into(ax, m, elev=28, azim=-55):
+    ax.imshow(shaded(m, elev, azim, size=700))
     ax.set_axis_off()
 
 
 def render(name, m):
-    fig = plt.figure(figsize=(5, 4))
-    ax = fig.add_subplot(111, projection="3d")
-    render_into(ax, m)
-    fig.tight_layout()
-    fig.savefig(RND / f"{name}.png", dpi=110)
-    plt.close(fig)
+    plt.imsave(RND / f"{name}.png", shaded(m))
 
 
 def main(names):

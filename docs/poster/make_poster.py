@@ -1,7 +1,7 @@
-"""A1 poster (Russian) for science fairs, built from the repository's own figures and results.
+"""A1 poster for science fairs, built from the repository's own figures and results.
 
     python docs/poster/make_poster.py      -> docs/poster/SepRx_poster.pdf (+ preview PNG)
-Edit TEXT below (author, school, supervisor) before printing.
+Edit AUTHOR below (author, school, supervisor) before printing.
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ FIG = ROOT / "docs" / "figures"
 RES = ROOT / "docs" / "results"
 OUT = pathlib.Path(__file__).resolve().parent
 
-AUTHOR = "Автор: ____________   Руководитель: ____________   Школа/вуз: ____________"
+AUTHOR = "Author: ____________   Supervisor: ____________   School: ____________"
 BLUE, DARK, RED = "#1b4f72", "#1b2631", "#922b21"
 
 
@@ -58,78 +58,72 @@ def main():
     fig = plt.figure(figsize=(23.39, 33.11))     # A1 portrait
     fig.patch.set_facecolor("white")
 
-    # title
     t = fig.add_axes([0.02, 0.935, 0.96, 0.06])
     t.axis("off")
     t.add_patch(FancyBboxPatch((0, 0), 1, 1, boxstyle="round,pad=0,rounding_size=0.02", transform=t.transAxes,
                                fc=BLUE, ec=BLUE))
-    t.text(0.5, 0.68, "SEPSIS-λ / SepRx: спросить организм и измерить ответ",
-           ha="center", va="center", fontsize=46, color="white", weight="bold", transform=t.transAxes)
-    t.text(0.5, 0.25, "Активное измерение устойчивости для предсказания септического шока и функциональный иммунный эндотип у постели",
+    t.text(0.5, 0.68, "SEPSIS-λ / SepRx: perturb the body and measure the response",
+           ha="center", va="center", fontsize=44, color="white", weight="bold", transform=t.transAxes)
+    t.text(0.5, 0.25, "Active resilience measurement to forecast septic shock, and a functional immune endotype at the bedside",
            ha="center", va="center", fontsize=22, color="white", transform=t.transAxes)
     fig.text(0.5, 0.925, AUTHOR, ha="center", fontsize=16, color=DARK)
 
-    # problem
-    a = panel(fig, [0.02, 0.775, 0.47, 0.14], "1. Проблема")
+    a = panel(fig, [0.02, 0.775, 0.47, 0.14], "1. Problem")
     text(a, 0.03, 0.80,
-         "• 166 млн случаев сепсиса и 21,4 млн смертей в год (GBD 2021).\n"
-         "• При септическом шоке каждый час задержки: +1,8 % абсолютной смертности;\n"
-         "  до шока время почти «бесплатно» → ценно знать срыв ЗАРАНЕЕ.\n"
-         "• «Сепсис» — разные иммунные состояния (MALS / иммунопаралич).\n"
-         "  Терапия по эндотипу доказана (ImmunoSep, JAMA), но эндотип\n"
-         "  измеряют только в крупных лабораториях.", 17)
+         "- 166 million sepsis cases and 21.4 million deaths a year (GBD 2021).\n"
+         "- In septic shock each hour of delay adds about 1.8% absolute mortality.\n"
+         "  Before shock, time is almost free, so knowing in advance is worth a lot.\n"
+         "- 'Sepsis' covers different immune states (MALS, immunoparalysis).\n"
+         "  Endotype-guided therapy works (ImmunoSep, JAMA), but the endotype\n"
+         "  is measured only in large labs.", 17)
 
-    # hypothesis
-    a = panel(fig, [0.51, 0.775, 0.47, 0.14], "2. Гипотеза (фальсифицируемая)")
-    text(a, 0.03, 0.82, "Шок = седло-узловая бифуркация. Тогда скорость восстановления после\n"
-                        "стандартного возмущения (60-с окклюзия предплечья, NIRS) падает по закону", 17)
+    a = panel(fig, [0.51, 0.775, 0.47, 0.14], "2. Hypothesis (falsifiable)")
+    text(a, 0.03, 0.82, "Shock is a saddle-node bifurcation. Then the recovery rate after a\n"
+                        "standard perturbation (60 s forearm occlusion, NIRS) falls as", 17)
     a.text(0.5, 0.42, r"$k_{rec}(t)=a+b\sqrt{(t_c-t)_+}\qquad(\lambda_1^2\propto t_c-t)$", transform=a.transAxes,
            ha="center", fontsize=30, color=RED)
-    text(a, 0.03, 0.25, "Альтернатива H_level: «просто биомаркёр» (линейный спад). Байес-фактор между ними —\n"
-                        "заранее объявленная научная конечная точка.", 16)
+    text(a, 0.03, 0.25, "Alternative H_level: 'just a biomarker' (linear decline). The Bayes factor between the two\n"
+                        "is the pre-registered scientific endpoint.", 16)
 
-    # how it works
-    a = panel(fig, [0.02, 0.50, 0.96, 0.265], "3. Как работает одно измерение")
+    a = panel(fig, [0.02, 0.50, 0.96, 0.265], "3. How one measurement works")
     image(fig, [0.03, 0.505, 0.94, 0.23], FIG / "how_it_works.png")
 
-    # results 1
-    a = panel(fig, [0.02, 0.30, 0.47, 0.19], "4. Активное vs пассивное (теория + Монте-Карло)")
+    a = panel(fig, [0.02, 0.30, 0.47, 0.19], "4. Active vs passive (theory and Monte Carlo)")
     image(fig, [0.025, 0.335, 0.46, 0.13], FIG / "exp01_passive_vs_active.png")
-    text(a, 0.03, 0.17, "При окрашенном шуме, нестационарности и дрейфе пассивные индикаторы смещены на ~100 %,\n"
-                        "активная проба — несмещена (≤ 14 %). Выигрыш — в робастности, не в точности.", 15)
+    text(a, 0.03, 0.17, "With coloured noise, non-stationarity or drift, passive indicators are biased by ~100%,\n"
+                        "the active probe by 14% at most. The gain is robustness, not precision.", 15)
 
-    a = panel(fig, [0.51, 0.30, 0.47, 0.19], "5. Виртуальная Фаза 3")
+    a = panel(fig, [0.51, 0.30, 0.47, 0.19], "5. Virtual Phase 3")
     image(fig, [0.515, 0.335, 0.46, 0.13], FIG / "exp02_lead_time_hypothesis.png")
     lead = e2.get("lead_time_h_median", float("nan"))
     fa = e2.get("false_alarms_per_patient_day", float("nan"))
-    text(a, 0.03, 0.17, f"Упреждение тревоги: медиана {lead:.1f} ч; ложные тревоги {fa:.3f} на пациенто-день.\n"
-                        f"log BF: {e2.get('logBF_dynamic_median', float('nan')):+.1f} (H_dyn) против "
+    text(a, 0.03, 0.17, f"Median alarm lead time {lead:.1f} h; {fa:.3f} false alarms per patient-day.\n"
+                        f"log BF: {e2.get('logBF_dynamic_median', float('nan')):+.1f} (H_dyn) vs "
                         f"{e2.get('logBF_level_median', float('nan')):+.1f} (H_level).", 15)
 
-    # results 2
-    a = panel(fig, [0.02, 0.10, 0.47, 0.19], "6. ImmunoChip: что нужно от сенсора")
+    a = panel(fig, [0.02, 0.10, 0.47, 0.19], "6. ImmunoChip: what the sensor needs")
     image(fig, [0.025, 0.135, 0.46, 0.13], FIG / "exp04_endotype_design_space.png")
-    text(a, 0.03, 0.17, "Аптамер TNF с K_d = 1 нМ за 30 мин: AUROC 0.80. Нужно K_d ≤ 10 пМ (30 мин)\n"
-                        "или ≤ 100 пМ (60 мин). Неоднозначность MALS↔иммунопаралич → DISCORDANT.", 15)
+    text(a, 0.03, 0.17, "TNF aptamer with K_d = 1 nM at 30 min: AUROC 0.80. Needed: K_d of 10 pM (30 min)\n"
+                        "or 100 pM (60 min). A set with both MALS and immunoparalysis is flagged DISCORDANT.", 15)
 
-    a = panel(fig, [0.51, 0.10, 0.47, 0.19], "7. Ещё результаты")
+    a = panel(fig, [0.51, 0.10, 0.47, 0.19], "7. Other results")
     ad, hr = e7.get("adaptive", {}), e7.get("hourly", {})
     text(a, 0.03, 0.86,
-         f"• Адаптивные окклюзии (байесовский дизайн эксперимента): {ad.get('occlusions_per_day', float('nan')):.1f}/сут\n"
-         f"  вместо {hr.get('occlusions_per_day', float('nan')):.0f}/сут.\n"
-         f"• Честные интервалы: байес 80 % → покрытие {100 * e9.get('raw_bayes_coverage', float('nan')):.0f} %,\n"
-         f"  с конформной поправкой {100 * e9.get('cqr_coverage', float('nan')):.0f} %.\n"
-         "• Цвет кожи: StO₂ смещается до −4 п.п., k_rec — ≤ 2 %.\n"
-         "• Нейро-SDE без меток находит скорость восстановления (Спирмен 0.76).\n"
-         "• Два расстояния NIRS: доля кожи/жира 52–73 % → 34 %.\n"
-         "• Прошивка: 8/8 сценариев безопасности; 3 независимых уровня защиты.", 19)
+         "- Real ICU data (PhysioNet 2019, 40,336 patients): passive slowing down\n"
+         "  trends do not predict sepsis (AUROC 0.52). An active probe is needed.\n"
+         f"- Adaptive occlusions (Bayesian design): {ad.get('occlusions_per_day', float('nan')):.1f}/day"
+         f" instead of {hr.get('occlusions_per_day', float('nan')):.0f}/day.\n"
+         f"- Calibrated intervals: Bayes 80% covers {100 * e9.get('raw_bayes_coverage', float('nan')):.0f}%,"
+         f" {100 * e9.get('cqr_coverage', float('nan')):.0f}% after conformal correction.\n"
+         "- Skin tone: StO2 off by up to 4 points, k_rec by 2% or less.\n"
+         "- A neural SDE finds the recovery rate without labels (Spearman 0.76).\n"
+         "- Firmware: 8/8 safety scenarios, 3 independent safety layers.", 18)
 
-    # conclusions
-    a = panel(fig, [0.02, 0.012, 0.96, 0.08], "8. Выводы и ограничения", color=RED)
+    a = panel(fig, [0.02, 0.012, 0.96, 0.08], "8. Conclusions and limitations", color=RED)
     text(a, 0.02, 0.62,
-         "Проект превращает гипотезу о критическом замедлении в проверяемое измерение и даёт готовые инструменты: устройство-стенд,\n"
-         "математику прогноза с честной неопределённостью и план валидации. Все результаты — на симуляторе; клинической проверки нет.\n"
-         "Следующие шаги: MIMIC-IV (пассивная базовая линия), стенд на добровольцах, Фазы 0–1 с медицинским партнёром.", 15)
+         "The project turns the critical slowing down hypothesis into a measurement that can be tested, and provides the tools: a bench rig,\n"
+         "a forecast with calibrated uncertainty, and a validation plan. Apart from the PhysioNet analysis, all results are simulated.\n"
+         "No clinical testing yet. Next: MIMIC-IV, the bench rig on volunteers, Phases 0-1 with a medical partner.", 15)
 
     fig.savefig(OUT / "SepRx_poster.pdf")
     fig.savefig(OUT / "SepRx_poster_preview.png", dpi=40)

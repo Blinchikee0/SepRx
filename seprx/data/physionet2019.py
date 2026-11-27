@@ -1,4 +1,4 @@
-r"""PhysioNet/CinC Challenge 2019 "Early Prediction of Sepsis from Clinical Data" — loader and labels.
+r"""PhysioNet/CinC Challenge 2019 "Early Prediction of Sepsis from Clinical Data" - loader and labels.
 
 Data: 40,336 ICU stays from two hospitals (training set A 20,336, set B 20,000), one pipe-separated
 file per stay, one row per hour, 40 clinical variables + SepsisLabel.  License CC BY 4.0, open access.
@@ -90,7 +90,7 @@ def _fetch(item, dest: pathlib.Path, retries: int = 4):
             tmp.write_bytes(data)
             tmp.replace(path)
             return "ok"
-        except Exception:  # noqa: BLE001 — network hiccup: retry
+        except Exception:  # noqa: BLE001 - network hiccup: retry
             continue
     return "fail"
 

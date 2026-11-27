@@ -53,7 +53,7 @@ FsmOutputs VotFsm::step(const FsmInputs& in) {
   if (ph_ == Phase::ABORT) return abort_(abort_reason_);
   if (ph_ == Phase::IDLE || ph_ == Phase::DONE) return o;
 
-  // ---------------- global guards (every phase) ----------------
+  // global guards, checked in every phase
   if (in.stop) return abort_("STOP pressed / STOP chain open");
   if (in.overpressure) return abort_("hardware overpressure comparator");
   if (!in.sensor_ok) return abort_("pressure sensor fault");

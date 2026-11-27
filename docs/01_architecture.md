@@ -1,74 +1,75 @@
-# 01. Как всё должно работать: архитектура SepRx
+# 01. How the system works
 
-## Замкнутый контур
+## The loop
 
 ```mermaid
 flowchart LR
-  A[Поступление<br/>подозрение на инфекцию] --> B[Патч надет<br/>12 тестов = своя база]
-  B --> C[VOT-цикл<br/>адаптивно 1-4 ч]
-  C --> D{Тревога?<br/>CUSUM или<br/>P срыв за 12 ч ≥ 0.5}
-  D -- нет --> C
-  D -- да --> E[Забор 100 мкл<br/>EDTA]
-  E --> F[ImmunoChip<br/>45-60 мин]
-  F --> G[3 вероятности +<br/>конформное множество]
-  G --> H[Решение врача]
-  H --> I[Контроль эффекта:<br/>тот же τ_rec]
+  A[Admission<br/>suspected infection] --> B[Patch on<br/>first 12 tests = own baseline]
+  B --> C[VOT cycle<br/>every 1-4 h, adaptive]
+  C --> D{Alarm?<br/>CUSUM or<br/>P shock in 12 h >= 0.5}
+  D -- no --> C
+  D -- yes --> E[Draw 100 uL<br/>EDTA blood]
+  E --> F[ImmunoChip<br/>45-60 min]
+  F --> G[3 probabilities +<br/>conformal set]
+  G --> H[Physician decides]
+  H --> I[Follow-up:<br/>same tau_rec]
   I --> C
 ```
 
-Тревога запускает **забор крови**, а не лечение. Экран врача показывает числа с неопределённостью и
-**никаких рекомендаций** (`seprx/pipeline/closed_loop.py::doctor_screen_text`).
+An alarm triggers a blood draw, not a treatment. The bedside screen shows numbers with their uncertainty and makes no
+recommendation (`seprx/pipeline/closed_loop.py`, `doctor_screen_text`).
 
-## Физика одного измерения
+## Physics of one measurement
 
 ![how it works](figures/how_it_works.png)
 
-## Один VOT-цикл (≈ 4–5 минут)
+## One VOT cycle (about 4-5 minutes)
 
 ```mermaid
 sequenceDiagram
-  participant FSM as Прошивка (FSM)
-  participant HW as Аппаратная защита
-  participant Cuff as Манжета
+  participant FSM as Firmware (FSM)
+  participant HW as Hardware safety
+  participant Cuff as Cuff
   participant NIRS as NIRS 760/850
-  FSM->>NIRS: BASELINE 60 с (движение → перезапуск окна)
-  FSM->>HW: ARM-импульс → окно 555 (≈120 с)
-  FSM->>Cuff: INFLATE: клапан NO закрыт, насос
-  Cuff-->>FSM: осцилляции → САД (0.55·a_max)
-  FSM->>Cuff: цель = min(САД+30, 220)
-  FSM->>Cuff: HOLD 60 с (подкачка при утечке)
-  NIRS-->>FSM: десатурация (линейная = полная окклюзия)
-  FSM->>Cuff: DEFLATE: клапан открыт
-  NIRS-->>FSM: RECOVERY 120 с → k_rec, τ_rec
-  Note over HW: STOP, компаратор 250 мм рт.ст.,<br/>конец окна 555 — сбрасывают питание насоса/клапана
+  FSM->>NIRS: BASELINE 60 s (motion restarts the window)
+  FSM->>HW: ARM pulse, 555 window opens (~120 s)
+  FSM->>Cuff: INFLATE: NO valve closed, pump on
+  Cuff-->>FSM: oscillations give SBP (0.55 a_max)
+  FSM->>Cuff: target = min(SBP + 30, 220)
+  FSM->>Cuff: HOLD 60 s (top-up on leak)
+  NIRS-->>FSM: desaturation (linear means full occlusion)
+  FSM->>Cuff: DEFLATE: valve open
+  NIRS-->>FSM: RECOVERY 120 s, k_rec and tau_rec
+  Note over HW: STOP, 250 mmHg comparator or end of<br/>the 555 window cut pump and valve power
 ```
 
-## Поток данных и модулей
+## Data flow
 
-| Этап | Где | Что делает | Выход |
+| Stage | Module | What it does | Output |
 |---|---|---|---|
-| Сырые сигналы | `firmware/bench_esp32` | давление 100 Гц, кадры NIRS ~10 Гц (тёмный/760/850 × 2 детектора), движение, ЭКГ | CSV по USB/BLE |
-| Оптика | `seprx/physio/nirs.py` | SRS → StO₂; MBLL → ΔHbO₂/ΔHHb | StO₂(t) |
-| Фазы и QC | `seprx/signal/vot.py` | движение, полнота окклюзии, стабильность базы, качество подгонки | годен/негоден + причины |
-| Механистическая подгонка | `seprx/signal/vot.py` | точное решение ОДУ, ковариация с поправкой на окрашенный шум | k_rec ± SE, τ_rec, m, h, τ_h |
-| Контроль модели | `seprx/koopman` + `pipeline` | DMD данных vs DMD реплик модели (бутстрэп) | z, флаг «снизить уверенность» |
-| Тревога | `seprx/ews/cusum.py` | самостартующий CUSUM, бюджет ложных тревог | тревога (да/нет) |
-| Прогноз | `seprx/ews/tipping.py` | закон √: P(срыв за 6/12/24 ч), квантили времени | вероятности, интервалы |
-| Расписание | `seprx/ews/adaptive.py` | EIG → нужна ли следующая окклюзия | да/нет + причина |
-| Эндотип | `seprx/endotype`, `seprx/ml` | ферритин + кинетика TNF + клетки → 3 вероятности | вероятности + конформное множество |
-| Экран | `seprx/pipeline/closed_loop.py` | сводка | текст/рисунок |
+| Raw signals | `firmware/bench_esp32` | cuff pressure at 100 Hz, NIRS frames at ~10 Hz (dark/760/850 x 2 detectors), motion, ECG | CSV over USB or BLE |
+| Optics | `seprx/physio/nirs.py` | SRS gives StO2, MBLL gives dHbO2/dHHb | StO2(t) |
+| QC | `seprx/signal/vot.py` | motion, complete occlusion, stable baseline, fit quality | pass/fail with reasons |
+| Model fit | `seprx/signal/vot.py` | exact ODE solution, MAP fit, Laplace or bootstrap SE | k_rec, SE, tau_rec, m, h, tau_h |
+| Model check | `seprx/koopman`, `pipeline` | DMD on data vs DMD on bootstrap replicates of the fit | z score, "lower confidence" flag |
+| Alarm | `seprx/ews/cusum.py` | self-starting CUSUM with a false-alarm budget | alarm yes/no |
+| Forecast | `seprx/ews/tipping.py` | square-root law: P(shock within 6/12/24 h), time quantiles | probabilities, intervals |
+| Scheduling | `seprx/ews/adaptive.py` | expected information gain, is the next occlusion worth it | yes/no with reason |
+| Endotype | `seprx/endotype`, `seprx/ml` | ferritin + TNF kinetics + cells | 3 probabilities + conformal set |
+| Screen | `seprx/pipeline/closed_loop.py` | summary | text or figure |
 
-## Три уровня безопасности окклюзии
+## Three independent safety layers for the occlusion
 
-| Уровень | Механизм | Что ловит | Не зависит от |
+| Layer | Mechanism | Catches | Independent of |
 |---|---|---|---|
-| L1 ПО | FSM: кап 220, аборт 240 мм рт. ст., клапан закрыт ≤ 92 с, отдых ≥ 10 мин, ≤ 24/сут, сторожевой таймер 1 с | логические ошибки, утечки, датчики | — |
-| L2 аппаратный | окно 555 (≈120 с) последовательно с MOSFET насоса и клапана; RESET 555 тянут вниз: компаратор LM393 от **независимого** датчика (250 мм рт. ст.) и NC-кнопка STOP | зависание МК, ошибка ПО, отказ основного датчика, обрыв провода STOP | прошивки |
-| L3 физика | клапан **нормально открытый** (нет питания = сброс), механический предохранительный клапан ~300 мм рт. ст., липучка | отказ электроники, питания | электроники |
+| L1 software | FSM: 220 mmHg cap, abort at 240, valve closed at most 92 s, at least 10 min rest, at most 24 per day, 1 s watchdog | logic errors, leaks, sensor faults | |
+| L2 hardware | 555 window (~120 s) in series with the pump and valve MOSFETs. The 555 RESET is pulled low by an LM393 comparator on a separate pressure sensor (250 mmHg) and by the NC STOP chain | MCU hang, firmware bug, failure of the main sensor, broken STOP wire | firmware |
+| L3 physics | normally open valve (no power means the cuff vents), mechanical relief valve at ~300 mmHg, Velcro | electronics or power failure | electronics |
 
-Сценарии L1 проверены хост-симулятором (`firmware/bench_esp32/host_sim`, 8/8 проходят).
+The L1 scenarios are checked by the host simulator in `firmware/bench_esp32/host_sim` (8 of 8 pass).
 
-## Что считается на устройстве, а что на сервере
-- **На патче:** StO₂, QC, подгонка VOT, признаки ВСР — по BLE уходят только признаки (энергобюджет, приватность).
-- **У койки (шлюз/планшет):** прогноз срыва, CUSUM, расписание, экран.
-- **В ридере ImmunoChip:** видео клеток никогда не покидает прибор; наружу — вероятности и множество.
+## Where things are computed
+
+- On the patch: StO2, QC, VOT fit, HRV features. Only features go over BLE (power budget and privacy).
+- At the bedside (gateway or tablet): forecast, CUSUM, scheduling, screen.
+- In the ImmunoChip reader: cell video never leaves the device. Only probabilities and the set are exported.

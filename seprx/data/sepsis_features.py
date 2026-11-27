@@ -4,7 +4,7 @@ Every feature at hour t uses only data up to t (no look-ahead):
     * last observed value of each vital / lab (forward fill) and hours since its last measurement
     * rolling mean / SD / OLS slope / min / max of vitals over 6 h and 12 h
     * critical-slowing-down (CSD) indicators of the Gaussian-detrended vitals over 12 h and 24 h:
-      variance, lag-1 AR, noise-robust gamma(2)/gamma(1), HR–MAP cross-correlation,
+      variance, lag-1 AR, noise-robust gamma(2)/gamma(1), HR-MAP cross-correlation,
       and their 12-h change ("trend")
     * demographics, hospital-admission offset, ICU length of stay
 
@@ -151,7 +151,7 @@ def build_feature_table(data, max_patients: int = None):
             np.concatenate(hours), names)
 
 
-# --------------------------------------------------------------------------- official utility
+# official utility
 def patient_utility(labels: np.ndarray, pred: np.ndarray, dt_early=-12, dt_optimal=-6, dt_late=3.0,
                     max_u_tp=1.0, min_u_fn=-2.0, u_fp=-0.05, u_tn=0.0) -> float:
     """PhysioNet/CinC 2019 utility of one stay (port of compute_prediction_utility)."""
@@ -184,7 +184,7 @@ def patient_utility(labels: np.ndarray, pred: np.ndarray, dt_early=-12, dt_optim
 
 def normalized_utility(y: np.ndarray, pred: np.ndarray, pid: np.ndarray, dt_early=-12, dt_optimal=-6,
                        dt_late=3.0, max_u_tp=1.0, min_u_fn=-2.0, u_fp=-0.05, u_tn=0.0) -> float:
-    """(observed - inaction) / (best - inaction) over all stays — vectorised over every hour.
+    """(observed - inaction) / (best - inaction) over all stays - vectorised over every hour.
 
     Rows of one stay must be contiguous and in time order (as produced by build_feature_table).
     Identical to summing patient_utility per stay (checked in tests).

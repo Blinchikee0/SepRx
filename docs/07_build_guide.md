@@ -1,22 +1,24 @@
-# 07. Руководство: от нуля до первого измерения τ_rec
+# 07. Build guide: from nothing to the first tau_rec measurement
 
-## Правила безопасности (прочитать до покупки деталей)
+## Safety rules (read before buying parts)
 
-1. Это **исследовательский прототип, не медицинское изделие.** Измерения — только на себе, сидя, с вторым человеком рядом,
-   который знает, где кнопка STOP и как расстегнуть липучку. Никогда во сне, никогда на других людях без
-   этического одобрения и информированного согласия, никогда у людей с нарушениями свёртываемости, лимфостазом,
-   нейропатией, сосудистыми заболеваниями, на руке с фистулой/катетером. При боли, онемении, побледнении — STOP.
-2. **Сначала защита, потом пневматика, потом человек.** Каждый этап проверяется на столе (см. «Порядок проверки»
-   в [`hardware/electronics/bench_wiring.md`](../hardware/electronics/bench_wiring.md)).
-3. Питание — только батарея/пауэрбанк. Ноутбук, подключённый к устройству на руке, — от батареи, не от сети.
-4. Давление не выше 220 мм рт. ст., окклюзия 60 с, не чаще 1 раза в 10 минут; для первых опытов — 1–3 цикла в день.
-5. Клапан **обязательно нормально открытый**: проверьте мультиметром и воздухом до установки (без питания — дует насквозь).
-6. Кровь, ЛПС, реагенты — только в лаборатории (см. [03_immunochip.md](03_immunochip.md)).
+1. This is a research prototype, not a medical device. Measure only yourself, seated, with a second person next to
+   you who knows where the STOP button is and how to undo the Velcro. Never while asleep. Never on other people
+   without ethics approval and informed consent. Never in people with bleeding disorders, lymphoedema, neuropathy or
+   vascular disease, and never on an arm with a fistula or a line. Pain, numbness or pallor means STOP.
+2. Safety circuit first, then pneumatics, then a person. Test each stage on the bench (see "Test order" in
+   [`hardware/electronics/bench_wiring.md`](../hardware/electronics/bench_wiring.md)).
+3. Power from a battery or power bank only. A laptop connected to the device on your arm runs on battery, not mains.
+4. Pressure no higher than 220 mmHg, 60 s occlusion, at most once every 10 minutes. For the first sessions, 1-3
+   cycles a day.
+5. The valve must be normally open. Check it with a multimeter and by blowing through it before you install it
+   (unpowered, air should pass).
+6. Blood, LPS and reagents only in a lab (see [03_immunochip.md](03_immunochip.md)).
 
-## Шаг 0 — программная часть (бесплатно, сегодня)
+## Step 0: software (free, today)
 
 ```powershell
-git clone https://github.com/<ваш-аккаунт>/SepRx.git
+git clone https://github.com/<your-account>/SepRx.git
 ```
 ```powershell
 cd SepRx; python -m pip install -e ".[dev,ml,cad]"
@@ -28,66 +30,86 @@ python -m pytest
 python -m seprx demo --out demo.png
 ```
 
-Повторите эксперименты из `experiments/` — это уже материал для научной работы (см. [00_assessment.md](00_assessment.md) §5).
+Re-run the experiments in `experiments/`. That is already material for a research project (see
+[00_assessment.md](00_assessment.md), section 5).
 
-## Шаг 1 — печать (1 вечер)
-- `optode_holder.stl` — чёрный PETG или TPU 95A, слой 0.2 мм, заполнение 100 % у апертур, без поддержек (ложе вверх).
-- `bench_box_base.stl`, `bench_box_lid.stl` — PETG, 3 периметра, 25 %.
-- Параметры меняются в `hardware/cad/seprx_cad.py` (например, радиус руки `R_arm`, расстояния 15/30 мм),
-  затем `python hardware/cad/build.py` пересоберёт STL и чертежи.
+## Step 1: printing (one evening)
 
-## Шаг 2 — электроника на макетке (2–3 вечера)
-1. Цепь безопасности по схеме; вместо насоса и клапана — светодиоды. Проверьте секундомером окно 555 (100–140 с, **> 92 с**).
-2. Оптика: светодиоды и два OPT101 в держатель (детекторы окнами к коже), экранированный кабель.
-   Между деталями — чёрный силикон, на апертуры — прозрачные диски PET 0.5 мм.
-3. ESP32: прошивка через PlatformIO:
+- `optode_holder.stl`: black PETG or TPU 95A, 0.2 mm layers, 100% infill around the apertures, no supports (curved
+  side up).
+- `bench_box_base.stl`, `bench_box_lid.stl`: PETG, 3 perimeters, 25%.
+- Parameters live in `hardware/cad/seprx_cad.py` (for example the arm radius `R_arm` or the 15/30 mm spacings). Run
+  `python hardware/cad/build.py` to rebuild the STLs and drawings.
+
+## Step 2: electronics on a breadboard (2-3 evenings)
+
+1. Build the safety circuit from the schematic, with LEDs in place of the pump and valve. Time the 555 window with a
+   stopwatch (100-140 s, and it must be longer than 92 s).
+2. Optics: LEDs and the two OPT101s go into the holder (detector windows facing the skin), shielded cable. Black
+   silicone between parts, clear 0.5 mm PET discs over the apertures.
+3. ESP32 firmware through PlatformIO:
    ```powershell
    cd firmware/bench_esp32; pio run -e esp32s3 -t upload
    ```
-   Хост-тесты логики (на ПК):
+   Host tests of the logic (on the PC):
    ```powershell
    cd firmware/bench_esp32; pio test -e native
    ```
-4. Серийный монитор 921600: должны идти строки `P,...` (100 Гц) и `N,...` (~10 Гц).
+4. Serial monitor at 921600: you should see `P,...` lines (100 Hz) and `N,...` lines (~10 Hz).
 
-## Шаг 3 — пневматика без человека
-Манжета вокруг **пустой пластиковой бутылки 0.5 л** + тройник к эталонному тонометру.
-Команда `s` в мониторе → полный цикл. Проверьте: погрешность давления ≤ ±3 мм рт. ст.; кнопка STOP мгновенно
-сдувает; компаратор срабатывает при подкачке грушей до 250; механический клапан стравливает около 300.
-(На бутылке осцилляций нет, поэтому прошивка корректно прервёт цикл «SBP not found» — для пневматического теста
-временно включите `allow_default_target = true` в `config.h` и **верните false** после.)
+## Step 3: pneumatics without a person
 
-## Шаг 4 — оптика на фантоме и на себе без манжеты
-Наложите держатель на предплечье (мышцы-сгибатели, 10 см ниже локтя), ремень 19 мм без пережатия.
-Проверьте, что сигнал на 30 мм в 5–20 раз слабее, чем на 15 мм, и что StO₂ (через
-`python -m seprx.io.bench analyze`) правдоподобна (55–85 %) и стабильна в покое (±1–2 п.п.).
+Wrap the cuff around an empty 0.5 L plastic bottle and connect the reference gauge through a tee. Send `s` in the
+monitor to run a full cycle. Check that the pressure error is within 3 mmHg, that STOP deflates immediately, that the
+comparator trips when you pump to 250 with the bulb, and that the mechanical valve vents at about 300.
 
-## Шаг 5 — первые VOT на себе (с напарником)
-Манжета проксимально, **оптика на 2 см дистальнее края пузыря**. Сидя, рука на столе на уровне сердца.
+A bottle has no oscillations, so the firmware will correctly abort with "SBP not found". For the pneumatic test only,
+set `allow_default_target = true` in `config.h`, and set it back to false afterwards.
+
+## Step 4: optics on yourself, no cuff
+
+Put the holder on the forearm (flexor muscles, 10 cm below the elbow) with the 19 mm strap snug but not tight. Check
+that the 30 mm signal is 5-20 times weaker than the 15 mm one, and that StO2 (from
+`python -m seprx.io.bench analyze`) is plausible (55-85%) and stable at rest (within 1-2 points).
+
+## Step 5: first VOT on yourself (with a helper)
+
+Cuff proximal, optics 2 cm distal to the edge of the bladder. Seated, arm on the table at heart level.
+
 ```powershell
 python -m seprx.io.bench log --port COM5 --out session1.csv
 ```
-В отдельном мониторе — `s` для старта цикла. После 3–5 циклов (с отдыхом ≥ 10 мин):
+
+Send `s` from a separate monitor to start a cycle. After 3-5 cycles (with at least 10 min rest between them):
+
 ```powershell
 python -m seprx.io.bench analyze session1.csv
 ```
-Ожидаемо: линейная десатурация во время окклюзии (QC «замедление» ≥ 0.9), подъём с гиперемическим «перелётом»
-после сброса, τ_rec порядка 10–30 с.
 
-## Шаг 6 — эксперимент для научной работы (Шаг 2 отчёта)
-Цель — **повторяемость** и **чувствительность** τ_rec:
-- повторяемость: 5 циклов в покое в один день и 5 в другой → коэффициент вариации, Бланд–Альтман;
-- управляемые воздействия: после 2 мин приседаний, после охлаждения кисти (холодная вода 1 мин), после задержки
-  дыхания — сравнить τ_rec с покоем (парный тест, заранее объявленная гипотеза);
-- фиксируйте всё в журнале: время, поза, температура, кофе, сон.
-Критерий успеха (объявить заранее): CV τ_rec в покое < 15 % и воздействия сдвигают τ_rec больше, чем 2 SD повторяемости.
+What to expect: linear desaturation during the occlusion (QC "slowdown" 0.9 or higher), a rise with a hyperaemic
+overshoot after release, tau_rec around 10-30 s. The analysis prints a standard error for k_rec. If you want more
+honest intervals, the fit supports `se="bootstrap"` (about 2 s per cycle).
 
-**Анализ — готовый шаблон** `experiments/protocol_step2_analysis.py`: записывайте каждый годный тест строкой
-`date,session,condition,tau_rec_s` в CSV и запустите
+## Step 6: the experiment for a research project (step 2 of the report)
+
+The goal is repeatability and sensitivity of tau_rec:
+
+- repeatability: 5 cycles at rest on one day and 5 on another, then the coefficient of variation and Bland-Altman;
+- controlled challenges: after 2 min of squats, after cooling the hand (cold water for 1 min), after a breath hold.
+  Compare tau_rec with rest (paired test, hypothesis stated in advance);
+- keep a log of everything: time, posture, room temperature, coffee, sleep.
+
+Success criterion (state it in advance): CV of tau_rec at rest below 15%, and the challenges shift tau_rec by more
+than 2 SD of the repeatability.
+
+The analysis template is `experiments/protocol_step2_analysis.py`. Write each valid test as a line
+`date,session,condition,tau_rec_s` in a CSV and run
+
 ```powershell
 python experiments/protocol_step2_analysis.py my_tests.csv
 ```
-Он посчитает внутрисессионный CV, ICC, коэффициент повторяемости и парные перестановочные тесты для каждого воздействия.
-**Минимум 6 сессий на каждое воздействие:** у точного перестановочного теста наименьшее возможное p = 2/2ⁿ,
-и при n = 5 оно равно 0.0625 — значимость < 0.05 недостижима при любом эффекте. Пример на синтетике
-(`--demo`): CV 3.9 %, ICC 0.83; после приседаний τ_rec × 0.83 (p = 0.031), холод × 1.33 (p = 0.031).
+
+It computes the within-session CV, ICC, the repeatability coefficient and paired permutation tests for each challenge.
+You need at least 6 sessions per challenge: the smallest possible p value of an exact permutation test is 2/2^n, and
+with n = 5 that is 0.0625, so p < 0.05 cannot be reached whatever the effect. Example on synthetic data (`--demo`):
+CV 3.9%, ICC 0.83; after squats tau_rec x 0.83 (p = 0.031), cold x 1.33 (p = 0.031).

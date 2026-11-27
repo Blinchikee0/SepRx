@@ -5,7 +5,7 @@ oxygen balance
 
     dS/dt = q(t) (S_a - S) - m
 
-    S_a   arterial saturation (≈ SpO2)
+    S_a   arterial saturation (~ SpO2)
     m     O2 extraction rate (fraction / s)  -> desaturation slope during occlusion
     q(t)  normalised perfusion (1/s)
 

@@ -2,20 +2,20 @@ r"""Statistics for the bench study (Step 2) and for Phase 1/2 planning.
 
 Repeatability (same person, repeated tests in rest):
     within-subject SD  s_w = sqrt(mean of within-subject variances)       (one-way ANOVA MS_within)
-    repeatability coefficient  RC = 1.96 * sqrt(2) * s_w   (95 % of test–retest differences lie within ±RC)
+    repeatability coefficient  RC = 1.96 * sqrt(2) * s_w   (95 % of test-retest differences lie within ±RC)
     within-subject CV on the log scale: CV = sqrt(exp(s_w,log^2) - 1)
     ICC(1,1) = (MS_b - MS_w) / (MS_b + (k-1) MS_w)  for k repeats per subject/session
 
-Agreement of two methods (Phase 1: patch vs reference VOT) — Bland & Altman (1986):
+Agreement of two methods (Phase 1: patch vs reference VOT) - Bland & Altman (1986):
     bias d̄, limits of agreement d̄ ± 1.96 s_d, with approximate 95 % CIs of the limits
-    se(LoA) ≈ s_d sqrt(1/n + 1.96^2 / (2(n-1)))
+    se(LoA) ~ s_d sqrt(1/n + 1.96^2 / (2(n-1)))
 
-Effect of an intervention (exercise, cooling, breath-hold) on log tau_rec — paired design:
+Effect of an intervention (exercise, cooling, breath-hold) on log tau_rec - paired design:
     exact sign-flip permutation test of the mean paired difference (n <= 20) or Monte Carlo
     + bootstrap CI.  A shift counts as 'detectable' if it exceeds 2 x the within-subject SD (pre-declared).
 
 Sample sizes:
-    Bland–Altman: n such that the half-width of the LoA CI <= target (relative to s_d)
+    Bland-Altman: n such that the half-width of the LoA CI <= target (relative to s_d)
     Cohen's kappa (Phase 2): n for H0: kappa <= kappa0 vs kappa1 via the large-sample variance
     of kappa for 2 raters / K categories (Fleiss, Cohen & Everitt 1969, simplified binary-marginal form).
 """

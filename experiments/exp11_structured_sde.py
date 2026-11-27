@@ -1,4 +1,4 @@
-"""Experiment 11 — structured vs. free latent neural SDE: is the recovery rate identifiable?
+"""Experiment 11: structured vs. free latent neural SDE: is the recovery rate identifiable?
 
 Same data, epochs and seeds for both models (data generator of experiment 6).  Read-outs:
   free        lambda_1 of the MLP drift along the posterior path after release (exp 6 read-out)

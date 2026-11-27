@@ -1,60 +1,102 @@
-# SepRx — программная и техническая часть проекта SEPSIS-λ
+# SepRx
 
-**Когда пациент с инфекцией сорвётся в септический шок — и каким иммунным эндотипом он болен?**
+Code, hardware and experiments for **SEPSIS-λ**, a research concept for catching septic shock early and telling
+which immune state a septic patient is in.
 
-SepRx — исследовательская реализация концепции SEPSIS-λ: носимый патч ежечасно (или адаптивно) делает
-60-секундную микроокклюзию предплечья и по скорости реоксигенации (NIRS) измеряет **устойчивость** организма;
-при тревоге 100 мкл крови уходят в настольный **ImmunoChip**, который за ~45–60 минут определяет эндотип
-(MALS / иммунопаралич / промежуточный) с честной, конформно откалиброванной неопределённостью.
+![How one measurement works](docs/figures/how_it_works.png)
 
-> ⚠️ **Не медицинское изделие.** Только для исследований и обучения. Все численные результаты получены на
-> симуляторе. Прочитайте правила безопасности в [docs/07_build_guide.md](docs/07_build_guide.md) до сборки стенда.
+## The idea in short
 
-![demo](docs/figures/demo_screen.png)
+Two questions matter for a patient with an infection: when will they tip into septic shock, and what is their
+immune system doing (overreacting or shut down)?
 
-## Что внутри
+1. **A forearm patch measures resilience directly.** Every hour or so it inflates a small cuff for 60 seconds, lets it
+   go, and watches with near-infrared light how fast tissue oxygen comes back. A healthy system bounces back quickly.
+   If shock is a tipping point (a saddle-node bifurcation), the recovery rate should fall towards zero along a
+   square-root curve before shock. That gives a prediction that can be tested and proven wrong.
+2. **An alarm triggers a blood test, not a treatment.** 100 uL of blood goes into a benchtop cartridge reader
+   (ImmunoChip) that estimates the immune endotype (MALS, immunoparalysis or intermediate) in about an hour, as a
+   conformal prediction set. When the set is ambiguous the reader says so instead of guessing.
 
-| Часть | Где | Содержание |
+This is not a medical device. Nothing here has been tested on patients. Read the safety rules in
+[docs/07_build_guide.md](docs/07_build_guide.md) before building anything.
+
+## What a run of the whole loop looks like
+
+![Demo of the monitoring loop](docs/figures/demo_screen.png)
+
+A simulated patient drifting towards shock. The recovery time (left) starts to climb, the forecaster (middle) raises
+the probability of tipping and an alarm fires 8 hours before shock. The endotype step (right) returns
+{MALS, immunoparalysis}, which the screen flags as "do not use for drug choice". Reproduce it with
+`python -m seprx demo --out demo.png`.
+
+## Results
+
+### Real ICU data: passive monitoring does not see it coming
+
+The first thing to check was whether the idea is needed at all: maybe ordinary ICU vital signs already show the
+critical slowing down. I tested that on the open PhysioNet/CinC 2019 data (40,336 ICU stays from two hospitals,
+2,932 sepsis cases).
+
+![PhysioNet results](docs/figures/realdata_physionet.png)
+
+- **A.** Trends in variance and autocorrelation of heart rate, blood pressure, breathing rate and SpO2 are at chance
+  level (AUROC about 0.5) at every lead time.
+- **B.** In a gradient boosting early warning model, one "dynamics" feature seemed to nearly double the AUPRC. It
+  turned out to be an artefact: computed on forward-filled data it encodes when nurses chart, not how the heart and
+  vessels interact. Computed only on hours that were actually measured, it adds nothing.
+
+So routine hourly data do not carry a usable resilience signal, which is the case for an active probe. The model
+itself is competitive (Challenge utility 0.39 within a hospital, decision threshold chosen out-of-fold), but it loses
+a good part of that when moved to the other hospital, so the alert threshold has to be re-tuned at each site. Details
+and caveats: [docs/06_results.md](docs/06_results.md), section 15.
+
+### Simulation: active probing, forecasting, scheduling
+
+| | |
+|---|---|
+| ![Active vs passive](docs/figures/exp01_passive_vs_active.png) | ![Lead time and hypothesis test](docs/figures/exp02_lead_time_hypothesis.png) |
+| Passive indicators are biased by about 100% under coloured noise, drift or non-stationarity. One active probe stays within 14%. | Virtual trial with 40 + 40 patients: median alarm lead time 11.3 h, 0.017 false alarms per patient-day, and the Bayes factor separates the square-root hypothesis from a plain biomarker. |
+
+Other numbers from the simulator:
+
+| Result | Value | Where |
 |---|---|---|
-| Оценка | [docs/00_assessment.md](docs/00_assessment.md) | оригинальность, научный потенциал, **8 исправлений к исходному отчёту** |
-| Архитектура | [docs/01_architecture.md](docs/01_architecture.md) | как работает контур, цикл VOT, три уровня безопасности |
-| Патч | [docs/02_patch_hardware.md](docs/02_patch_hardware.md) | детали, 3D-модели, протокол, энергобюджет |
-| ImmunoChip | [docs/03_immunochip.md](docs/03_immunochip.md) | картридж ID-1, ридер, требования к сенсору TNF |
-| Математика | [docs/04_mathematics.md](docs/04_mathematics.md) | складка и закон √, Фишер/Уиттл, точная модель VOT, байесовский прогноз, Брук–Эванс, EIG, DMD, конформные множества |
-| ML | [docs/05_ml.md](docs/05_ml.md) | латентное нейро-SDE, фильтр частиц, SimCLR + Set Transformer |
-| Результаты | [docs/06_results.md](docs/06_results.md) | 8 вычислительных экспериментов + тесты прошивки |
-| Сборка | [docs/07_build_guide.md](docs/07_build_guide.md) | от нуля до первого измерения τ_rec |
-| Валидация | [docs/08_validation_ethics.md](docs/08_validation_ethics.md) | фазы, этика, подача на конкурс |
-| Постер A1 | [docs/poster/SepRx_poster.pdf](docs/poster/SepRx_poster.pdf) | для научного конкурса (впишите автора в `make_poster.py`) |
-| Шаг 1: MIMIC-IV | [docs/09_step1_mimic.md](docs/09_step1_mimic.md) | пассивная базовая линия на реальных данных ОРИТ: SQL, запуск, оценка |
-| Железо | [hardware/](hardware/) | BOM (3 шт.), параметрический CAD → STL + чертежи A3 (PDF), электрические схемы, энергобюджет |
-| Прошивка | [firmware/bench_esp32/](firmware/bench_esp32/) | ESP32-S3: автомат VOT, онлайн-осциллометрия, NIRS на ADS1256, хост-тесты |
-| Код | [seprx/](seprx/) | Python-пакет (numpy/scipy; torch — опционально) |
+| Occlusions needed per day with Bayesian adaptive scheduling | 9.2 instead of 24 | exp. 7 |
+| TNF sensor affinity needed for a 30 min assay | K_d of 10 pM or better | exp. 4 |
+| Recovery rate read out by a neural SDE without labels | Spearman 0.76 | exp. 6 |
+| Bias of k_rec across skin types I-VI (absolute StO2 is off by up to 4 points) | 2% or less | exp. 8 |
+| Coverage of the 80% time-to-shock interval before / after conformal correction | 68.5% / 86.6% | exp. 9 |
 
-## Ключевые результаты на реальных данных (v0.2)
+### Honest uncertainty (v0.3)
 
-PhysioNet/CinC Challenge 2019: 40 336 пациентов ОРИТ из двух больниц, открытые данные (CC BY 4.0).
-- **Пассивные тренды критического замедления не предсказывают сепсис** (AUROC 0.52 при упреждении 0–12 ч).
-- **В сильной модели раннего предупреждения** (полезность Challenge 0.38, уровень лучших команд) физиологически корректные
-  индикаторы замедления почти ничего не добавляют. Кажущийся прирост AUPRC 0.108 → 0.183 оказался **артефактом паттерна
-  записей** (`exp12c`).
-- Вывод: в рутинных пассивных данных ОРИТ нет устойчивого сигнала устойчивости — нужен *активный* зонд, как и утверждает
-  концепция.
+![Calibration fixes](docs/figures/calibration_v03.png)
 
-## Ключевые результаты (симулятор)
+- **A.** The deep endotype network was overconfident. One temperature parameter fitted on the calibration split
+  cuts the ambiguous MALS-plus-immunoparalysis sets from 13% to 0% and the mean set size from 1.51 to 1.12, at the
+  same 90% coverage.
+- **B.** The default (Laplace) standard error of the recovery rate is too small because the fit has a curved
+  likelihood ridge: the 95% interval only covers the true value 80% of the time. A parametric bootstrap raises that
+  to 85%. Better, but not there yet, and the docs say so.
 
-- **Активное зондирование несмещено** там, где пассивные индикаторы критического замедления ошибаются на ~100 %
-  (окрашенный шум, нестационарность, дрейф) — эксп. 1.
-- **Упреждение тревоги 11.3 ч** (медиана), 0.017 ложных тревог на пациенто-день — эксп. 2.
-- **Фальсифицируемый тест гипотезы:** log BF «закон √ против линейного спада» +19.5 vs −5.1 — эксп. 2.
-- **Адаптивное расписание: 9 окклюзий/сутки вместо 24** — эксп. 7.
-- **Требование к сенсору TNF:** K_d ≤ 10 пМ (30 мин) или ≤ 100 пМ (60 мин); типичный аптамер 1 нМ даёт AUROC 0.80 — эксп. 4.
-- **Нейро-SDE без меток** восстанавливает скорость восстановления (Спирмен 0.76) — эксп. 6.
-- **k_rec нечувствителен к цвету кожи** (≤ 2 %), абсолютный StO₂ — до −4 п.п. — эксп. 8.
-- **Честные интервалы:** байесовский 80 % интервал времени до срыва покрывает лишь 68.5 %; с конформной поправкой — 86.6 % — эксп. 9.
-- **Два расстояния NIRS** снижают долю кожи/жира в сигнале с 52–73 % до 34 % (диффузионная теория).
+## Hardware
 
-## Быстрый старт
+![Printed parts](docs/figures/hardware_gallery.png)
+
+All parts are parametric (`hardware/cad/seprx_cad.py`) and rebuild into STL files and A3 drawings with one command.
+The bench rig uses off-the-shelf modules (ESP32-S3, ADS1256, OPT101, a blood pressure pump and a normally open
+valve) for roughly 150-250 USD. Parts list: [hardware/bom/bench_v0.csv](hardware/bom/bench_v0.csv).
+
+| Drawing | Safety circuit |
+|---|---|
+| ![Drawing of the optode holder](hardware/cad/drawings/optode_holder.png) | ![Safety chain](hardware/electronics/safety_chain.png) |
+
+The cuff can only stay inflated while three independent layers agree: the firmware (pressure cap, time limits,
+watchdog), a hardware 555 timer window with its own pressure comparator and a hard-wired STOP button, and the physics
+of a normally open valve plus a mechanical relief valve. The firmware state machine passes 8 of 8 fault scenarios in a
+host simulator.
+
+## How to check it yourself
 
 ```powershell
 python -m pip install -e ".[dev,ml,cad]"
@@ -69,48 +111,59 @@ python -m seprx demo --out demo.png
 python hardware/cad/build.py
 ```
 
-Эксперименты: `python experiments/exp01_passive_vs_active.py` … `exp09_calibrated_time_to_tip.py`, `fig_how_it_works.py` (результаты → `docs/results`, графики → `docs/figures`).
+- 61 tests cover the physics, the estimators (against closed forms and Monte Carlo), causality of the real-data
+  features, the conformal guarantees and the calibration code.
+- Every number above comes from a script in `experiments/` with a fixed seed. Raw outputs are in `docs/results/`.
+- Real data: `python -m seprx.data.physionet2019 download` fetches the PhysioNet 2019 files and checks their MD5
+  sums, then `python experiments/exp12_physionet2019.py` reproduces section 15.
 
-## Структура пакета `seprx`
+## Documentation
+
+| | |
+|---|---|
+| [00 Assessment](docs/00_assessment.md) | what is new, what is known, what in the original report had to change |
+| [01 Architecture](docs/01_architecture.md) | the loop, one VOT cycle, data flow, safety layers |
+| [02 Patch hardware](docs/02_patch_hardware.md) | parts, printed parts, cycle protocol, power budget |
+| [03 ImmunoChip](docs/03_immunochip.md) | cartridge, reader, sensor requirements |
+| [04 Maths](docs/04_mathematics.md) | fold and square-root law, Fisher information, VOT model, forecast, CUSUM, conformal sets |
+| [05 ML](docs/05_ml.md) | latent neural SDE, cell encoder, endotype models, calibration |
+| [06 Results](docs/06_results.md) | all experiments with tables |
+| [07 Build guide](docs/07_build_guide.md) | from nothing to the first measurement |
+| [08 Validation and ethics](docs/08_validation_ethics.md) | study phases, sample sizes, ethics |
+| [09 Real ICU data](docs/09_step1_mimic.md) | PhysioNet 2019 and MIMIC-IV pipelines |
+| [Poster](docs/poster/SepRx_poster.pdf) | A1 poster for a science fair |
+
+## Repository layout
 
 ```
-physio/     systemic (складка), microvascular (точная модель VOT), nirs (диффузия + SRS + MBLL),
-            oscillometry, patient (виртуальные пациенты, гипотезы H_dyn / H_level)
-signal/     vot: запись, механистическая подгонка, QC (движение, полнота окклюзии)
-ews/        passive, fisher (CRLB), tipping (байесовский закон √), cusum (Брук–Эванс), adaptive (EIG)
-koopman/    dmd, Hankel-DMD, DMDc, порог Гавиша–Донохо, проверка согласованности
-conformal/  APS/LAC, Мондриан по классу/группе, CQR
-endotype/   synth (правило PROVIDE), tnf (кинетика + аптамерный сенсор + KDM), cells, classical
-ml/         latent_sde, set_transformer, contrastive (SimCLR), endotype_net        [требует torch]
-filtering/  particle filter
-pipeline/   closed_loop: монитор, ImmunoChip-анализатор, экран врача
-io/         bench: логгер и разбор данных стенда
-data/       mimic: Шаг 1 (MIMIC-IV); physionet2019: загрузка открытых данных с проверкой MD5;
-            sepsis_features: 207 причинных почасовых признаков + официальная полезность Challenge 2019
-stats/      agreement: повторяемость, Бланд–Альтман, перестановочные тесты, объёмы выборки
+seprx/          Python package
+  physio/       simulators: fold dynamics, tissue oxygen during VOT, NIRS optics, oscillometry, virtual patients
+  signal/       VOT fitting and quality control
+  ews/          early warning: passive indicators, Fisher information, tipping forecast, CUSUM, adaptive scheduling
+  koopman/      DMD cross-check
+  conformal/    conformal prediction, temperature scaling
+  endotype/     synthetic immune cohort, TNF sensor model, classical classifier
+  ml/           latent neural SDE, Set Transformer, SimCLR encoder (needs torch)
+  data/         PhysioNet 2019 and MIMIC-IV pipelines
+  pipeline/     the closed loop and the clinician screen
+experiments/    one script per experiment
+hardware/       CAD, drawings, schematics, parts lists, power budget
+firmware/       ESP32-S3 bench firmware and host simulator
+tests/          pytest suite
 ```
 
-## Статус и ограничения
-- Концепция и код. Стенд не собран, на людях ничего не проверено. Прошивка: логика проверена хост-симулятором
-  (8/8 сценариев), Arduino-обвязка не компилировалась в этой среде.
-- Синтетика иммунологии (кинетика TNF, морфология клеток) — допущения для отладки методов.
-- Ссылки на литературу в документах нужно сверить по первоисточникам перед публикацией.
+## Limitations
 
-## Лицензия
-MIT (см. [LICENSE](LICENSE)) с медицинским дисклеймером.
+- Apart from the PhysioNet analysis, results come from simulators that were built around the hypotheses. They show
+  that the methods work, not that the hypotheses are true.
+- The immune side (TNF kinetics, cell images) is synthetic.
+- The bench rig has not been built yet, and the Arduino part of the firmware has not been compiled on hardware.
+- References in the docs were collected for a concept study and should be checked against the originals before
+  publication.
 
----
+## Data and licence
 
-## English abstract
+PhysioNet/CinC Challenge 2019 data: Reyna MA et al., Crit Care Med 2020;48(2):210-217, doi:10.13026/v64v-d857
+(CC BY 4.0). The data are not stored in this repository.
 
-**SepRx** is research code for SEPSIS-λ, a two-device concept for sepsis: (1) a wearable forearm patch that
-performs an automated 60-s vascular occlusion test every 1–4 h and tracks the near-infrared tissue-oxygen
-*recovery rate* as a direct, actively probed measure of physiological resilience; (2) a bedside cartridge
-reader that infers the immune endotype (MALS / immunoparalysis / intermediate) from functional assays.
-The core hypothesis is falsifiable: if septic shock is a saddle-node bifurcation, the recovery rate must
-decay as a + b·sqrt(t_c − t) before shock. The repository provides an exact VOT oxygen-balance model,
-Cramér–Rao/Whittle analysis of active vs passive early-warning signals, a closed-form Bayesian square-root
-tipping forecaster with a Bayes-factor test of the hypothesis, a self-starting CUSUM calibrated by the
-Brook–Evans method, Bayesian adaptive probing, DMD consistency checks, conformal prediction (APS/Mondrian/CQR),
-a latent neural SDE with control, a Set Transformer endotyper, parametric CAD with drawings, schematics,
-ESP32 firmware with layered safety and a host simulator. All numbers come from simulation; **not a medical device**.
+Code and designs: MIT licence, see [LICENSE](LICENSE). Research and teaching use only, not for clinical decisions.

@@ -1,4 +1,4 @@
-r"""Set Transformer (Lee et al., ICML 2019) — permutation-invariant aggregation of cells.
+r"""Set Transformer (Lee et al., ICML 2019) - permutation-invariant aggregation of cells.
 
     MAB(X, Y) = LN(H + rFF(H)),   H = LN(X + MultiheadAttn(X, Y, Y))
     SAB(X)    = MAB(X, X)                                   O(n^2)

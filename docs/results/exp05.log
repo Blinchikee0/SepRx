@@ -1,79 +1,109 @@
 C:\SEPSIS-\u03bb\SepRx\seprx\ml\contrastive.py:80: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
 Consider using tensor.detach() first. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\pytorch\torch\csrc\autograd\generated\python_variable_methods.cpp:837.)
   tot += float(loss)
-cohort 3.2s, prevalence [0.17857143 0.41714286 0.40428571]
-simclr epoch 0: 5.033
-simclr epoch 1: 4.323
-simclr epoch 2: 3.889
-simclr epoch 3: 3.692
-simclr 18.3s
-endotype epoch 0: 1.083
-endotype epoch 1: 0.985
-endotype epoch 2: 0.895
-endotype epoch 3: 0.795
-endotype epoch 4: 0.721
-endotype epoch 5: 0.668
-endotype epoch 6: 0.614
-endotype epoch 7: 0.553
-endotype epoch 8: 0.542
-endotype epoch 9: 0.511
-endotype epoch 10: 0.485
-endotype epoch 11: 0.480
-endotype epoch 12: 0.465
-endotype epoch 13: 0.468
-endotype epoch 14: 0.423
-endotype epoch 15: 0.413
-endotype epoch 16: 0.447
-endotype epoch 17: 0.409
-endotype epoch 18: 0.370
-endotype epoch 19: 0.359
-endotype epoch 20: 0.356
-endotype epoch 21: 0.332
-endotype epoch 22: 0.335
-endotype epoch 23: 0.327
-endotype epoch 24: 0.353
-endotype net 112.5s
+cohort 6.6s, prevalence [0.17857143 0.41714286 0.40428571]
+simclr epoch 0: 5.034
+simclr epoch 1: 4.197
+simclr epoch 2: 3.857
+simclr epoch 3: 3.696
+simclr 68.7s
+endotype epoch 0: 1.087
+endotype epoch 1: 1.000
+endotype epoch 2: 0.931
+endotype epoch 3: 0.864
+endotype epoch 4: 0.822
+endotype epoch 5: 0.680
+endotype epoch 6: 0.649
+endotype epoch 7: 0.541
+endotype epoch 8: 0.540
+endotype epoch 9: 0.533
+endotype epoch 10: 0.508
+endotype epoch 11: 0.492
+endotype epoch 12: 0.469
+endotype epoch 13: 0.484
+endotype epoch 14: 0.460
+endotype epoch 15: 0.444
+endotype epoch 16: 0.458
+endotype epoch 17: 0.448
+endotype epoch 18: 0.415
+endotype epoch 19: 0.383
+endotype epoch 20: 0.355
+endotype epoch 21: 0.354
+endotype epoch 22: 0.348
+endotype epoch 23: 0.328
+endotype epoch 24: 0.341
+endotype net 218.8s
 {
  "classical_all_features": {
   "bal_acc": 0.8700272046353872,
-  "auroc": 0.9676357488469615,
-  "coverage": 0.9415584415584416,
+  "auroc": 0.9677523770761954,
+  "coverage": 0.9025974025974026,
   "class_cov": {
-   "0": 1.0,
-   "1": 0.9375,
-   "2": 0.9180327868852459
+   "0": 0.9310344827586207,
+   "1": 0.859375,
+   "2": 0.9344262295081968
   },
-  "set_size": 1.2987012987012987,
-  "discordant": 0.05194805194805195
+  "set_size": 1.1233766233766234,
+  "discordant": 0.006493506493506494,
+  "ece": 0.022271976532772245
  },
  "classical_no_cells": {
   "bal_acc": 0.9148736338797815,
-  "auroc": 0.9780169100221321,
-  "coverage": 0.961038961038961,
+  "auroc": 0.9779590396517618,
+  "coverage": 0.8636363636363636,
   "class_cov": {
    "0": 1.0,
-   "1": 0.96875,
-   "2": 0.9344262295081968
+   "1": 0.78125,
+   "2": 0.8852459016393442
   },
-  "set_size": 1.3246753246753247,
-  "discordant": 0.07142857142857142
+  "set_size": 1.0129870129870129,
+  "discordant": 0.0
  },
- "deep_simclr_settransformer": {
-  "bal_acc": 0.885961348219333,
-  "auroc": 0.9743984153444459,
-  "coverage": 0.9545454545454546,
+ "deep_raw_aps": {
+  "bal_acc": 0.8334187158469946,
+  "auroc": 0.9673093001449359,
+  "coverage": 0.9090909090909091,
   "class_cov": {
    "0": 1.0,
-   "1": 0.984375,
+   "1": 0.890625,
+   "2": 0.8852459016393442
+  },
+  "set_size": 1.5064935064935066,
+  "discordant": 0.12987012987012986,
+  "ece": 0.06830069035678712
+ },
+ "deep_temperature_lac": {
+  "bal_acc": 0.8334187158469946,
+  "auroc": 0.9673870501731331,
+  "coverage": 0.9090909090909091,
+  "class_cov": {
+   "0": 1.0,
+   "1": 0.859375,
+   "2": 0.9180327868852459
+  },
+  "set_size": 1.1233766233766234,
+  "discordant": 0.0,
+  "ece": 0.045628090957542514,
+  "temperature": 0.6596340944170932
+ },
+ "ensemble_deep_classical_lac": {
+  "bal_acc": 0.8662056010928962,
+  "auroc": 0.9709666666497822,
+  "coverage": 0.8896103896103896,
+  "class_cov": {
+   "0": 0.9655172413793104,
+   "1": 0.84375,
    "2": 0.9016393442622951
   },
-  "set_size": 1.4415584415584415,
-  "discordant": 0.12337662337662338
+  "set_size": 1.0844155844155845,
+  "discordant": 0.0,
+  "ece": 0.07967721435635317
  },
  "simclr_loss_curve": [
-  5.033201792301276,
-  4.32343738201337,
-  3.8894010323744554,
-  3.6915451807853503
+  5.03415497755393,
+  4.197196523348491,
+  3.8574309012828727,
+  3.6955349445343018
  ]
 }
+exit=0

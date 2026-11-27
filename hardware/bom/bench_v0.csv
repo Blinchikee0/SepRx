@@ -22,7 +22,7 @@ S1,Emergency STOP,22 mm latching mushroom switch with TWO NC contact blocks,1,6,
 U8,Accelerometer,Adafruit LIS3DH breakout,1,5,Adafruit,motion QC
 U9,ECG (optional),SparkFun AD8232 single-lead heart monitor,1,20,SparkFun,HR / HRV channel; 3 Ag/AgCl electrodes
 U10,Temperature x2 (optional),Adafruit TMP117 breakout,2,12,Adafruit,heat-flux core temperature
-PWR,Power,USB power bank 5 V 2 A (battery only — never mains while worn),1,15,any,electrical isolation from mains
+PWR,Power,USB power bank 5 V 2 A (battery only - never mains while worn),1,15,any,electrical isolation from mains
 BZ,Buzzer + 3 LEDs,5 V active buzzer; 5 mm LEDs + 330 Ohm,1,1,any,ABORT alarm; status
 PCB,Perfboard 70 x 50 + headers + wires,,1,5,any,
 ENC,Printed parts,hardware/cad/stl: optode_holder; bench_box_base; bench_box_lid,1,3,3D printer (PETG black),~70 g filament

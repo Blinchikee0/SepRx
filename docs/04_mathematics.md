@@ -1,296 +1,324 @@
-# 04. Математика SepRx
+# 04. The maths behind SepRx
 
-Каждый раздел указывает модуль, где формула реализована, и тест, который её проверяет.
+Each section names the module where the formula is implemented and the test that checks it.
 
----
+## 1. System model with a fold (`seprx/physio/systemic.py`)
 
-## 1. Системная модель со складкой (`seprx/physio/systemic.py`)
-
-Состояние $z=(x,y)$: $x$ — резерв компенсации, $y$ — медленный «сосудистый тонус»:
+State $z=(x,y)$, where $x$ is the compensation reserve and $y$ is a slow "vascular tone":
 
 $$
 dx = s\,[\,x - x^3 + \mu(t) + c\,(y-x)\,]\,dt + \sigma_x\,dW_1,\qquad
 dy = s\,\gamma\,(x-y)\,dt + \sigma_y\,dW_2 .
 $$
 
-В равновесии $y=x$, так что равновесия — корни $x-x^3+\mu=0$ при любых $c,\gamma$. Якобиан
+At equilibrium $y=x$, so the equilibria are the roots of $x-x^3+\mu=0$ for any $c,\gamma$. The Jacobian is
 
 $$
 J/s=\begin{pmatrix}1-3x^2-c & c\\ \gamma & -\gamma\end{pmatrix},\qquad \det(J/s)=\gamma\,(3x^2-1).
 $$
 
-Складка 2-D системы совпадает со складкой 1-D: $x_f=1/\sqrt3$, $\mu_c=-2/(3\sqrt3)\approx-0.385$.
+The fold of the 2-D system is the same as in 1-D: $x_f=1/\sqrt3$, $\mu_c=-2/(3\sqrt3)\approx-0.385$.
 
-**Закон квадратного корня (Wissel 1984).** Разложим $f(x)=x-x^3+\mu$ около $x_f$: $f'(x_f)=0$,
-$f''(x_f)=-2\sqrt3$. Равновесие $x^*=x_f+\delta$ удовлетворяет $(\mu-\mu_c)+\tfrac12 f''\delta^2=0$, откуда
-$\delta=\sqrt{(\mu-\mu_c)/\sqrt3}$ и, поскольку одно собственное значение мало, $\lambda_1\approx\det J/\operatorname{tr}J$:
+Square-root law (Wissel 1984). Expand $f(x)=x-x^3+\mu$ around $x_f$: $f'(x_f)=0$, $f''(x_f)=-2\sqrt3$. The equilibrium
+$x^*=x_f+\delta$ satisfies $(\mu-\mu_c)+\tfrac12 f''\delta^2=0$, so $\delta=\sqrt{(\mu-\mu_c)/\sqrt3}$. Since one
+eigenvalue is small, $\lambda_1\approx\det J/\operatorname{tr}J$:
 
 $$
-\lambda_1 \approx -\,C\sqrt{\mu-\mu_c}\quad\Longrightarrow\quad \lambda_1^2 \propto (t_c-t)\ \text{ при } \mu(t)=\mu_0-rt .
+\lambda_1 \approx -\,C\sqrt{\mu-\mu_c}\quad\Longrightarrow\quad \lambda_1^2 \propto (t_c-t)\ \text{ for } \mu(t)=\mu_0-rt .
 $$
 
-Тест: `tests/test_physio.py::test_fold_location_and_sqrt_law` (отношение $\lambda_1^2/(\mu-\mu_c)$ постоянно с точностью 5 %).
+Test: `tests/test_physio.py::test_fold_location_and_sqrt_law` (the ratio $\lambda_1^2/(\mu-\mu_c)$ is constant to 5%).
 
----
-
-## 2. Кислородный баланс ткани при VOT (`seprx/physio/microvascular.py`)
+## 2. Tissue oxygen balance during VOT (`seprx/physio/microvascular.py`)
 
 $$
 \frac{dS}{dt}=q(t)\,(S_a-S)-m .
 $$
 
-| Фаза | $q(t)$ | Решение |
+| Phase | $q(t)$ | Solution |
 |---|---|---|
-| покой | $q_0$ | $S_b=S_a-m/q_0$ |
-| окклюзия | $0$ | $S=S_b-m(t-t_{occ})$ — **линейная** десатурация, наклон $=-m$ |
-| неполная окклюзия | $\epsilon q_0$ | экспоненциальное приближение к $S_a-m/(\epsilon q_0)$ — **замедляющаяся** десатурация |
-| сброс | $q_0(1+h\,e^{-(t-t_r)/\tau_h})$ | см. ниже (реактивная гиперемия) |
+| rest | $q_0$ | $S_b=S_a-m/q_0$ |
+| occlusion | $0$ | $S=S_b-m(t-t_{occ})$, linear desaturation with slope $-m$ |
+| incomplete occlusion | $\epsilon q_0$ | exponential approach to $S_a-m/(\epsilon q_0)$, so the desaturation slows down |
+| release | $q_0(1+h\,e^{-(t-t_r)/\tau_h})$ | see below (reactive hyperaemia) |
 
-После сброса уравнение линейно с переменным коэффициентом. С
-$Q(t)=\int_0^t q = q_0\big[t+h\tau_h(1-e^{-t/\tau_h})\big]$ и подстановкой $u=S-S_a$:
-$\dot u=-q u - m$, откуда
+After release the equation is linear with a time-varying coefficient. With
+$Q(t)=\int_0^t q = q_0\big[t+h\tau_h(1-e^{-t/\tau_h})\big]$ and $u=S-S_a$ we get $\dot u=-q u - m$, hence
 
 $$
 S(t)=S_a-(S_a-S_0)\,e^{-Q(t)}-m\,e^{-Q(t)}\!\int_0^t e^{Q(s)}ds .
 $$
 
-Численно устойчиво: $\int e^{Q(s)}ds = e^{Q_{\max}}\int e^{Q(s)-Q_{\max}}ds$.
-**Скорость восстановления** $k_{rec}=q_0(1+h)$ (начальная константа реоксигенации), $\tau_{rec}=1/k_{rec}$.
-Тест: `test_vot_ode_solution_matches_numerical_integration` (отклонение от прямого интегрирования < 0.2 п.п.).
+For numerical stability $\int e^{Q(s)}ds = e^{Q_{\max}}\int e^{Q(s)-Q_{\max}}ds$. The recovery rate is
+$k_{rec}=q_0(1+h)$ (the initial reoxygenation rate constant), and $\tau_{rec}=1/k_{rec}$.
+Test: `test_vot_ode_solution_matches_numerical_integration` (within 0.2 points of direct integration).
 
-**Подгонка** (`seprx/signal/vot.py`): $\theta=(\log m,\log q_0,\log h,\log\tau_h,S_a)$, метод доверительных
-областей с границами. Ковариация Гаусса–Ньютона с поправкой на окрашенность остатков (эффективный объём выборки):
+Fit (`seprx/signal/vot.py`): $\theta=(\log m,\log q_0,\log h,\log\tau_h,S_a)$, bounded trust region. The Gauss-Newton
+covariance is inflated for correlated residuals (effective sample size):
 
 $$
 \widehat{\operatorname{Cov}}(\theta)=\hat\sigma^2\,(J^\top J)^{-1}\,\frac{1+\rho}{1-\rho},\qquad
 \operatorname{SE}(\log k_{rec})=\sqrt{g^\top \widehat{\operatorname{Cov}}\,g},\ g=(0,1,\tfrac{h}{1+h},0,0).
 $$
 
-**QC неполной окклюзии:** отношение наклонов десатурации второй и первой половины окклюзии;
-при $q=0$ оно равно 1, при остаточном притоке $\approx e^{-\epsilon q_0 T/2}<1$. Порог 0.9.
+Incomplete occlusion QC: the ratio of the desaturation slopes in the second and first half of the occlusion. With
+$q=0$ it equals 1, with residual inflow it is about $e^{-\epsilon q_0 T/2}<1$. Threshold 0.9.
 
----
+## 3. Passive indicators and how noise confuses them (`seprx/ews/passive.py`)
 
-## 3. Пассивные индикаторы и путаница с шумом (`seprx/ews/passive.py`)
-
-OU-процесс $dx=\lambda x\,dt+\sqrt{2D}\,dW$, дискретизация $\Delta$, наблюдение $y=x+\varepsilon$, $\varepsilon\sim\mathcal N(0,s^2)$:
+OU process $dx=\lambda x\,dt+\sqrt{2D}\,dW$, sampling step $\Delta$, observation $y=x+\varepsilon$,
+$\varepsilon\sim\mathcal N(0,s^2)$:
 
 $$
 \gamma_x(k)=\frac{D}{|\lambda|}\varphi^{k},\quad \varphi=e^{\lambda\Delta};\qquad
 \gamma_y(0)=\frac{D}{|\lambda|}+s^2,\quad \gamma_y(k\ge1)=\gamma_x(k).
 $$
 
-Следствия:
-- дисперсия $D/|\lambda|+s^2$ смешивает $\lambda$, $D$ и $s^2$;
-- $\mathrm{ACF}_y(1)=\varphi\cdot\frac{D/|\lambda|}{D/|\lambda|+s^2}$ — без шума измерения равна $\varphi$ и **от D не зависит**;
-- $\gamma_y(2)/\gamma_y(1)=\varphi$ **точно** при любых $D,s^2$ (несмещённая, но шумная оценка — `ar1_noise_robust`);
-- никакая пассивная оценка не устраняет окрашенный/зависящий от состояния шум и нестационарность $\lambda$ внутри окна.
+Consequences:
 
-Точная ММП-оценка $(\lambda,D,s^2)$ — скалярным фильтром Калмана (`ou_mle`).
-Тест: `test_gamma_ratio_is_robust_to_observation_noise`, `test_ou_mle`.
+- the variance $D/|\lambda|+s^2$ mixes $\lambda$, $D$ and $s^2$;
+- $\mathrm{ACF}_y(1)=\varphi\cdot\frac{D/|\lambda|}{D/|\lambda|+s^2}$. Without measurement noise it equals $\varphi$ and
+  does not depend on D;
+- $\gamma_y(2)/\gamma_y(1)=\varphi$ exactly for any $D,s^2$ (unbiased but noisy, `ar1_noise_robust`);
+- no passive estimator removes coloured or state-dependent noise, or non-stationarity of $\lambda$ within the window.
 
----
+The exact MLE of $(\lambda,D,s^2)$ uses a scalar Kalman filter (`ou_mle`).
+Tests: `test_gamma_ratio_is_robust_to_observation_noise`, `test_ou_mle`.
 
-## 4. Информация Фишера: пассивное против активного (`seprx/ews/fisher.py`)
+## 4. Fisher information: passive vs active (`seprx/ews/fisher.py`)
 
-**Пассивно** (приближение Уиттла, $n$ стационарных отсчётов):
+Passive (Whittle approximation, $n$ stationary samples):
 
 $$
 S(\omega)=\frac{q}{1-2\varphi\cos\omega+\varphi^2}+s^2,\quad q=\frac{D}{|\lambda|}(1-\varphi^2),\qquad
 I_{ij}=\frac{n}{4\pi}\int_{-\pi}^{\pi}\partial_i\log S\;\partial_j\log S\;d\omega ,
 $$
 
-с мешающими параметрами $(D,s^2)$; $\operatorname{CRLB}(\lambda)=[I^{-1}]_{\lambda\lambda}$. Без шума измерения это
-классическое $\operatorname{var}\hat\varphi=(1-\varphi^2)/n$, то есть
+with nuisance parameters $(D,s^2)$ and $\operatorname{CRLB}(\lambda)=[I^{-1}]_{\lambda\lambda}$. Without measurement
+noise this is the classical $\operatorname{var}\hat\varphi=(1-\varphi^2)/n$, i.e.
 
 $$
-\frac{\operatorname{sd}(\hat\lambda)}{|\lambda|}\approx\sqrt{\frac{2}{|\lambda|\,T}}\quad(|\lambda|\Delta\ll1),
+\frac{\operatorname{sd}(\hat\lambda)}{|\lambda|}\approx\sqrt{\frac{2}{|\lambda|\,T}}\quad(|\lambda|\Delta\ll1).
 $$
 
-— **относительная** ошибка растёт при $\lambda\to0$ при фиксированном окне $T$: пассивная оценка деградирует там, где нужна.
-Тест: `test_whittle_matches_ar1_closed_form` (совпадение до $10^{-3}$).
+The relative error grows as $\lambda\to0$ for a fixed window $T$, so the passive estimate gets worse exactly where it
+is needed. Test: `test_whittle_matches_ar1_closed_form` (agreement to $10^{-3}$).
 
-**Активно** (одна проба амплитуды $A$, окно $W$): отклик гауссов,
+Active (one probe of amplitude $A$, window $W$). The response is Gaussian:
 
 $$
 \mu_k=A e^{\lambda t_k},\qquad \Sigma=\frac{D}{|\lambda|}\varphi^{|i-j|}+s^2 I,\qquad
 I_{ij}=\partial_i\mu^\top\Sigma^{-1}\partial_j\mu+\tfrac12\operatorname{tr}\!\big(\Sigma^{-1}\partial_i\Sigma\,\Sigma^{-1}\partial_j\Sigma\big)
 $$
 
-по $\theta=(A,\lambda,D,s^2)$. Первое слагаемое $\propto A^2$ — **управляется экспериментатором**; второе — пассивная
-информация в том же окне. Результаты: [06_results.md](06_results.md) §1.
+over $\theta=(A,\lambda,D,s^2)$. The first term scales with $A^2$ and is controlled by the experimenter. The second is
+the passive information in the same window. Results: [06_results.md](06_results.md), section 1.
 
----
+## 5. Oscillometry (`seprx/physio/oscillometry.py`, `firmware/.../oscillometry.cpp`)
 
-## 5. Осциллометрия (`seprx/physio/oscillometry.py`, `firmware/.../oscillometry.cpp`)
+The envelope of cuff pressure pulsations is an asymmetric Gaussian
+$a(P)=a_{\max}\exp(-((P-\mathrm{MAP})/w_{\pm})^2)$. SBP is the point on the upper branch where $a=0.55\,a_{\max}$,
+DBP the point on the lower branch where $a=0.85\,a_{\max}$. Offline: least squares fit of the envelope. Online
+(firmware): a cascade of 0.5-5 Hz biquads, a peak detector with a 0.33 s refractory period, a 3-beat moving average
+centred on the pressure of the middle beat, confirmation by a second beat, and interpolation of the first crossing.
 
-Огибающая амплитуд пульсаций давления в манжете — асимметричная гауссиана
-$a(P)=a_{\max}\exp(-((P-\mathrm{MAP})/w_{\pm})^2)$; САД — точка на верхней ветви, где $a=0.55\,a_{\max}$,
-ДАД — на нижней, где $a=0.85\,a_{\max}$. Офлайн: МНК-подгонка огибающей. Онлайн (прошивка): каскад биквадов
-0.5–5 Гц, детектор пиков с рефрактерностью 0.33 с, скользящее среднее по 3 ударам, **центрированное по давлению
-среднего удара**, подтверждение вторым ударом, интерполяция точки первого пересечения.
+## 6. Bayesian tipping forecast from the square-root law (`seprx/ews/tipping.py`)
 
----
-
-## 6. Байесовский прогноз срыва по закону квадратного корня (`seprx/ews/tipping.py`)
-
-Нормированная скорость $r_i=k_i/\bar k_{\text{base}}$. Модель при заданном $t_c$:
+Normalised rate $r_i=k_i/\bar k_{\text{base}}$. For a given $t_c$:
 
 $$
 r_i=a+b\sqrt{(t_c-t_i)_+}+e_i,\qquad e_i\sim\mathcal N(0,v_i),\quad v_i=(r_i\,\mathrm{SE}(\log k_i))^2+\sigma_{\text{phys}}^2,
 \qquad (a,b)\sim\mathcal N(m_0,S_0).
 $$
 
-При фиксированном $t_c$ модель линейна по $(a,b)$, поэтому маргинальное правдоподобие закрытое:
+For fixed $t_c$ the model is linear in $(a,b)$, so the marginal likelihood is closed form:
 
 $$
 \log p(r\mid t_c)=\log\mathcal N\big(r;\,G m_0,\;V+G S_0G^\top\big),
 $$
 
-вычисляемое через тождество Вудбери за $O(n)$: $P=S_0^{-1}+G^\top V^{-1}G$,
+computed in $O(n)$ with the Woodbury identity: $P=S_0^{-1}+G^\top V^{-1}G$,
 $r^\top\Sigma^{-1}r=\tilde r^\top V^{-1}\tilde r-(G^\top V^{-1}\tilde r)^\top P^{-1}(G^\top V^{-1}\tilde r)$,
 $\log|\Sigma|=\log|V|+\log|S_0|+\log|P|$.
-Апостериорное по сетке $t_c$ плюс конкурирующая модель «нет срыва» $r=a+b(t-t_{now})$ с узким априорным наклоном:
+The posterior is computed on a grid of $t_c$, plus a competing "no tipping" model $r=a+b(t-t_{now})$ with a narrow
+prior on the slope:
 
 $$
-p(t_c\mid r)\propto p(t_c)\,p(r\mid t_c),\qquad P(\text{срыв за }H)=\sum_{t_c\le t_{now}+H}p(t_c\mid r).
+p(t_c\mid r)\propto p(t_c)\,p(r\mid t_c),\qquad P(\text{tipping within }H)=\sum_{t_c\le t_{now}+H}p(t_c\mid r).
 $$
 
-**Байес-фактор гипотез** $\log BF=\log p(r\mid\text{семейство }\sqrt{\ })-\log p(r\mid\text{линейный спад})$,
-где первое — среднее правдоподобие по сетке $t_c$. Тесты: `test_tipping_posterior_*`, `test_bayes_factor_*`.
+Bayes factor between hypotheses: $\log BF=\log p(r\mid\sqrt{\ }\text{ family})-\log p(r\mid\text{linear decline})$,
+where the first term is the likelihood averaged over the $t_c$ grid. Tests: `test_tipping_posterior_*`,
+`test_bayes_factor_*`.
 
----
+## 7. Alarm with a false alarm budget (`seprx/ews/cusum.py`)
 
-## 7. Тревога с бюджетом ложных срабатываний (`seprx/ews/cusum.py`)
-
-**Иерархическая базовая линия:** $\beta\sim\mathcal N(m_{pop},s_{pop}^2)$, $y_i\mid\beta\sim\mathcal N(\beta,s_w^2)$.
-**Самостартующий CUSUM:** прогнозные (прекв.) остатки
+Hierarchical baseline: $\beta\sim\mathcal N(m_{pop},s_{pop}^2)$, $y_i\mid\beta\sim\mathcal N(\beta,s_w^2)$.
+Self-starting CUSUM on the predictive residuals
 
 $$
 z_n=\frac{y_n-m_{n-1}}{\sqrt{s_w^2+v_{n-1}}}
 $$
 
-в контрольном режиме — н.о.р. $\mathcal N(0,1)$ (это инновации фильтра Калмана), поэтому калибровка точна.
-Обновление базы винзоризовано ($|z|\le2.5$) и замораживается после 12 тестов (корреляция остатков после
-заморозки $\approx v/(s_w^2+v)\approx1/13$). $S_t=\max(0,S_{t-1}+z_t-k)$, тревога при $S_t>h$.
+which are iid $\mathcal N(0,1)$ in control (they are the Kalman filter innovations), so the calibration is exact.
+The baseline update is winsorised ($|z|\le2.5$) and frozen after 12 tests (residual correlation after freezing is
+about $v/(s_w^2+v)\approx1/13$). $S_t=\max(0,S_{t-1}+z_t-k)$, alarm when $S_t>h$.
 
-**Метод Брука–Эванса.** Дискретизуем $[0,h]$ на $m$ состояний с шагом $w=2h/(2m-1)$; переходная матрица
-$R_{ij}=\Phi(c_j+\tfrac w2-c_i+k-\delta)-\Phi(c_j-\tfrac w2-c_i+k-\delta)$. Тогда
+Brook-Evans method. Discretise $[0,h]$ into $m$ states with step $w=2h/(2m-1)$, transition matrix
+$R_{ij}=\Phi(c_j+\tfrac w2-c_i+k-\delta)-\Phi(c_j-\tfrac w2-c_i+k-\delta)$. Then
 
 $$
 \mathrm{ARL}=e_0^\top(I-R)^{-1}\mathbf 1,\qquad P(\mathrm{RL}\le n)=1-e_0^\top R^n\mathbf 1 .
 $$
 
-$h$ выбирается бисекцией: $P(\text{ложная тревога за 168 тестов})\le 0.2$ → $h=4.77$, ARL₀ = 734, ARL при сдвиге 2σ = 3.9 теста.
-Тест: совпадение с Монте-Карло до 8 %.
+$h$ is found by bisection so that $P(\text{false alarm within 168 tests})\le 0.2$, which gives $h=4.77$,
+ARL0 = 734, and ARL = 3.9 tests for a 2 sigma shift. Test: agrees with Monte Carlo to within 8%.
 
----
+## 8. Adaptive probing (`seprx/ews/adaptive.py`)
 
-## 8. Адаптивное зондирование (`seprx/ews/adaptive.py`)
-
-Прогнозное распределение нового измерения — смесь гауссиан по гипотезам $j$ (узлы $t_c$ + «нет срыва»):
-$p(y)=\sum_j w_j\mathcal N(y;\mu_j,v_j)$. Ожидаемый прирост информации о событии $E_H=\{t_c\le t+H\}$:
+The predictive distribution of a new measurement is a Gaussian mixture over hypotheses $j$ ($t_c$ grid points plus
+"no tipping"): $p(y)=\sum_j w_j\mathcal N(y;\mu_j,v_j)$. Expected information gain about the event
+$E_H=\{t_c\le t+H\}$:
 
 $$
 \mathrm{EIG}=H_b(P)-\mathbb E_{y}\big[H_b(P'(y))\big],\qquad
 P'(y)=\frac{\sum_{j\in E_H}w_j\mathcal N(y;\mu_j,v_j)}{p(y)} ,
 $$
 
-Монте-Карло по $y$. Политика: окклюзия, если $P\ge p_{\text{watch}}$, или $\mathrm{EIG}\ge\varepsilon$, или прошло ≥ 4 ч.
+with Monte Carlo over $y$. Policy: occlude if $P\ge p_{\text{watch}}$, or $\mathrm{EIG}\ge\varepsilon$, or 4 h or more
+have passed.
 
----
+## 9. DMD and Koopman (`seprx/koopman/dmd.py`)
 
-## 9. DMD / Купман (`seprx/koopman/dmd.py`)
+Exact DMD: $X=U\Sigma V^*$, $\tilde A=U_r^*X'V_r\Sigma_r^{-1}$, $\tilde AW=W\Lambda$, $\Phi=X'V_r\Sigma_r^{-1}W$,
+$\omega=\log\Lambda/\Delta t$. Hankel DMD is Prony's method for sums of exponentials (VOT recovery). DMD with control:
+$X'=AX+BU$ via an SVD of the stacked matrix $[X;U]$. Rank from the Gavish-Donoho optimal hard threshold
+$\tau=\omega(\beta)\,\mathrm{median}(\sigma_i)$, $\omega(\beta)\approx0.56\beta^3-0.95\beta^2+1.82\beta+1.43$.
 
-Точная DMD: $X=U\Sigma V^*$, $\tilde A=U_r^*X'V_r\Sigma_r^{-1}$, $\tilde AW=W\Lambda$, $\Phi=X'V_r\Sigma_r^{-1}W$,
-$\omega=\log\Lambda/\Delta t$. Ганкелева DMD = метод Прони для сумм экспонент (восстановление после VOT).
-DMD с управлением: $X'=AX+BU$ через SVD расширенной матрицы $[X;U]$. Ранг — оптимальный жёсткий порог
-Гавиша–Донохо $\tau=\omega(\beta)\,\mathrm{median}(\sigma_i)$, $\omega(\beta)\approx0.56\beta^3-0.95\beta^2+1.82\beta+1.43$.
+Consistency check. DMD on noisy data is biased, so comparing it directly with the model does not work (the first
+version gave 94% false flags). The right way is a parametric bootstrap: run the same DMD on 40 replicates of
+"model plus AR(1) residual noise" and compute $z=(\omega_{\text{obs}}-\bar\omega_{\text{rep}})/\mathrm{sd}(\omega_{\text{rep}})$.
+After the fix: 1-3% false flags, median $|z|\approx0.6$ (0.67 is expected for $\mathcal N(0,1)$).
 
-**Проверка согласованности.** DMD на зашумлённых данных смещена, поэтому сравнивать её с моделью «в лоб» нельзя
-(в первой версии это давало 94 % ложных флагов). Правильно — **параметрический бутстрэп**: та же DMD применяется
-к 40 репликам «модель + AR(1)-шум остатков», и $z=(\omega_{\text{obs}}-\bar\omega_{\text{rep}})/\mathrm{sd}(\omega_{\text{rep}})$.
-После исправления: ложные флаги 1–3 %, медиана $|z|\approx0.6$ (для $\mathcal N(0,1)$ ожидается 0.67).
+## 10. Conformal prediction (`seprx/conformal/`)
 
----
+The split conformal quantile $\hat q=\mathrm{Quantile}\big(\{s_i\},\lceil(n+1)(1-\alpha)\rceil/n\big)$ guarantees
+$P(Y\in C(X))\ge1-\alpha$ under exchangeability. Scores: LAC $1-p_y$; APS $\sum_{c:p_c>p_y}p_c+U p_y$. Mondrian by
+class means a separate quantile per endotype, so coverage holds within each endotype. This matters because confusing
+MALS with immunoparalysis leads to drugs with opposite effects. Safety rule: if the set contains both MALS and
+immunoparalysis, the output is "DISCORDANT, do not use for drug choice". CQR for time-to-tipping intervals:
+$E_i=\max(\hat q_{lo}-y_i,\,y_i-\hat q_{hi})$.
 
-## 10. Конформное предсказание (`seprx/conformal/`)
+## 11. NIRS optics (`seprx/physio/nirs.py`)
 
-Сплит-конформный квантиль $\hat q=\mathrm{Quantile}\big(\{s_i\},\lceil(n+1)(1-\alpha)\rceil/n\big)$ гарантирует
-$P(Y\in C(X))\ge1-\alpha$ при перестановочности. Оценки: LAC $1-p_y$; APS
-$\sum_{c:p_c>p_y}p_c+U p_y$. **Мондриан по классу**: отдельный квантиль на каждый эндотип → покрытие внутри
-каждого эндотипа (важно: ошибки MALS↔иммунопаралич ведут к препаратам противоположного действия).
-Правило безопасности: множество содержит и MALS, и иммунопаралич → «DISCORDANT, для выбора препарата не использовать».
-CQR для интервалов времени до срыва: $E_i=\max(\hat q_{lo}-y_i,\,y_i-\hat q_{hi})$.
-
----
-
-## 11. Оптика NIRS (`seprx/physio/nirs.py`)
-
-Диффузное отражение полубесконечной среды (Farrell et al. 1992) — прямая модель. Обратная — SRS:
+Forward model: diffuse reflectance from a semi-infinite medium (Farrell et al. 1992). Inverse model: SRS,
 
 $$
 \frac{\partial A}{\partial\rho}\approx\frac1{\ln10}\Big(\sqrt{3\mu_a\mu_s'}+\frac2\rho\Big)\ \Rightarrow\
 k\mu_a(\lambda)=\frac{\big(\ln10\,\partial A/\partial\rho-2/\rho\big)^2}{3(1-h\lambda)},
 $$
 
-затем 2×2 система с коэффициентами экстинкции (Prahl) → $\mathrm{StO_2}=c_{HbO_2}/(c_{HbO_2}+c_{HHb})$, не зависящая от
-масштаба рассеяния $k$. Для изменений — модифицированный закон Бера–Ламберта с DPF.
+then a 2x2 system with the extinction coefficients (Prahl) gives $\mathrm{StO_2}=c_{HbO_2}/(c_{HbO_2}+c_{HHb})$,
+independent of the scattering scale $k$. For changes, the modified Beer-Lambert law with a DPF.
 
----
+## 12. Latent neural SDE (`seprx/ml/latent_sde.py`)
 
-## 12. Латентное нейро-SDE (`seprx/ml/latent_sde.py`)
-
-Априорная модель: $dz=f_\theta(z,u_t,w)\,dt+g_\theta\,dW_t$, $y_t\sim\mathcal N(Cz_t+d,\sigma^2)$, $w$ — статический
-латентный вектор цикла. Апостериорная: тот же коэффициент диффузии, дрейф $h_\phi(z,u,w,c_t)$. По Гирсанову
+Prior: $dz=f_\theta(z,u_t,w)\,dt+g_\theta\,dW_t$, $y_t\sim\mathcal N(Cz_t+d,\sigma^2)$, where $w$ is a static latent
+vector for the cycle. Posterior: same diffusion, drift $h_\phi(z,u,w,c_t)$. By Girsanov
 
 $$
 \mathrm{ELBO}=\mathbb E_q\Big[\sum_t\log p(y_t\mid z_t)\Big]-\mathbb E_q\!\int_0^T\tfrac12\Big\|\frac{h_\phi-f_\theta}{g_\theta}\Big\|^2dt
 -\mathrm{KL}(q(z_0)\|p)-\mathrm{KL}(q(w)\|p).
 $$
 
-Считывание: $\lambda_1(\hat x_t)=\max\operatorname{Re}\operatorname{eig}\,\partial f_\theta/\partial z$ вдоль апостериорной траектории
-в окне $[t_r+2,\,t_r+30]$ с, медиана. Онлайн-оценка состояния — бутстрэп-фильтр частиц с систематическим
-перевыбором по ESS (`seprx/filtering/particle.py`; тест сравнивает с фильтром Калмана).
+Readout: $\lambda_1(\hat x_t)=\max\operatorname{Re}\operatorname{eig}\,\partial f_\theta/\partial z$ along the posterior
+trajectory in the window $[t_r+2,\,t_r+30]$ s, median. Online state estimation uses a bootstrap particle filter with
+systematic resampling triggered by ESS (`seprx/filtering/particle.py`; the test compares it with a Kalman filter).
 
----
+Free bits (v0.3). The KL term on $w$ is replaced by $\max(\mathrm{KL}(q(w)\|p),\,\lambda_{fb})$ summed per dimension,
+so the optimiser has no incentive to push $q(w)$ all the way to the prior. This is the standard fix for posterior
+collapse (Kingma et al., 2016).
 
-## 13. v0.2: точность и эффективность
+## 13. v0.2: accuracy and efficiency
 
-### 13.1. MAP-подгонка VOT вместо чистого МНК (`seprx/signal/vot.py`)
-Параметры $(S_a, q_0, h)$ лежат на «гребне» правдоподобия: при шуме МНК-оптимум блуждает вдоль него, смещая
-$k_{rec}$ на 10–30 %, а линеаризованная SE этого не видит. Многократный старт с выбором минимальной суммы
-квадратов **ухудшает** оценку (RMSE 6.5 % против 4.8 %): более низкий минимум — это подгонка под шум.
-Правильное лечение — слабые популяционные априорные только на плохо определённые направления:
+### 13.1. MAP fit for VOT instead of plain least squares (`seprx/signal/vot.py`)
+
+The parameters $(S_a, q_0, h)$ lie on a ridge of the likelihood. With noise, the least squares optimum wanders along
+the ridge and biases $k_{rec}$ by 10-30%, and the linearised SE does not see it. Multi-start with the lowest sum of
+squares makes it worse (RMSE 6.5% vs 4.8%), because a lower minimum just means fitting the noise. The fix is weak
+population priors on the poorly determined directions only:
 
 $$
 \hat\theta=\arg\min_\theta\;\sum_i\big(S(t_i;\theta)-y_i\big)^2+s_{\text{eff}}^2\Big[\tfrac{(S_a-0.95)^2}{0.03^2}+\tfrac{(\log\tau_h-\log 30)^2}{0.7^2}\Big],
-\qquad s_{\text{eff}}^2=\hat\sigma^2\frac{1+\hat\rho}{1-\hat\rho},
+\qquad s_{\text{eff}}^2=\hat\sigma^2\frac{1+\hat\rho}{1-\hat\rho}.
 $$
 
-$s_{\text{eff}}$ оценивается **до** подгонки по плоскому участку базовой линии (дисперсия и лаг-1 автокорреляция),
-поэтому задача решается за один проход. Ковариация — лапласовская: $C=s_{\text{eff}}^2(J_{\text{aug}}^\top J_{\text{aug}})^{-1}$,
-где строки априорного входят в расширенный якобиан. Скорость восстановления $q_0(1+h)$ остаётся свободной.
+$s_{\text{eff}}$ is estimated before the fit from the flat part of the baseline (variance and lag-1 autocorrelation),
+so the problem is solved in one pass. The covariance is the Laplace one, $C=s_{\text{eff}}^2(J_{\text{aug}}^\top J_{\text{aug}})^{-1}$,
+where the prior rows are part of the augmented Jacobian. The recovery rate $q_0(1+h)$ stays free.
 
-### 13.2. Эмпирический Байес (`seprx/ews/empirical_bayes.py`)
-- **Задержка «складка → событие»** $\delta$: профильное взвешенное МНК по обучающим рядам с известным временем шока $e_i$,
+### 13.2. Empirical Bayes (`seprx/ews/empirical_bayes.py`)
+
+- Fold-to-event delay $\delta$: profile weighted least squares over training series with known shock times $e_i$,
   $t_{c,i}=e_i-\delta$, $\hat\delta=\arg\min_\delta\sum_i\sum_j w_{ij}\,\hat r_{ij}^2(\delta)$.
-- **Априорное $(a,b)$:** метод моментов с поправкой на шум оценки: $\widehat{\operatorname{var}}(a)=\operatorname{var}(\hat a_i)-\overline{\operatorname{se}^2(\hat a_i)}$.
-- **$\sigma_{\text{phys}}$:** неподвижная точка $\sigma^2=\overline{\hat r^2}-\overline{(y\,\mathrm{SE})^2}$ с переподгонкой весов.
-- **$p_{\text{no tip}}$:** максимум средней логарифмической оценки $P(\text{событие за }H)$ на обучающей выборке.
-- **CUSUM:** $s_w^2$ — объединённая внутрипациентная дисперсия $\log\tau$ в фазе обучения, $s_{pop}^2=\operatorname{var}(\bar y_i)-s_w^2/n$.
+- Prior on $(a,b)$: method of moments corrected for estimation noise,
+  $\widehat{\operatorname{var}}(a)=\operatorname{var}(\hat a_i)-\overline{\operatorname{se}^2(\hat a_i)}$.
+- $\sigma_{\text{phys}}$: fixed point of $\sigma^2=\overline{\hat r^2}-\overline{(y\,\mathrm{SE})^2}$, refitting the
+  weights each time.
+- $p_{\text{no tip}}$ and the temper $\kappa$: chosen by cross-validated log score of $P(\text{event within }H)$
+  (in-sample tuning over-fitted).
+- CUSUM: $s_w^2$ is the pooled within-patient variance of $\log\tau$ during the learning phase,
+  $s_{pop}^2=\operatorname{var}(\bar y_i)-s_w^2/n$.
 
-### 13.3. Конформные множества LAC по классам
-Оценка $s(x,y)=1-\hat p_y(x)$ с отдельным квантилем на каждый класс даёт **наименьшие** множества при покрытии
-$\ge1-\alpha$ в каждом классе (Sadinle, Lei & Wasserman, JASA 2019). Рандомизированная APS адаптивнее, но
-даёт более крупные множества.
+### 13.3. Class-conditional LAC sets
 
-### 13.4. Эффективность без потери точности
-| Узел | Было | Стало | Как |
+The score $s(x,y)=1-\hat p_y(x)$ with a separate quantile per class gives the smallest sets with coverage
+$\ge1-\alpha$ in every class (Sadinle, Lei and Wasserman, JASA 2019). Randomised APS adapts better but gives larger
+sets.
+
+### 13.4. Speed without losing accuracy
+
+| Part | Before | After | How |
 |---|---|---|---|
-| Брук–Эванс (калибровка $h$) | 2 с, 22 500 скалярных `norm.cdf` | 0.09 с (0 с из кэша) | одна векторная `ndtr` на матрицу $m\times m$, `lru_cache`, `matrix_power` |
-| Апостериорное по $t_c$ | ~60 мс, цикл по ~300 узлам | 0.3 мс | пакетная 2×2-алгебра (`batch_marginal`), совпадение до $10^{-12}$ |
-| Модель VOT | интерполяция с сетки 4800 точек | интеграл прямо по отсчётам | ошибка $<10^{-7}$ против эталона на $10^5$ точек |
-| Бутстрэп согласованности | Python-цикл AR(1) + 200 отдельных SVD | `lfilter` + пакетные SVD/eig/pinv | тот же оценщик (совпадение до $10^{-9}$) |
-| Кинетика TNF | Эйлер, 2400 шагов | точное решение суммой экспонент | ошибка $<10^{-11}$ против `solve_ivp` (Эйлер давал ~1 %) |
-| Скользящие окна (пассивные индикаторы, MIMIC) | Python-циклы | `sliding_window_view`, учёт пропусков с сохранением лагов | совпадение со скалярными оценками |
+| Brook-Evans (calibrating $h$) | 2 s, 22,500 scalar `norm.cdf` calls | 0.09 s (0 s cached) | one vectorised `ndtr` per $m\times m$ matrix, `lru_cache`, `matrix_power` |
+| Posterior over $t_c$ | ~60 ms, loop over ~300 grid points | 0.3 ms | batched 2x2 algebra (`batch_marginal`), agrees to $10^{-12}$ |
+| VOT model | interpolation from a 4800-point grid | integral directly on the samples | error $<10^{-7}$ against a $10^5$-point reference |
+| Consistency bootstrap | Python AR(1) loop and 200 separate SVDs | `lfilter` plus batched SVD/eig/pinv | same estimator (agrees to $10^{-9}$) |
+| TNF kinetics | Euler, 2400 steps | exact solution as a sum of exponentials | error $<10^{-11}$ against `solve_ivp` (Euler was off by ~1%) |
+| Sliding windows (passive indicators, MIMIC) | Python loops | `sliding_window_view`, gaps handled with lags preserved | agrees with the scalar estimators |
+
+## 14. v0.3: calibration and honest uncertainty
+
+### 14.1. Temperature scaling before conformal sets (`seprx/conformal/calibration.py`)
+
+The deep endotype model is overconfident. A single temperature is fitted on the calibration split,
+
+$$
+\hat T=\arg\min_{T}\;-\frac1n\sum_i\log\operatorname{softmax}\!\big(\log\hat p(x_i)/T\big)_{y_i},\qquad \log T\in[-3,3],
+$$
+
+and then class-conditional LAC is fitted on the rescaled probabilities. Temperature scaling does not change the
+argmax, so accuracy is unchanged, but the LAC scores become meaningful and the sets shrink. The calibration split is
+used twice (for $T$ and for the quantile). With one scalar parameter the effect on coverage is negligible, and the
+measured coverage confirms it. ECE is the usual 10-bin version.
+
+### 14.2. Parametric bootstrap SE for the VOT fit (`fit_vot(..., se="bootstrap")`)
+
+The Laplace SE assumes the posterior is Gaussian in $\theta$. Near the ridge it is not, and the intervals are too
+narrow (experiment 13: 59% coverage for a nominal 68%, 80% for a nominal 95%). The bootstrap version simulates $B$ residual series from the fitted AR(1) noise
+($\hat\sigma$, $\hat\rho$), adds them to the fitted curve, refits, and reports
+
+$$
+\operatorname{SE}_{\text{boot}}(\log k)=\max\big(\operatorname{SE}_{\text{Laplace}},\ \operatorname{sd}_b(\log \hat k_b)\big).
+$$
+
+Taking the max keeps the Laplace value as a floor when $B$ is small. With $B=30$ it costs about 2 s per fit, which is
+fine at one fit per hour. It raises the coverage to 61% and 85%: better, but still short. The rest of the gap is bias
+from the priors and the ridge, which a bootstrap around the fitted curve cannot see.
+
+### 14.3. Out-of-fold decision threshold (`experiments/exp12_physionet2019.py`)
+
+The PhysioNet utility depends on a probability threshold. Choosing it on the training predictions of the same model
+is biased because the model has seen those rows (train utility 0.72 against 0.38 on test). The threshold is now chosen
+on out-of-fold predictions from a GroupKFold by patient, so the training estimate of utility matches what we get on
+the held-out patients.

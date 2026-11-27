@@ -1,152 +1,171 @@
-# 00. Оценка оригинальности и научного потенциала SEPSIS-λ
+# 00. Originality and research potential of SEPSIS-λ
 
-> Основа: технический отчёт «SEPSIS-λ» (27.11.2026) + собственные расчёты и симуляции в этом репозитории.
-> Все численные результаты ниже получены **на симуляторе** (`seprx.physio`) с явно заданными допущениями.
-> Ни одно утверждение не проверено на людях. Это оценка концепции и инструментов, а не клинический вывод.
+Based on the SEPSIS-λ technical report (27.11.2026) and on the calculations and simulations in this repository.
+All numbers below come from the simulator (`seprx.physio`) with stated assumptions, except section 4a, which uses the
+public PhysioNet 2019 data. Nothing here has been tested on people. This is an assessment of the concept and the
+tools, not a clinical claim.
 
-## 1. Вердикт в одной таблице
+## 1. Summary
 
-| Критерий | Оценка | Комментарий |
+| Criterion | Rating | Notes |
 |---|---|---|
-| Новизна **связки** «активное зондирование → тревога → функциональный эндотип» | **высокая (8/10)** | Готовой системы такого контура в литературе нет |
-| Новизна отдельных компонентов | средняя (4–6/10) | VOT+NIRS, критическое замедление, эндотипы, деформационная цитометрия — известны по отдельности |
-| Научная проверяемость | **высокая** | Есть фальсифицируемое предсказание (закон квадратного корня, раздел 4) и заранее объявленные критерии провала |
-| Инженерная реализуемость патча | средняя | Решаемо, но 4 параметра отчёта нужно изменить (раздел 3) |
-| Инженерная реализуемость ImmunoChip | **низкая–средняя** | Узкое место — чувствительность сенсора TNF за 30 мин (раздел 3.7) |
-| Потенциал для научных конкурсов/статей | **очень высокий** | Минимум 5 самостоятельных работ без пациентов (раздел 5) |
-| Клинический потенциал | высокий, но далёкий | 5–10 лет и многоцентровые исследования |
+| Novelty of the loop "active probing, then alarm, then functional endotype" | high (8/10) | I could not find a complete system like this in the literature |
+| Novelty of the individual parts | medium (4-6/10) | VOT with NIRS, critical slowing down, endotypes and deformability cytometry are each known |
+| Testability | high | there is a falsifiable prediction (square-root law, section 4) and failure criteria stated in advance |
+| Engineering feasibility, patch | medium | doable, but four parameters from the report need to change (section 3) |
+| Engineering feasibility, ImmunoChip | low to medium | the bottleneck is TNF sensor sensitivity at 30 min (section 3.7) |
+| Potential for competitions and papers | very high | at least 5 separate projects that need no patients (section 5) |
+| Clinical potential | high but far off | 5-10 years and multicentre trials |
 
-**Итог:** самая сильная сторона проекта — не «прибор», а **научная гипотеза с острой формой**: если сепсис —
-седло-узловая бифуркация, то скорость восстановления после стандартного возмущения должна падать
-*по закону квадратного корня* до нуля в момент срыва. Это проверяемо, и проект можно строить вокруг этой проверки.
+The strongest part of the project is not the device but the hypothesis, because it makes a sharp prediction. If sepsis
+is a saddle-node bifurcation, then the recovery rate after a standard perturbation should fall to zero following a
+square-root law at the moment of collapse. That can be tested, and the project can be built around that test.
 
-## 2. Что действительно ново, а что уже известно
+## 2. What is new and what is already known
 
-**Известно (и это хорошо — есть на что опереться):**
-- Критическое замедление как ранний сигнал переходов — экология и климат (Scheffer et al., Nature 2009;
-  Dakos et al., PLoS ONE 2012), в медицине — «динамические индикаторы устойчивости»
-  (Olde Rikkert et al., Crit Care Med 2016; Scheffer et al., PNAS 2018 «Quantifying resilience of humans and other animals»).
-- **Активное** измерение устойчивости через скорость восстановления после возмущения — экспериментально
-  показано на живой системе (Veraart et al., Nature 2012, цианобактерии). То есть «спросить систему и
-  измерить ответ» — признанный принцип, но в физиологии человека ежечасно и автоматически его никто не делал.
-- Закон «время возврата ∝ (μ − μ_c)^(−1/2)» вблизи порога — Wissel, Oecologia 1984.
-- VOT+NIRS и его прогностическая ценность в сепсисе — работы Crit Care (2011, 2016), приведённые в отчёте.
-- Эндотипы MALS/иммунопаралич и терапия по эндотипу — PROVIDE, ImmunoSep (JAMA).
+Already known (which is good, there is something to build on):
 
-**Ново в SEPSIS-λ:**
-1. Автоматизированный VOT как **временной ряд** (траектория τ_rec, пациент — сам себе контроль).
-2. Использование тревоги патча **как триггера забора крови**, а не лечения (снижает цену ложной тревоги).
-3. Функциональный эндотип у постели вместо проточной цитометрии.
+- Critical slowing down as an early warning of transitions in ecology and climate (Scheffer et al., Nature 2009;
+  Dakos et al., PLoS ONE 2012). In medicine, "dynamic indicators of resilience" (Olde Rikkert et al., Crit Care Med
+  2016; Scheffer et al., PNAS 2018, "Quantifying resilience of humans and other animals").
+- Measuring resilience actively, through the recovery rate after a perturbation, has been shown in a living system
+  (Veraart et al., Nature 2012, cyanobacteria). So "perturb the system and measure the response" is an accepted idea,
+  but nobody has done it hourly and automatically in human physiology.
+- The law "return time scales as (mu - mu_c)^(-1/2)" near the threshold: Wissel, Oecologia 1984.
+- VOT with NIRS and its prognostic value in sepsis: the Crit Care papers (2011, 2016) cited in the report.
+- MALS and immunoparalysis endotypes and endotype-guided treatment: PROVIDE, ImmunoSep (JAMA).
 
-**Добавлено в этом репозитории (оригинальные элементы, которых нет в отчёте):**
-4. Строгий информационно-теоретический аргумент «активное vs пассивное» (границы Крамера–Рао + робастность).
-5. Байесовский прогноз срыва на основе закона квадратного корня и **байес-фактор** как конечная точка Фазы 3.
-6. Байесовское адаптивное расписание окклюзий (оптимальный дизайн эксперимента): −62% окклюзий.
-7. Самостартующий CUSUM с бюджетом ложных тревог, откалиброванным методом Брука–Эванса.
-8. Проверка согласованности «модель–данные» через параметрический бутстрэп DMD (защита от выхода за распределение).
-9. Осциллометрия на той же манжете (давление «САД + 30» без внешнего тонометра) и QC неполной окклюзии.
-10. Анализ проектного пространства ImmunoChip: какая аффинность аптамера и какое время инкубации реально нужны.
+New in SEPSIS-λ:
 
-## 3. Где отчёт нужно исправить (подтверждено расчётами)
+1. Automated VOT as a time series (the tau_rec trajectory, each patient is their own control).
+2. The patch alarm triggers a blood draw, not a treatment, which lowers the cost of a false alarm.
+3. A functional endotype at the bedside instead of flow cytometry.
 
-### 3.1. «Дисперсия и автокорреляция содержат λ₁ в произведении с D» — неточно
-Для процесса Орнштейна–Уленбека автокорреляция с лагом 1 равна $\varphi = e^{\lambda_1\Delta t}$ и **не зависит от D**.
-От D зависит только дисперсия. Смешение с D появляется лишь из-за (а) шума измерения,
-(б) окрашенного шума, (в) нестационарности. Рецензент это заметит. Правильная формулировка и количественная
-проверка — в [04_mathematics.md](04_mathematics.md) §3 и эксперименте 1:
+Added in this repository (not in the report):
 
-| Сценарий (λ = −0.02 с⁻¹) | AR(1) МНК: смещение | γ(2)/γ(1): смещение | **Активная проба: смещение** |
+4. An information-theoretic argument for active over passive measurement (Cramer-Rao bounds plus robustness).
+5. A Bayesian tipping forecast built on the square-root law, and a Bayes factor as the Phase 3 endpoint.
+6. Bayesian adaptive scheduling of occlusions (optimal experimental design): 62% fewer occlusions.
+7. A self-starting CUSUM with a false alarm budget calibrated by the Brook-Evans method.
+8. A model-data consistency check using a parametric bootstrap of DMD (guards against out-of-distribution data).
+9. Oscillometry on the same cuff (so "SBP + 30" needs no external BP monitor) and a QC check for incomplete occlusion.
+10. A design space study for the ImmunoChip: which aptamer affinity and incubation time are actually needed.
+
+## 3. Where the report needs fixing (checked by calculation)
+
+### 3.1. "Variance and autocorrelation contain lambda_1 multiplied by D" is not accurate
+
+For an Ornstein-Uhlenbeck process the lag-1 autocorrelation is $\varphi = e^{\lambda_1\Delta t}$ and does not depend
+on D. Only the variance depends on D. The two get mixed up only because of (a) measurement noise, (b) coloured noise,
+(c) non-stationarity. A reviewer will spot this. The correct statement and a numerical check are in
+[04_mathematics.md](04_mathematics.md) section 3 and experiment 1:
+
+| Scenario (lambda = -0.02 1/s) | AR(1) OLS bias | gamma(2)/gamma(1) bias | Active probe bias |
 |---|---|---|---|
-| идеальный OU + шум измерения | +207 % | +5 % | **−1 %** |
-| нестационарный шум D(t) | +110 % | +12 % | **0 %** |
-| окрашенный шум (τ = 60 с) | +120 % | **−96 % (ложное «замедление»)** | **+1 %** |
-| λ дрейфует внутри окна | +467 % | +97 % | **+14 %** |
+| ideal OU plus measurement noise | +207% | +5% | -1% |
+| non-stationary noise D(t) | +110% | +12% | 0% |
+| coloured noise (tau = 60 s) | +120% | -96% (false "slowing") | +1% |
+| lambda drifting inside the window | +467% | +97% | +14% |
 
-По **точности** (границы Крамера–Рао) одна 2-минутная проба сопоставима с часом пассивной записи, а 6 часов
-пассивной записи даже точнее — *если* система стационарна 6 часов, чего вблизи срыва не бывает.
-**Настоящее преимущество активного зондирования — несмещённость и робастность, а не точность.** Так и надо писать.
+In terms of precision (Cramer-Rao bounds), one 2-minute probe is about as good as an hour of passive recording, and 6
+hours of passive recording is even better, provided the system stays stationary for 6 hours, which it does not near
+collapse. So the real advantage of active probing is that it is unbiased and robust, not that it is more precise.
+That is how it should be written.
 
-### 3.2. «Экстраполяция λ₁(t) к нулю» — неверная функциональная форма
-Вблизи седло-узла $\lambda_1 \propto -\sqrt{\mu-\mu_c}$; при линейном дрейфе $\mu(t)$ получаем
-$\lambda_1 \propto -\sqrt{t_c - t}$. Линейная экстраполяция λ₁ систематически ошибается. Линейна величина
-$\lambda_1^2$. Реализован байесовский прогноз с этой формой и «полом» ([04 §6](04_mathematics.md)).
+### 3.2. "Extrapolating lambda_1(t) to zero" uses the wrong functional form
 
-### 3.3. «САД + 30 мм рт. ст.» требует знать САД
-Решение: каждая накачка — осциллометрическое измерение давления (метод фиксированных отношений).
-Реализовано в Python и в прошивке; ошибка онлайн-оценки на стенде-симуляторе −4…−0.5 мм рт. ст.
-Попутно патч получает ежечасное АД.
+Near a saddle-node $\lambda_1 \propto -\sqrt{\mu-\mu_c}$, and with a linear drift in $\mu(t)$ we get
+$\lambda_1 \propto -\sqrt{t_c - t}$. A linear extrapolation of lambda_1 is biased. The quantity that is linear in time
+is $\lambda_1^2$. The Bayesian forecast in this repo uses that form with a floor ([04](04_mathematics.md), section 6).
 
-### 3.4. Геометрия манжеты и оптики
-- Оптика **под** пузырём измеряет сдавленную ткань. Оптическая голова должна стоять **дистальнее** пузыря на ~2 см.
-- Предплечье имеет две кости и межкостные артерии; узкая манжета требует большего давления.
-  Нужна проверка полноты окклюзии: при полной окклюзии десатурация **линейна**, при остаточном притоке —
-  экспоненциальна и замедляется. Добавлен QC-признак «замедление десатурации» (норма ≥ 0.98, неполная окклюзия 0.79–0.85).
-- Окно восстановления 120 с слишком короткое вблизи срыва (τ растёт): делать окно адаптивным, ≥ 3τ_rec.
+### 3.3. "SBP + 30 mmHg" requires knowing SBP
 
-### 3.5. Батарея 200 мА·ч на 7 суток — не сходится
-`hardware/power_budget.py`: сценарий отчёта ≈ **700 мА·ч**; с обработкой на устройстве ≈ 460; плюс адаптивное
-расписание ≈ 320 мА·ч. Рекомендация: LiPo 500 мА·ч (503035) и передача по BLE только признаков.
+Solution: every inflation is also an oscillometric BP measurement (fixed-ratio method). Implemented in Python and in
+the firmware. On the simulated bench the online estimate is off by -4 to -0.5 mmHg. As a side effect the patch gets
+an hourly BP reading.
 
-### 3.6. 24 окклюзии в сутки — главный риск Фазы 0
-Байесовское адаптивное расписание (эксперимент 7): **9.2 окклюзии/сутки** (у стабильных 7.3) вместо 24,
-чувствительность 95 % вместо 100 %, медиана упреждения 6.4 ч вместо 10.7 ч. Компромисс настраивается.
+### 3.4. Cuff and optics geometry
 
-### 3.7. 30 минут инкубации и аптамерный сенсор TNF — самое рискованное место
-Секреция TNF в цельной крови после ЛПС — каскад (сигнал → мРНК → белок), стартует как $t^3$; за 30 мин белка
-мало (в нашей модели ~100 пг/мл ≈ 2 пМ тримера). Типичный аптамер имеет K_d ~ 1 нМ → заполнение ~0.2 %, ниже шума.
-Эксперимент 4 (только ферритин + TNF): K_d = 1 нМ, 30 мин → AUROC **0.80**; K_d ≤ 10 пМ, 30 мин → **0.975**;
-K_d = 100 пМ, 60 мин → **0.97**. Вывод: либо сенсор с K_d ≤ 10 пМ (сэндвич с усилением, предконцентрация на
-магнитных частицах), либо инкубация 60 мин, либо дополнительный канал — «функциональная механофенотипия»
-(деформируемость лейкоцитов до/после ЛПС; наше предложение, требует проверки).
+- Optics under the bladder measure compressed tissue. The optical head should sit about 2 cm distal to the bladder.
+- The forearm has two bones and interosseous arteries, and a narrow cuff needs more pressure. Occlusion completeness
+  has to be checked: with full occlusion the desaturation is linear, with residual inflow it is exponential and slows
+  down. There is now a QC feature, "desaturation slowdown" (normal 0.98 or more, incomplete occlusion 0.79-0.85).
+- A 120 s recovery window is too short near collapse because tau grows. The window should be adaptive, at least
+  3 tau_rec.
 
-### 3.8. «λ₁ = собственное значение якобиана в оценённом состоянии» — важно, *в каком* состоянии
-Эксперимент 6: якобиан выученного латентного SDE в **точке покоя** не отслеживает k_rec (Спирмен −0.32),
-а в **текущем состоянии после сброса манжеты** — отслеживает (Спирмен **+0.76**, p = 5·10⁻¹⁰), без меток.
-Гиперемическая мода не возбуждена в покое — поэтому и нужен активный зонд. Это ещё один аргумент за идею отчёта.
+### 3.5. A 200 mAh battery for 7 days does not add up
 
-## 4. Центральная научная гипотеза в фальсифицируемой форме
+`hardware/power_budget.py`: the report's scenario needs about 700 mAh. With on-device processing about 460, and with
+adaptive scheduling as well about 320 mAh. Recommendation: a 500 mAh LiPo (503035) and only features over BLE.
 
-> **H_dyn:** скорость реоксигенации после стандартной окклюзии отражает доминирующее собственное значение
-> системной динамики и при приближении к септическому шоку убывает как $k(t)=a+b\sqrt{(t_c-t)_+}$.
-> **H_level:** это «просто хороший биомаркёр тяжести», убывающий без особенности (≈ линейно).
+### 3.6. 24 occlusions a day is the main Phase 0 risk
 
-Байес-фактор между семействами считается в закрытом виде (`seprx.ews.tipping.bayes_factor_sqrt_vs_linear`).
-Виртуальная Фаза 3 (эксперимент 2, 40 пациентов на группу): медиана log BF **+19.5** при H_dyn и **−5.1** при H_level;
-при пороге log BF > 5 мощность 100 %, ложноположительный вывод 10 %. Это готовая **заранее объявляемая
-конечная точка** — и научный результат при любом исходе (подтверждение = новое знание о сепсисе; опровержение =
-патч остаётся биомаркёром, ImmunoChip — самостоятельным продуктом).
+Bayesian adaptive scheduling (experiment 7): 9.2 occlusions a day (7.3 in stable patients) instead of 24, sensitivity
+95% instead of 100%, median lead time 6.4 h instead of 10.7 h. The trade-off can be tuned.
 
-## 4a. Первая проверка на реальных данных (v0.2, PhysioNet 2019, 40 336 пациентов)
+### 3.7. 30 min incubation with an aptamer TNF sensor is the riskiest part
 
-- **Пассивные тренды критического замедления по почасовым витальным показателям сепсис не предсказывают**
-  (AUROC 0.52 при упреждении 0–12 ч, ≥ 1 161 случай и ≥ 1 561 контроль).
-- **Сильная модель раннего предупреждения тоже не получает от них физиологической информации.** Кажущийся значимый прирост
-  (AUPRC 0.108 → 0.183) целиком дала корреляция ЧСС–САД по рядам с переносом вперёд. Она кодирует паттерн записей медсестёр;
-  посчитанная только по реально измеренным часам, она ничего не добавляет (0.115 → 0.120).
-- Вывод: пассивные данные ОРИТ не содержат устойчивого сигнала устойчивости. Это эмпирически подкрепляет главный тезис
-  отчёта о том, что нужен активный зонд. Отдельный методический урок: признаки «динамики» на рядах с переносом вперёд
-  легко путаются с артефактом записей.
-- Для научной работы это готовый результат на открытых данных (CC BY 4.0), без аккредитации и этического одобрения:
-  [06_results.md §15](06_results.md).
+TNF secretion in whole blood after LPS is a cascade (signalling, mRNA, protein) and starts like $t^3$. After 30 min
+there is little protein (about 100 pg/mL in our model, roughly 2 pM of trimer). A typical aptamer has K_d around 1 nM,
+which gives about 0.2% occupancy, below the noise. Experiment 4 (ferritin and TNF only): K_d = 1 nM at 30 min gives
+AUROC 0.80; K_d of 10 pM or lower at 30 min gives 0.975; K_d = 100 pM at 60 min gives 0.97. So either a sensor with
+K_d of 10 pM or lower (a sandwich with amplification, magnetic bead pre-concentration), or a 60 min incubation, or an
+extra channel: "functional mechanophenotyping" (leukocyte deformability before and after LPS; our proposal, not yet
+tested).
 
-## 5. Потенциал для научных проектов: что можно сделать без пациентов и денег
+### 3.8. "lambda_1 is the Jacobian eigenvalue at the estimated state": which state matters
 
-| # | Работа | Что нужно | Уровень |
+Experiment 6: the Jacobian of the learned latent SDE at the resting point does not track k_rec (Spearman -0.32), but
+at the current state right after cuff release it does (Spearman +0.76, p = 5e-10), without labels. The hyperaemic mode
+is not excited at rest, which is exactly why an active probe is needed. One more argument for the report's idea.
+
+## 4. The central hypothesis in falsifiable form
+
+> H_dyn: the reoxygenation rate after a standard occlusion reflects the dominant eigenvalue of the systemic dynamics,
+> and as septic shock approaches it decreases as $k(t)=a+b\sqrt{(t_c-t)_+}$.
+>
+> H_level: it is "just a good severity biomarker" that declines without a singularity (roughly linearly).
+
+The Bayes factor between the two families has a closed form (`seprx.ews.tipping.bayes_factor_sqrt_vs_linear`).
+Virtual Phase 3 (experiment 2, 40 patients per arm): median log BF +19.5 under H_dyn and -5.1 under H_level. With a
+threshold of log BF > 5 the power is 100% and the false positive rate 10%. This is a ready pre-registered endpoint, and
+either outcome is a result: confirmation is new knowledge about sepsis, rejection means the patch stays a biomarker and
+the ImmunoChip stands on its own.
+
+## 4a. First check on real data (v0.2, PhysioNet 2019, 40,336 patients)
+
+- Passive critical slowing down trends in hourly vital signs do not predict sepsis (AUROC 0.52 at 0-12 h lead time,
+  at least 1,161 cases and 1,561 controls).
+- A strong early warning model does not get physiological information from them either. The apparent gain
+  (AUPRC 0.108 to 0.183) came entirely from the HR-MAP correlation computed on forward-filled series. That feature
+  encodes the nurses' charting pattern. Computed only on hours that were actually measured, it adds nothing
+  (0.115 to 0.120).
+- So passive ICU data do not carry a robust resilience signal. That is empirical support for the report's main point
+  that an active probe is needed. A separate methods lesson: "dynamics" features on forward-filled series are easy to
+  confuse with charting artefacts.
+- For a research project this is a finished result on open data (CC BY 4.0) with no credentialing or ethics approval
+  needed: [06_results.md](06_results.md), section 15.
+
+## 5. Research projects that need no patients and no money
+
+| # | Project | What you need | Level |
 |---|---|---|---|
-| P1 | «Активное vs пассивное измерение устойчивости: границы Крамера–Рао и робастность» | только этот код | школьная/студенческая конференция, статья по сложным системам |
-| P2 | «Закон квадратного корня как фальсифицируемый тест критического замедления в сепсисе» + план Фазы 3 | код + MIMIC-IV (после курса по этике) | статья/препринт |
-| P3 | «Байесовское адаптивное зондирование: −62 % окклюзий» | код | конференция по биомед. инженерии |
-| P4 | «Динамические метрики NIRS устойчивее к цвету кожи» (смещение StO₂ до −4 п.п., k_rec ≤ 2 %) | код + стенд на добровольцах (с согласием) | очень актуальная тема справедливости |
-| P5 | «Самоконтролируемая идентификация собственных значений латентным нейро-SDE» | код, GPU не нужен | ML-воркшоп |
-| P6 | «Требования к сенсору ImmunoChip из анализа проектного пространства» | код | инженерный конкурс |
-| P7 | Стенд (Шаг 2 отчёта): повторяемость τ_rec на себе при нагрузке/охлаждении | ≈ 150–250 $ комплектующих | конкурс изобретений |
-| **P8** | **«Есть ли сигнал критического замедления в рутинных данных ОРИТ? Отрицательный результат на 40 тыс. пациентов и ловушка артефакта записей»** | **код + открытые данные PhysioNet 2019 (скачиваются одной командой)** | **сильнейший кандидат: реальные данные, честный отрицательный результат + методический урок** |
+| P1 | Active vs passive measurement of resilience: Cramer-Rao bounds and robustness | this code | school or student conference, complex systems paper |
+| P2 | The square-root law as a falsifiable test of critical slowing down in sepsis, with a Phase 3 plan | code plus MIMIC-IV (after the ethics course) | paper or preprint |
+| P3 | Bayesian adaptive probing: 62% fewer occlusions | code | biomedical engineering conference |
+| P4 | Dynamic NIRS metrics are less sensitive to skin tone (StO2 bias up to -4 points, k_rec 2% or less) | code plus a bench test on volunteers (with consent) | a very current fairness topic |
+| P5 | Self-supervised eigenvalue identification with a latent neural SDE | code, no GPU needed | ML workshop |
+| P6 | ImmunoChip sensor requirements from a design space study | code | engineering competition |
+| P7 | Bench rig (step 2 of the report): repeatability of tau_rec on yourself under exercise or cooling | about 150-250 USD of parts | invention competition |
+| P8 | Is there a critical slowing down signal in routine ICU data? A negative result on 40k patients and the charting artefact trap | code plus open PhysioNet 2019 data (one command to download) | the strongest candidate: real data, an honest negative result and a methods lesson |
 
-**Рекомендованная стратегия:** на ближайший конкурс — P1+P2 (теория + симуляция, без рисков) и P7 (стенд,
-только на себе и после калибровки и проверки защит). Клинические фазы — только с медицинским соавтором и
-этическим комитетом.
+Suggested plan: for the next competition, P1 + P2 (theory and simulation, no risk) and P7 (bench rig, on yourself
+only, after calibration and after checking the safety layers). Clinical phases only with a medical co-author and an
+ethics committee.
 
-## 6. Ограничения этой оценки
-- Симулятор построен так, чтобы воспроизводить гипотезы отчёта; он **не доказывает**, что они верны в природе.
-- Параметры иммунной синтетики (кинетика TNF, морфология клеток) — допущения; их нужно заменить измерениями.
-- Литературные ссылки даны по памяти автора кода и должны быть сверены перед подачей работы.
+## 6. Limits of this assessment
+
+- The simulator was built to reproduce the report's hypotheses. It does not prove that they hold in nature.
+- The immune synthetic data (TNF kinetics, cell morphology) rest on assumptions that have to be replaced by
+  measurements.
+- The literature references were written from memory and must be checked before submitting anything.

@@ -1,7 +1,7 @@
 // Vascular-occlusion-test state machine (portable C++, unit-testable on the host).
 //
 // Safety layering (software is only ONE of three independent layers):
-//   L1 software   : this FSM — pressure cap, max valve-closed time, abort on any fault
+//   L1 software   : this FSM - pressure cap, max valve-closed time, abort on any fault
 //   L2 hardware   : 555 monostable window (~90 s) gates pump & valve; LM393 overpressure
 //                   comparator on an independent analog sensor and the NC STOP chain reset it
 //   L3 physics    : NORMALLY-OPEN valve (power loss = deflation) + mechanical relief valve

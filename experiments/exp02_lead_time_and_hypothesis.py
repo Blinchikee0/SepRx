@@ -1,6 +1,6 @@
-"""Experiment 2 — virtual Phase-3: alarm lead time, false alarms, and H_dyn vs H_level discrimination.
+"""Experiment 2: virtual Phase-3: alarm lead time, false alarms, and H_dyn vs H_level discrimination.
 
-Cohort: septic patients (fold crossing within ~1–3 days) + stable patients, each followed for
+Cohort: septic patients (fold crossing within ~1-3 days) + stable patients, each followed for
 up to 72 h with hourly VOT.  For every patient we record
   * alarm time (CUSUM on own baseline OR P(tipping < 12 h) >= 0.5) and lead time to shock,
   * false alarms in stable patients (per stay and per patient-day),

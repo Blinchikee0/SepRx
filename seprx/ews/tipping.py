@@ -28,7 +28,7 @@ Efficiency: all grid nodes are evaluated at once (:func:`batch_marginal`, explic
 
 This is the falsifiable core of the SEPSIS-λ hypothesis: under H_dyn the data
 prefer the sqrt shape; under H_level (generic biomarker) they prefer a linear
-decline — the Bayes factor between the two is a Phase-3 end-point.
+decline - the Bayes factor between the two is a Phase-3 end-point.
 """
 from __future__ import annotations
 
@@ -164,7 +164,7 @@ class TippingForecaster:
                                          "sqrt_all": means, "linear_cov": cov_lin[0]},
                                 k_ref=k_ref, ab_cov=covs)
 
-    # --------------------------------------------------------- predictive / EIG
+    # predictive / EIG
     def predictive_components(self, t_obs, k_obs, logk_se, t_now, t_new, se_new=0.05, k_ref=None):
         """Mixture predictive for a normalised measurement at t_new: weights, means, variances."""
         pr = self.prior
@@ -184,7 +184,7 @@ class TippingForecaster:
 def bayes_factor_sqrt_vs_linear(t_obs, k_obs, logk_se, prior: Optional[TippingPrior] = None) -> float:
     """log Bayes factor  log p(r | sqrt-tipping family) - log p(r | linear-decline family).
 
-    The linear family is r = a + b t with a vague slope prior — the 'generic biomarker'
+    The linear family is r = a + b t with a vague slope prior - the 'generic biomarker'
     hypothesis H_level.  Positive values favour the dynamical (critical-slowing) hypothesis.
     """
     pr = prior or TippingPrior()

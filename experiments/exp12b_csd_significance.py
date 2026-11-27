@@ -1,4 +1,4 @@
-"""Experiment 12b — is the CSD gain on real data significant, and which CSD features carry it?
+"""Experiment 12b: is the CSD gain on real data significant, and which CSD features carry it?
 
 Reuses the cached feature table of experiment 12 and the SAME within-site patient split.
   * patient-level bootstrap (300x) of the test-set difference clinical+CSD minus clinical:

@@ -1,9 +1,9 @@
-"""Experiment 9 — are the 'time-to-shock' intervals on the doctor's screen honest?
+"""Experiment 9: are the 'time-to-shock' intervals on the doctor's screen honest?
 
 The Bayesian sqrt-law forecaster gives a credible interval for the time to tipping, but it models the
 *fold* time, while the clinical event is the *observed shock* (which in the fold model follows the fold
 with a delay, and earlier under noise-induced escape).  We therefore conformalise the posterior
-10–90 % interval with CQR on a calibration cohort and check coverage on a separate test cohort.
+10-90 % interval with CQR on a calibration cohort and check coverage on a separate test cohort.
 
 Run:  python experiments/exp09_calibrated_time_to_tip.py [n_per_split]
 """
@@ -25,7 +25,7 @@ OUT = pathlib.Path(__file__).resolve().parents[1] / "docs"
 
 
 def collect(n, seed, horizon_eval=(3, 24)):
-    """(q10, q90, true time-to-shock) at evaluation times where shock is 3–24 h ahead."""
+    """(q10, q90, true time-to-shock) at evaluation times where shock is 3-24 h ahead."""
     rng = np.random.default_rng(seed)
     fc = TippingForecaster()
     rows = []

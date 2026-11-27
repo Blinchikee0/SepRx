@@ -1,4 +1,4 @@
-"""Experiment 6 — does a latent neural SDE, trained only to reconstruct VOT dynamics under the
+"""Experiment 6: does a latent neural SDE, trained only to reconstruct VOT dynamics under the
 known cuff input, recover the recovery eigenvalue (without ever seeing k_rec labels)?
 
 Data: VOT cycles from virtual patients at random times (k_rec spans healthy -> pre-shock).

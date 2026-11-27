@@ -1,4 +1,4 @@
-"""SepRx — research code for the SEPSIS-λ concept.
+"""SepRx - research code for the SEPSIS-λ concept.
 
 Two questions about a patient with infection:
   * WHEN will compensation fail (septic shock)?  -> active probing of resilience (patch)
@@ -21,4 +21,4 @@ pipeline   closed loop: patch -> alarm -> chip -> doctor screen
 NOT A MEDICAL DEVICE. Research and education only.
 """
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"

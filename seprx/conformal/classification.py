@@ -8,13 +8,13 @@ Calibration: q = Quantile( {s_i}, ceil((n+1)(1-alpha))/n )  gives the marginal
 guarantee  P(Y in C(X)) >= 1 - alpha  under exchangeability.
 
 Mondrian (class-conditional) variant: a separate quantile per true class,
-guaranteeing coverage *within each endotype* — essential here because a
+guaranteeing coverage *within each endotype* - essential here because a
 missed MALS and a missed immunoparalysis lead to opposite drugs.
 Group-conditional variant (e.g. per skin phototype or per site) is the same
 construction with groups instead of classes.
 
 Safety rule built on top: if the set contains both MALS and IMMUNOPARALYSIS the
-output is 'DISCORDANT — do not use for drug choice'.
+output is 'DISCORDANT - do not use for drug choice'.
 """
 from __future__ import annotations
 

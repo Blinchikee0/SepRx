@@ -1,43 +1,48 @@
-# 08. План валидации, этика и как подавать работу
+# 08. Validation plan, ethics, and how to submit the work
 
-## Фазы (отчёт + уточнения из этого репозитория)
+## Phases (from the report, with changes from this repository)
 
-| Фаза | Кто | Что проверяется | Первичная метрика | Критерий провала (объявляется заранее) | Добавлено |
+| Phase | Who | What is tested | Primary metric | Failure criterion (stated in advance) | Added here |
 |---|---|---|---|---|---|
-| −1. Вычислительная | — | методы, мощность | см. [06_results.md](06_results.md) | — | весь этот репозиторий |
-| 0. Безопасность патча | 20 здоровых, 7 сут | переносимость | НЯ кожи/сосудов, досрочные снятия | > 20 % снимают досрочно | **адаптивное расписание (~9/сут)** как основной режим, 24/сут — как стресс-рука |
-| 1. Физика | 60 ОРИТ | τ_rec патча vs лабораторный VOT | Бланд–Альтман, повторяемость | ширина согласия > клинически значимого сдвига | QC полноты окклюзии; квоты по фототипу; анализ смещения StO₂ vs k_rec |
-| 2. Чип vs цитометрия | 200 сепсис | эндотип vs mHLA-DR + ферритин | каппа Коэна, чувствительность к иммунопараличу | каппа < 0.6 | доля DISCORDANT как вторичная метрика; покрытие конформных множеств по классам |
-| 3. Прогноз срыва | 400, слепо | λ₁ → шок | упреждение, AUROC vs NEWS2, тревоги/пациенто-день | нет превосходства над NEWS2 | **log BF (√ против линейного) как заранее объявленная научная конечная точка** |
-| 4. Исход | РКИ | влияние на исходы | соответствие терапии эндотипу, SOFA д.9 | нет разницы | — |
+| -1. Computational | none | methods, power | see [06_results.md](06_results.md) | none | this whole repository |
+| 0. Patch safety | 20 healthy, 7 days | tolerability | skin and vascular adverse events, early removals | more than 20% remove it early | adaptive scheduling (~9/day) as the main arm, 24/day as a stress arm |
+| 1. Physics | 60 ICU | patch tau_rec vs lab VOT | Bland-Altman, repeatability | limits of agreement wider than a clinically relevant shift | occlusion completeness QC; quotas by skin type; StO2 vs k_rec bias analysis |
+| 2. Chip vs cytometry | 200 sepsis | endotype vs mHLA-DR + ferritin | Cohen's kappa, sensitivity for immunoparalysis | kappa below 0.6 | discordant rate as a secondary metric; per-class conformal coverage |
+| 3. Tipping forecast | 400, blinded | lambda_1 to shock | lead time, AUROC vs NEWS2, alarms per patient-day | not better than NEWS2 | log BF (square root vs linear) as a pre-registered scientific endpoint |
+| 4. Outcome | RCT | effect on outcomes | treatment matched to endotype, SOFA at day 9 | no difference | none |
 
-Объёмы выборки для планирования (`seprx/stats/agreement.py`):
-- Фаза 1, Бланд–Альтман: **126 пар** дают полуширину 95 % ДИ границ согласия ≤ 0.3 SD разностей (60 пар в отчёте → ≈ 0.43 SD).
-- Фаза 2, каппа (иммунопаралич да/нет, распространённость 43 %): чтобы показать κ > 0.6 при истинной κ = 0.8 с мощностью 80 %,
-  нужно **85 пациентов**; 200 из отчёта дают запас на подгруппы (фототип, центры).
+Sample sizes for planning (`seprx/stats/agreement.py`):
 
-Почему Фаза 3 слепая: если показать прогноз, врачи начнут лечить раньше, и предсказание будет выглядеть
-ложноположительным. Ключевая метрика, кроме AUROC, — ложные тревоги на пациенто-день.
+- Phase 1, Bland-Altman: 126 pairs give a 95% CI half-width for the limits of agreement of 0.3 SD of the differences
+  or less (the 60 pairs in the report give about 0.43 SD).
+- Phase 2, kappa (immunoparalysis yes or no, prevalence 43%): to show kappa > 0.6 when the true kappa is 0.8 with 80%
+  power you need 85 patients. The 200 in the report leave room for subgroups (skin type, sites).
 
-## Этика
-- Любые измерения на людях, кроме самонаблюдения автора, — только с одобрением этического комитета,
-  информированным согласием и медицинским соавтором.
-- MIMIC-IV/eICU — после курса по этике исследований (CITI) и подписания соглашения об использовании данных;
-  данные не загружать в репозиторий.
-- Персональные данные: обработка на устройстве, наружу только агрегаты; видео клеток не покидает ридер.
-- Справедливость: набор с квотами по фототипу, анализ точности по подгруппам заранее объявлен,
-  групповое конформное покрытие (Мондриан по группам — `mondrian="group"`).
+Why Phase 3 is blinded: if clinicians see the forecast they will treat earlier, and a correct prediction will look
+like a false positive. Apart from AUROC, the key metric is false alarms per patient-day.
 
-## Как подавать на научный конкурс
-1. **Вопрос:** «Можно ли предсказать срыв в септический шок, измеряя скорость восстановления после стандартного
-   возмущения, и отличить динамический механизм от простого биомаркёра?»
-2. **Гипотеза** в фальсифицируемой форме — закон √ ([00_assessment.md](00_assessment.md) §4).
-3. **Метод:** теория (CRLB, Уиттл), симуляция, байесовский прогноз, байес-фактор; стенд — повторяемость.
-4. **Результаты:** таблицы и графики из [06_results.md](06_results.md) + ваши стендовые данные.
-5. **Ограничения** — честно (симулятор, синтетика, нет клинических данных).
-6. **Что дальше:** MIMIC-IV, Фазы 0–1 с медицинским партнёром.
+## Ethics
 
-## Перед подачей обязательно
-- Сверить все литературные ссылки по первоисточникам.
-- Указать, какие части сделаны вами, а какие — с помощью ИИ-инструментов (требование многих конкурсов).
-- Зафиксировать версию кода (тег git) и сиды экспериментов.
+- Any measurement on people other than the author's self-experiments needs ethics committee approval, informed consent
+  and a medical co-author.
+- MIMIC-IV and eICU require the research ethics course (CITI) and a signed data use agreement. Do not put the data in
+  the repository.
+- Personal data: processing on the device, only aggregates leave it. Cell video never leaves the reader.
+- Fairness: recruitment with quotas by skin type, subgroup accuracy analysis stated in advance, and group-conditional
+  conformal coverage (Mondrian by group, `mondrian="group"`).
+
+## Submitting to a science competition
+
+1. Question: can we predict the transition to septic shock by measuring the recovery rate after a standard
+   perturbation, and can we tell a dynamic mechanism apart from a plain biomarker?
+2. Hypothesis in falsifiable form: the square-root law ([00_assessment.md](00_assessment.md), section 4).
+3. Method: theory (CRLB, Whittle), simulation, Bayesian forecast, Bayes factor; the bench rig for repeatability.
+4. Results: tables and figures from [06_results.md](06_results.md) plus your own bench data.
+5. Limitations, stated honestly (simulator, synthetic data, no clinical data).
+6. Next steps: MIMIC-IV, Phases 0-1 with a medical partner.
+
+## Before you submit
+
+- Check every reference against the original source.
+- Read the competition rules on outside help and software tools, and declare what they ask for.
+- Pin the code version (a git tag) and the experiment seeds.

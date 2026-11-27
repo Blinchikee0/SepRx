@@ -19,7 +19,7 @@ E-AB sensor (square-wave voltammetry, methylene-blue reporter):
 
 Kinetic differential measurement (KDM; Arroyo-Currás et al., PNAS 2017):
 
-    KDM = (i_on/i_on0 - i_off/i_off0) / ((i_on/i_on0 + i_off/i_off0)/2)  ≈ (g_on + g_off) theta
+    KDM = (i_on/i_on0 - i_off/i_off0) / ((i_on/i_on0 + i_off/i_off0)/2)  ~ (g_on + g_off) theta
 
 cancels multiplicative drift to first order.  A second, scrambled-sequence
 electrode (calibration channel) measures residual drift directly.
@@ -125,7 +125,7 @@ def tnf_features(t: np.ndarray, est: np.ndarray) -> Dict[str, float]:
     """Shape features of the measured accumulation curve (robust to noise)."""
     n = max(3, t.size // 4)
     end = float(np.mean(est[-n:]))
-    # cubic onset model T ≈ c t^3 fitted on the whole curve (least squares, closed form)
+    # cubic onset model T ~ c t^3 fitted on the whole curve (least squares, closed form)
     t3 = t**3
     c = float(np.dot(t3, est) / max(np.dot(t3, t3), 1e-12))
     slope = float(np.polyfit(t[-2 * n:], est[-2 * n:], 1)[0]) if t.size >= 2 * n else np.nan

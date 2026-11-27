@@ -1,4 +1,4 @@
-"""Experiment 12 — REAL ICU data (PhysioNet/CinC 2019, 40,336 stays, 2 hospitals).
+"""Experiment 12: REAL ICU data (PhysioNet/CinC 2019, 40,336 stays, 2 hospitals).
 
 Questions
   Q1 (roadmap Step 1): do passive critical-slowing indicators of the vitals change before sepsis onset?
@@ -47,7 +47,7 @@ def features(df):
     return X, y, pid, site, hour, names
 
 
-# ------------------------------------------------------------------ Q1: passive CSD trends
+# Q1: passive CSD trends
 def q1_passive(df, rng):
     from seprx.data.mimic import evaluate, run_study
     on = onsets(df)
@@ -67,22 +67,29 @@ def q1_passive(df, rng):
     return {"n_sepsis": int(len(keep_sep)), "n_controls": int(len(ctrl)), "auroc_by_lead": res.to_dict("records")}
 
 
-# ------------------------------------------------------------------ Q2/Q3: early-warning models
-def fit_eval(Xtr, ytr, ptr, Xte, yte, pte, seed=0):
+# Q2/Q3: early-warning models
+def make_model(seed=0):
     from sklearn.ensemble import HistGradientBoostingClassifier
+    return HistGradientBoostingClassifier(max_iter=600, learning_rate=0.06, max_leaf_nodes=31, min_samples_leaf=200,
+                                          l2_regularization=1.0, early_stopping=True, validation_fraction=0.1,
+                                          n_iter_no_change=25, random_state=seed)
+
+
+def fit_eval(Xtr, ytr, ptr, Xte, yte, pte, seed=0, folds=3):
     from sklearn.metrics import average_precision_score, roc_auc_score
-    m = HistGradientBoostingClassifier(max_iter=300, learning_rate=0.06, max_leaf_nodes=31, min_samples_leaf=200,
-                                       l2_regularization=1.0, early_stopping=True, validation_fraction=0.1,
-                                       random_state=seed)
-    m.fit(Xtr, ytr)
-    ptr_ = m.predict_proba(Xtr)[:, 1]
+    from sklearn.model_selection import GroupKFold
+    m = make_model(seed).fit(Xtr, ytr)
     pte_ = m.predict_proba(Xte)[:, 1]
-    grid = np.quantile(ptr_, np.linspace(0.80, 0.995, 40))
-    utr = [normalized_utility(ytr, ptr_ >= g, ptr) for g in grid]
+    # threshold from out-of-fold predictions; in-sample ones gave train utility 0.72 vs 0.38 on test
+    oof = np.empty(len(ytr))
+    for a, b in GroupKFold(folds).split(Xtr, ytr, groups=ptr):
+        oof[b] = make_model(seed).fit(Xtr[a], ytr[a]).predict_proba(Xtr[b])[:, 1]
+    grid = np.quantile(oof, np.linspace(0.80, 0.995, 40))
+    utr = [normalized_utility(ytr, oof >= g, ptr) for g in grid]
     thr = float(grid[int(np.argmax(utr))])
     return {"auroc": float(roc_auc_score(yte, pte_)), "auprc": float(average_precision_score(yte, pte_)),
             "utility": float(normalized_utility(yte, pte_ >= thr, pte)), "threshold": thr,
-            "train_utility": float(max(utr)), "n_iter": int(m.n_iter_)}
+            "oof_utility": float(max(utr)), "oof_auroc": float(roc_auc_score(ytr, oof)), "n_iter": int(m.n_iter_)}
 
 
 def main():

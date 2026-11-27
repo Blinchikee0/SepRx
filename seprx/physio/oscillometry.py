@@ -9,11 +9,11 @@ Simulator
     oscillations   a(P_c) * pulse(t),  with an asymmetric Gaussian envelope
         a(P) = a_max exp(-((P - MAP)/w)^2),  w = w_lo (P < MAP) or w_hi (P >= MAP)
     w_hi, w_lo are chosen so that a(SBP)/a_max = r_s and a(DBP)/a_max = r_d where
-    the *true* subject-specific ratios scatter around the population values — this
+    the *true* subject-specific ratios scatter around the population values - this
     reproduces the known bias of fixed-ratio algorithms.
 
 Estimator (fixed-ratio method)
-    1. band-pass cuff signal (0.5–8 Hz) -> oscillations
+    1. band-pass cuff signal (0.5-8 Hz) -> oscillations
     2. beat-wise peak-to-trough amplitude vs. mean cuff pressure
     3. least-squares fit of the asymmetric Gaussian envelope
     4. MAP = envelope maximum, SBP: a = 0.55 a_max (high side), DBP: a = 0.85 a_max (low side)

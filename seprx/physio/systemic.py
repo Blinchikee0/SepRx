@@ -1,8 +1,8 @@
 r"""Minimal systemic model with a saddle-node (fold) bifurcation.
 
 State z = (x, y):
-    x  — "compensation reserve" (healthy branch x ~ +1, shock attractor x ~ -1)
-    y  — slow vascular-tone follower (gives cross-correlation between sub-systems)
+    x  - "compensation reserve" (healthy branch x ~ +1, shock attractor x ~ -1)
+    y  - slow vascular-tone follower (gives cross-correlation between sub-systems)
 
     dx = s [ x - x^3 + mu(t) + c (y - x) ] dt + sigma_x dW_1
     dy = s gamma (x - y) dt                 + sigma_y dW_2
@@ -31,7 +31,7 @@ from typing import Callable, Optional
 
 import numpy as np
 
-MU_FOLD: float = -2.0 / (3.0 * np.sqrt(3.0))  # ≈ -0.3849
+MU_FOLD: float = -2.0 / (3.0 * np.sqrt(3.0))  # ~ -0.3849
 X_FOLD: float = 1.0 / np.sqrt(3.0)
 
 
@@ -43,7 +43,7 @@ class SystemicModel:
     sigma_x: float = 0.05   # process noise, per sqrt(h)
     sigma_y: float = 0.05
 
-    # ------------------------------------------------------------------ dynamics
+    # dynamics
     def drift(self, z: np.ndarray, mu: float) -> np.ndarray:
         x, y = z[..., 0], z[..., 1]
         dx = self.s * (x - x**3 + mu + self.c * (y - x))
@@ -55,7 +55,7 @@ class SystemicModel:
         return self.s * np.array([[1.0 - 3.0 * x * x - self.c, self.c],
                                   [self.gamma, -self.gamma]])
 
-    # ------------------------------------------------------------- equilibria
+    # equilibria
     @staticmethod
     def upper_equilibrium(mu: float) -> Optional[float]:
         """Largest real root of x - x^3 + mu = 0 on the healthy branch, None past the fold."""
@@ -78,10 +78,10 @@ class SystemicModel:
         ev = self.eigenvalues(mu)
         return 0.0 if ev is None else float(ev[0].real)
 
-    # ------------------------------------------------------------- simulation
+    # simulation
     def simulate(self, mu_fn: Callable[[float], float], t_end: float, dt: float = 1.0 / 60.0,
                  z0: Optional[np.ndarray] = None, rng: Optional[np.random.Generator] = None):
-        """Euler–Maruyama integration. Returns (t, Z) with Z shape (n, 2)."""
+        """Euler-Maruyama integration. Returns (t, Z) with Z shape (n, 2)."""
         rng = np.random.default_rng() if rng is None else rng
         n = int(np.ceil(t_end / dt)) + 1
         t = np.arange(n) * dt

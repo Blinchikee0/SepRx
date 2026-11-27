@@ -1,9 +1,9 @@
-// SepRx bench prototype (Step 2) — ESP32-S3-DevKitC-1
+// SepRx bench prototype (Step 2) - ESP32-S3-DevKitC-1
 // NOT A MEDICAL DEVICE. Self-experimentation only after reading docs/07_build_guide.md (safety section).
 #pragma once
 #include <stdint.h>
 
-// ---------------------------------------------------------------- pins
+// pins
 namespace pins {
 constexpr int I2C_SDA = 8;        // MPRLS (cuff pressure), LIS3DH (motion), 2x TMP117 (heat-flux temp)
 constexpr int I2C_SCL = 9;
@@ -27,7 +27,7 @@ constexpr int LED_ARMED = 38;
 constexpr int LED_OCCL = 39;
 }  // namespace pins
 
-// ---------------------------------------------------------------- protocol + software limits
+// protocol + software limits
 struct VotConfig {
   uint32_t baseline_ms = 60000;
   uint32_t occlusion_ms = 60000;
@@ -42,7 +42,7 @@ struct VotConfig {
   uint32_t inflate_timeout_ms = 30000;
   // software limit on total valve-closed time (inflation <= 30 s + occlusion 60 s + margin).
   // The 555 hardware window is 120 s nominal (1 MOhm x 110 uF; 96-144 s with tolerance) and
-  // must ALWAYS be longer than this value — measure it with a stopwatch before first use.
+  // must ALWAYS be longer than this value - measure it with a stopwatch before first use.
   uint32_t max_valve_closed_ms = 92000;
   uint32_t deflate_timeout_ms = 10000;
   uint32_t min_rest_ms = 10UL * 60UL * 1000UL;  // >= 10 min between occlusions

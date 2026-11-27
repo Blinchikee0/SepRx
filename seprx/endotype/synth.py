@@ -4,15 +4,15 @@ Ground truth is a *rule* on two latent quantities (Cell Rep Med 2022; JAMA Immun
     MALS              ferritin > 4420 ng/mL
     IMMUNOPARALYSIS   not MALS and mHLA-DR < 5000 receptors/monocyte
     INTERMEDIATE      otherwise
-Population distributions are tuned so that prevalences ≈ 20.0 / 42.9 / 37.1 %.
+Population distributions are tuned so that prevalences ~ 20.0 / 42.9 / 37.1 %.
 
-    log10 ferritin ~ N(3.00, 0.75)              -> P(> 4420) ≈ 0.20
-    log10 HLA-DR   ~ N(3.667, 0.35)             -> P(< 5000) ≈ 0.54
+    log10 ferritin ~ N(3.00, 0.75)              -> P(> 4420) ~ 0.20
+    log10 HLA-DR   ~ N(3.667, 0.35)             -> P(< 5000) ~ 0.54
 
 The ImmunoChip never sees HLA-DR.  It sees *function*: the TNF response to LPS
 (responsiveness ~ (HLA-DR/15000)^0.9) and leukocyte mechanophenotype; plus a
 direct ferritin immunoassay (CV 10 %).  The classifier must therefore infer
-the HLA-DR side of the rule from function — the source of irreducible
+the HLA-DR side of the rule from function - the source of irreducible
 uncertainty that conformal prediction has to expose.
 """
 from __future__ import annotations

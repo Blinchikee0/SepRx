@@ -1,66 +1,72 @@
-# 03. ImmunoChip: картридж, ридер, требования к сенсору
+# 03. ImmunoChip: cartridge, reader, sensor requirements
 
-> **Биобезопасность.** Всё, что касается крови и ЛПС, делается только в лаборатории уровня BSL-2,
-> с одобрением этического комитета и под руководством специалиста. Не дома. Механические и
-> оптические части (ридер, док, макет картриджа) можно собирать и проверять без крови — на
-> суспензии микросфер 10–15 мкм.
+> Biosafety. Anything involving blood or LPS is done only in a BSL-2 lab, with ethics approval and under the
+> supervision of a qualified person. Not at home. The mechanical and optical parts (reader, dock, cartridge mock-up)
+> can be built and tested without blood, using a suspension of 10-15 um microspheres.
 
-## Картридж (`hardware/cad/stl/cartridge.stl`, чертёж `drawings/cartridge.png`)
+## Cartridge (`hardware/cad/stl/cartridge.stl`, drawing `drawings/cartridge.png`)
 
-Формат банковской карты ID-1: 85.6 × 54 × 3 мм.
+ID-1 card format: 85.6 x 54 x 3 mm.
 
-| Элемент | Параметры | Назначение |
+| Feature | Dimensions | Purpose |
 |---|---|---|
-| Входная лунка | Ø8 × 2.0 мм = 100 мкл, фольга (выемка Ø12) | приём крови в EDTA |
-| Каналы | 0.5 × 0.2 мм на нижней грани, заклеены плёнкой 0.1 мм с электродами | разводка проб |
-| Зона A | гнездо 6 × 3 мм под чиплет с сужением 15 мкм (фотолитография) | деформационная цитометрия без меток |
-| Зона B | камера Ø8 × 0.8 мм (40 мкл): сухой ЛПС + золотой WE с тиол-аптамером; камера Ø5 — калибровочный канал (скремблированная последовательность) | кинетика TNF |
-| Зона C | камера Ø6 × 0.6 мм: сухое антитело к ферритину; Ø4 — референс | порог 4420 нг/мл |
-| Отходы | 330 мкл + вент | закрытая система |
-| Интерфейсы | 3 пневмопорта Ø1.2, контактные площадки у края, штифт + паз, скос-ключ | однозначная установка |
+| Inlet well | 8 mm dia x 2.0 mm = 100 uL, foil seal (12 mm recess) | EDTA blood |
+| Channels | 0.5 x 0.2 mm on the bottom face, closed with a 0.1 mm film that carries the electrodes | sample routing |
+| Zone A | 6 x 3 mm pocket for a chiplet with a 15 um constriction (photolithography) | label-free deformability cytometry |
+| Zone B | 8 mm x 0.8 mm chamber (40 uL) with dried LPS and a gold WE with a thiolated aptamer; 5 mm chamber with a scrambled sequence as the reference channel | TNF kinetics |
+| Zone C | 6 mm x 0.6 mm chamber with dried anti-ferritin antibody; 4 mm reference | 4420 ng/mL cut-off |
+| Waste | 330 uL plus vent | closed system |
+| Interfaces | 3 pneumatic ports (1.2 mm), contact pads at the edge, pin and slot, keyed corner | only one way to insert it |
 
-Материал изделия — литой COC (низкая автофлуоресценция, не впитывает малые молекулы).
-Прототип: фрезерованный PMMA или SLA-корпус + PDMS-чиплет на стекле.
+A product cartridge would be injection-moulded COC (low autofluorescence, does not absorb small molecules).
+Prototype: milled PMMA or an SLA body with a PDMS chiplet on glass.
 
-## Ридер
+## Reader
 
-Компоновка: `drawings/reader_layout.png` (300 × 250 × 200 мм). Док для картриджа: `stl/reader_dock.stl`
-(8 подпружиненных контактов, 3 порта с посадкой под кольца, карман Пельтье 20 × 20 под зоной B, окно под зоной A).
+Layout: `drawings/reader_layout.png` (300 x 250 x 200 mm). Cartridge dock: `stl/reader_dock.stl`
+(8 spring contacts, 3 ports with O-ring seats, a 20 x 20 mm Peltier pocket under zone B, a window under zone A).
 BOM: [`hardware/bom/immunochip_proto.csv`](../hardware/bom/immunochip_proto.csv).
 
-Оптическая башня: стробоскопический светодиод (импульсы 1–5 мкс) → зона A → объектив 20× → камера.
-Для прототипа достаточно глобального затвора (Raspberry Pi GS Camera) с узкой ROI и **сниженной скоростью потока**,
-чтобы каждая клетка попала в несколько кадров; 2000 к/с — цель для изделия.
+Optical path: strobed LED (1-5 us pulses), zone A, 20x objective, camera. For a prototype a global shutter camera
+(Raspberry Pi GS Camera) with a narrow ROI is enough if the flow rate is lowered so that each cell shows up in several
+frames. 2000 fps is the target for a product.
 
-## Что показал анализ проектного пространства (эксперимент 4)
+## What the design space study showed (experiment 4)
 
-Синтетическая когорта, правило эндотипов PROVIDE, 2000 пациентов на точку; признаки — только ферритин + TNF:
+Synthetic cohort, PROVIDE endotype rule, 2000 patients per point, features are ferritin and TNF only:
 
-| K_d аптамера | 30 мин | 60 мин | 120 мин |
+| Aptamer K_d | 30 min | 60 min | 120 min |
 |---|---|---|---|
-| 1 нМ (типичный аптамер) | AUROC 0.80 | 0.85 | 0.93 |
-| 100 пМ | 0.90 | **0.97** | 0.98 |
-| 10 пМ | **0.975** | 0.98 | 0.98 |
-| 1 пМ | 0.98 | 0.98 | 0.98 |
+| 1 nM (typical aptamer) | AUROC 0.80 | 0.85 | 0.93 |
+| 100 pM | 0.90 | 0.97 | 0.98 |
+| 10 pM | 0.975 | 0.98 | 0.98 |
+| 1 pM | 0.98 | 0.98 | 0.98 |
 
-С клеточными признаками зоны A при K_d = 1 нМ/30 мин AUROC поднимается до 0.96, а с «функциональной
-механофенотипией» (деформируемость до/после 15 мин ЛПС, наше предложение) — до 0.97.
+Adding the zone A cell features at K_d = 1 nM and 30 min raises the AUROC to 0.96. With "functional
+mechanophenotyping" (deformability before and after 15 min of LPS, which is our proposal) it reaches 0.97.
 
-**Требование к сенсору:** K_d ≤ 10 пМ при 30 мин, или ≤ 100 пМ при 60 мин; иначе клеточный канал обязателен.
-Пути к пМ-чувствительности: сэндвич-формат с ферментным усилением, предконцентрация на магнитных частицах,
-цифровой иммуноанализ. Дрейф в цельной крови: KDM (две частоты SWV) + скремблированный канал — реализовано в
-модели `seprx/endotype/tnf.py` и проверено тестом `test_kdm_cancels_drift`.
+Sensor requirement: K_d of 10 pM or lower at 30 min, or 100 pM or lower at 60 min. Otherwise the cell channel is
+required. Ways to get to pM sensitivity: a sandwich format with enzymatic amplification, pre-concentration on magnetic
+beads, or digital immunoassay. Drift in whole blood is handled by KDM (two SWV frequencies) plus the scrambled channel.
+This is modelled in `seprx/endotype/tnf.py` and checked by `test_kdm_cancels_drift`.
 
-## Безопасность вывода
+## Output safety
 
-Классификатор оборачивается конформным предсказанием с покрытием по каждому эндотипу. Если множество содержит
-**и MALS, и иммунопаралич** — выводится «DISCORDANT: для выбора препарата не использовать, повторить/референс-лаборатория».
-С оценкой APS доля таких случаев в синтетике была 5–7 %; с v0.2 используется LAC с покрытием по классам
-(Sadinle et al., 2019): при той же гарантии покрытия ≥ 90 % в каждом эндотипе множества меньше (1.06 против 1.21),
-а DISCORDANT на синтетике практически исчезает (0 % против 3.7 %). Правило безопасности остаётся в силе.
+The classifier is wrapped in conformal prediction with per-endotype coverage. If the set contains both MALS and
+immunoparalysis, the reader shows "DISCORDANT: do not use for drug choice, repeat or send to a reference lab".
 
-## План разработки (из отчёта, уточнён)
-1. PDMS-чип: связь деформируемости с ответом на ЛПС (кровь здоровых доноров, с согласием и одобрением).
-2. Сенсор TNF отдельно, в буфере → в плазме → в цельной крови; цель K_d ≤ 10–100 пМ.
-3. Ферритин: стандартный иммуноанализ, сравнение с ИФА.
-4. Только потом — COC, сухие реагенты, интеграция.
+With the APS score, 5-7% of synthetic cases came out discordant. Since v0.2 the classical model uses LAC with
+class-conditional coverage (Sadinle et al., 2019). It keeps the same guarantee of at least 90% coverage in each
+endotype but gives smaller sets (1.06 vs 1.21) and almost no discordant cases on synthetic data (0% vs 3.7%).
+
+The deep model (experiment 5) was the weak spot: its raw softmax was overconfident (ECE 0.068) and APS sets were large
+(1.51) with 13% discordant. In v0.3 we fit a single temperature on the calibration split and then use class-conditional
+LAC. Discordant drops to 0%, the set size to 1.12 and ECE to 0.046, at the same coverage. The safety rule stays in
+place either way.
+
+## Development plan (from the report, refined)
+
+1. PDMS chip: link deformability to the LPS response (blood from healthy donors, with consent and approval).
+2. TNF sensor on its own, first in buffer, then plasma, then whole blood. Target K_d 10-100 pM.
+3. Ferritin: standard immunoassay, compared against ELISA.
+4. Only after that: COC, dried reagents, integration.

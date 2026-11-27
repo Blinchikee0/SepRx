@@ -27,7 +27,7 @@ void Biquad::lowpass(float fs, float f0, float q) {
 OnlineOscillometry::OnlineOscillometry(float fs, float ratio_sbp) : fs_(fs), ratio_(ratio_sbp) { reset(); }
 
 void OnlineOscillometry::reset() {
-  bp1_.bandpass(fs_, 1.6f, 0.7f);   // two cascaded sections ≈ 0.5–5 Hz pass band
+  bp1_.bandpass(fs_, 1.6f, 0.7f);   // two cascaded sections ~ 0.5-5 Hz pass band
   bp2_.bandpass(fs_, 1.6f, 0.7f);
   lp_.lowpass(fs_, 0.3f, 0.707f);
   prev_ = prev2_ = cur_min_ = last_amp_ = 0;

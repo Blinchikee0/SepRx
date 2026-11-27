@@ -1,4 +1,4 @@
-"""Speed + accuracy benchmark of SepRx (fixed seeds) — run before/after a change and compare.
+"""Speed + accuracy benchmark of SepRx (fixed seeds) - run before/after a change and compare.
 
     python benchmarks/bench.py <tag>        -> benchmarks/results_<tag>.json
 """

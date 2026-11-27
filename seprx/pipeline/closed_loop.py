@@ -40,14 +40,13 @@ class SepRxMonitor:
     def __init__(self, forecaster: Optional[TippingForecaster] = None, cusum: Optional[BaselineCUSUM] = None,
                  alarm_H: float = 12.0, alarm_p: float = 0.5, horizons=(6.0, 12.0, 24.0),
                  consistency: ConsistencyMonitor = ConsistencyMonitor(), check_consistency: bool = True,
-                 ttt_cqr_margin_h: float = 2.8, timing_forecaster: Optional[TippingForecaster] = None):
-        # CQR margin (h) that conformalises the 10-90 % time-to-tipping interval (experiment 9);
-        # re-estimate it on your own calibration data before trusting the displayed interval.
+                 ttt_cqr_margin_h: float = 2.8, timing_forecaster: Optional[TippingForecaster] = None,
+                 vot_se: str = "laplace"):
+        # CQR margin from exp. 9, re-estimate it on local calibration data
         self.ttt_margin = ttt_cqr_margin_h
-        # Optional separate model for the TIME-TO-SHOCK interval (experiment 10: tight empirical-Bayes
-        # priors give ~38 % narrower conformal intervals, while tempered priors give better-calibrated
-        # P(shock within H)).  Each output is calibrated on its own, so mixing them is legitimate.
+        # optional narrower model used only for the time-to-shock interval (exp. 10)
         self.fc_timing = timing_forecaster
+        self.vot_se = vot_se
         self.check_consistency = check_consistency
         self.fc = forecaster or TippingForecaster()
         self.cusum = cusum or BaselineCUSUM()
@@ -65,7 +64,7 @@ class SepRxMonitor:
         fitted model + re-sampled AR(1) residual noise (parametric bootstrap).
 
         Running the *same* (noise-biased) linear estimator on model replicates cancels the
-        known noise bias of DMD, so z measures genuine model–data mismatch only.
+        known noise bias of DMD, so z measures genuine model-data mismatch only.
         """
         p = fit.params
         mp = MicrovascularParams(p["s_art"], p["m"], p["q0"], p["h"], p["tau_h"])
@@ -90,7 +89,7 @@ class SepRxMonitor:
         return self.cons.check(d_obs, 0.0, float(np.mean(reps)), float(np.std(reps) + 1e-9))
 
     def ingest(self, t_h: float, rec: VOTRecord) -> MonitorState:
-        return self.ingest_fit(t_h, fit_vot(rec), rec)
+        return self.ingest_fit(t_h, fit_vot(rec, se=self.vot_se), rec)
 
     def ingest_fit(self, t_h: float, fit: VOTFit, rec: Optional[VOTRecord] = None) -> MonitorState:
         """Update with an already fitted test (lets several monitors share one set of fits)."""
@@ -162,6 +161,6 @@ def doctor_screen_text(mon: SepRxMonitor, rep: Optional[EndotypeReport] = None) 
     if rep is not None:
         lines.append("Endotype probabilities  MALS / IMMUNOPARALYSIS / INTERMEDIATE: "
                      + " / ".join(f"{p:.2f}" for p in rep.probs))
-        lines.append(f"90%-conformal set: {{{', '.join(rep.conformal_set)}}} — {rep.message}")
+        lines.append(f"90%-conformal set: {{{', '.join(rep.conformal_set)}}} - {rep.message}")
     lines.append("No treatment recommendation is made. Decision rests with the physician.")
     return "\n".join(lines)

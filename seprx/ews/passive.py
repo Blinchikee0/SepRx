@@ -1,6 +1,6 @@
 r"""Passive early-warning indicators (critical slowing down from fluctuations).
 
-For an Ornstein–Uhlenbeck process  dx = lambda x dt + sqrt(2D) dW  (lambda < 0)
+For an Ornstein-Uhlenbeck process  dx = lambda x dt + sqrt(2D) dW  (lambda < 0)
 sampled every Delta and observed with white noise  y_k = x_k + eps_k,  eps ~ N(0, s^2):
 
     gamma_x(0) = D/|lambda|,   gamma_x(k) = phi^k gamma_x(0),   phi = e^{lambda Delta}
@@ -11,7 +11,7 @@ Consequences (the precise version of the report's "D-confound" argument):
   * lag-1 ACF phi D/|lambda| / (D/|lambda| + s^2)
         -> without observation noise equals phi (D-free!)
         -> with observation noise depends on the SNR, i.e. on D
-  * gamma(2)/gamma(1) = phi  exactly, for any D and s^2 — a noise-robust but
+  * gamma(2)/gamma(1) = phi  exactly, for any D and s^2 - a noise-robust but
     high-variance estimator (implemented as `ar1_noise_robust`)
 Remaining confounds that NO passive estimator removes: coloured/state-dependent
 forcing, non-stationarity of lambda inside the window, and the window length
@@ -129,7 +129,7 @@ def kendall_trend(y: np.ndarray) -> Tuple[float, float]:
     return float(res.statistic), float(res.pvalue)
 
 
-# ----------------------------------------------------------------- exact MLE
+# exact MLE
 def ou_kalman_negloglik(theta: np.ndarray, y: np.ndarray, dt: float) -> float:
     """theta = (log|lambda|, log D, log s2). Exact Gaussian likelihood via scalar Kalman filter."""
     lam = -np.exp(theta[0])

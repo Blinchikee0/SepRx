@@ -1,6 +1,6 @@
 r"""Near-infrared spectroscopy: forward diffusion model and inverse estimators.
 
-Forward model — steady-state diffuse reflectance from a semi-infinite
+Forward model - steady-state diffuse reflectance from a semi-infinite
 homogeneous medium (Farrell, Patterson & Wilson, Med Phys 1992):
 
     R(rho) = 1/(4 pi) [ z0 (mu_eff + 1/r1) e^{-mu_eff r1} / r1^2
@@ -9,16 +9,16 @@ homogeneous medium (Farrell, Patterson & Wilson, Med Phys 1992):
     z0 = 1/(mu_a + mu_s'),  mu_eff = sqrt(3 mu_a (mu_a + mu_s')),
     zb = 2 A D,  D = 1 / (3 (mu_a + mu_s')),  r1,2 = sqrt((z0 or z0+2zb)^2 + rho^2)
 
-Inverse 1 — spatially resolved spectroscopy (SRS, Suzuki et al. 1999;
+Inverse 1 - spatially resolved spectroscopy (SRS, Suzuki et al. 1999;
 Matcher et al. 1995).  For rho >> 1/mu_eff the attenuation A = -log10 R obeys
 
-    dA/drho ≈ (1/ln10) ( sqrt(3 mu_a mu_s') + 2/rho )
+    dA/drho ~ (1/ln10) ( sqrt(3 mu_a mu_s') + 2/rho )
     =>  k mu_a(λ) = (ln10 dA/drho - 2/rho)^2 / (3 (1 - h λ)),   mu_s' = k (1 - h λ)
 
 so the tissue oxygenation index StO2 = c_HbO2 / (c_HbO2 + c_HHb) is
 independent of the unknown scattering scale k.
 
-Inverse 2 — modified Beer–Lambert law (MBLL) for *changes* with a
+Inverse 2 - modified Beer-Lambert law (MBLL) for *changes* with a
 differential path-length factor (DPF):
 
     ΔOD(λ) = (ε_HbO2(λ) Δc_HbO2 + ε_HHb(λ) Δc_HHb) · rho · DPF(λ)
@@ -107,7 +107,7 @@ def green_semi_infinite(pts: np.ndarray, src_xy: Tuple[float, float], mua: float
 def pmdf(pts: np.ndarray, rho_cm: float, mua: float, musp: float, n: float = 1.4) -> np.ndarray:
     """Photon measurement density function (sensitivity of -ln R to a local absorption change).
 
-    By reciprocity PMDF(r) ∝ G(r; source) · G(r; detector) — the classic 'banana'.
+    By reciprocity PMDF(r) ∝ G(r; source) · G(r; detector) - the classic 'banana'.
     Normalised to unit integral over the supplied grid.
     """
     s = green_semi_infinite(pts, (0.0, 0.0), mua, musp, n) * green_semi_infinite(pts, (rho_cm, 0.0), mua, musp, n)
@@ -157,7 +157,7 @@ def srs_sto2(I_nA: np.ndarray, geom: OptodeGeometry = OptodeGeometry(),
              h: float = SRS_H) -> Tuple[float, np.ndarray]:
     """Spatially-resolved spectroscopy estimate of StO2 from a (n_wl, 2) intensity array.
 
-    Returns (StO2, k*[c_HbO2, c_HHb]) — concentrations up to the unknown scattering scale k.
+    Returns (StO2, k*[c_HbO2, c_HHb]) - concentrations up to the unknown scattering scale k.
     """
     I = np.maximum(np.asarray(I_nA, float), 1e-12)
     A = -np.log10(I)                                  # attenuation up to a constant
@@ -175,7 +175,7 @@ def srs_sto2(I_nA: np.ndarray, geom: OptodeGeometry = OptodeGeometry(),
 
 def mbll_changes(dOD: np.ndarray, rho_cm: float, dpf: np.ndarray | float = 4.0,
                  wavelengths: Tuple[int, int] = (760, 850)) -> np.ndarray:
-    """ΔOD (n_wl, ...) -> [Δc_HbO2, Δc_HHb] in micromolar via the modified Beer–Lambert law."""
+    """ΔOD (n_wl, ...) -> [Δc_HbO2, Δc_HHb] in micromolar via the modified Beer-Lambert law."""
     E = np.array([EXTINCTION[wl] for wl in wavelengths])  # (n_wl, 2)
     L = rho_cm * np.broadcast_to(np.asarray(dpf, float), (len(wavelengths),))
     A = E * L[:, None]
@@ -186,7 +186,7 @@ def mbll_changes(dOD: np.ndarray, rho_cm: float, dpf: np.ndarray | float = 4.0,
 
 @dataclass
 class SRSCalibration:
-    """Linear correction StO2_true ≈ a + b StO2_srs fitted on phantoms / simulations."""
+    """Linear correction StO2_true ~ a + b StO2_srs fitted on phantoms / simulations."""
     a: float = 0.0
     b: float = 1.0
 

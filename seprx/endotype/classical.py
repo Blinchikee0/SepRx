@@ -50,7 +50,7 @@ def make_report(p: np.ndarray, s: np.ndarray) -> EndotypeReport:
     names = [ENDOTYPES[i] for i in np.flatnonzero(s)]
     discordant = bool(s[0] and s[1])
     if discordant:
-        msg = "DISCORDANT: set contains MALS and IMMUNOPARALYSIS — not usable for drug choice; repeat / reference lab"
+        msg = "DISCORDANT: set contains MALS and IMMUNOPARALYSIS - not usable for drug choice; repeat / reference lab"
     elif len(names) == 1:
         msg = f"single endotype at the calibrated confidence level: {names[0]}"
     else:

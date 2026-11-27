@@ -1,7 +1,7 @@
 r"""Step 1 of the roadmap: passive critical-slowing-down indicators before septic shock in MIMIC-IV.
 
 Goal (from the concept): reproduce the retrospective finding that critical transitions are
-visible tens of hours before septic shock, and measure *how much* passive observation gives —
+visible tens of hours before septic shock, and measure *how much* passive observation gives  - 
 the baseline that the active patch must beat.
 
 Data access: MIMIC-IV requires PhysioNet credentialing (CITI course + data use agreement).
@@ -21,7 +21,7 @@ lactate > 2 mmol/L within ±6 h.  Controls: Sepsis-3 stays without vasopressors;
 pseudo-onset drawn from the shock-onset distribution (matched in time since admission).
 
 Indicators per vital (hourly medians, Gaussian detrending): rolling variance, lag-1
-autocorrelation, gamma(2)/gamma(1) (observation-noise robust), cross-correlation HR–MAP;
+autocorrelation, gamma(2)/gamma(1) (observation-noise robust), cross-correlation HR-MAP;
 trend strength = Kendall tau of each indicator over the last `trend_h` hours.  Evaluation:
 AUROC (shock vs control) of each trend statistic as a function of lead time before onset.
 
@@ -61,7 +61,7 @@ def _need_pandas():
         raise ImportError("pandas is required: python -m pip install pandas")
 
 
-# --------------------------------------------------------------------------- loading
+# loading
 def load_chartevents(path: str, stay_ids: Optional[set] = None, chunksize: int = 2_000_000) -> "pd.DataFrame":
     """Stream chartevents and keep only the vital-sign itemids (and optionally a stay subset)."""
     _need_pandas()
@@ -116,7 +116,7 @@ def shock_onsets(sepsis3: "pd.DataFrame", vaso: "pd.DataFrame", lactate: "pd.Dat
     return pd.Series(onset, dtype=float)
 
 
-# --------------------------------------------------------------------------- indicators
+# indicators
 def indicator_series(df: "pd.DataFrame", window_h: int = 12, bandwidth_h: float = 6.0) -> "pd.DataFrame":
     """Rolling indicators (hourly) on causally detrended vitals (EMA; no look-ahead)."""
     _need_pandas()
@@ -200,12 +200,12 @@ def evaluate(study: "pd.DataFrame") -> "pd.DataFrame":
     return pd.DataFrame(rows).sort_values(["lead_h", "auroc"], ascending=[True, False])
 
 
-# --------------------------------------------------------------------------- synthetic stand-in
+# synthetic stand-in
 def synthetic_mimic(n: int = 120, frac_shock: float = 0.4, seed: int = 0):
     """MIMIC-shaped tables generated from the fold model (pipeline check, NOT evidence).
 
     Vitals are noisy read-outs of the systemic state x:  MAP = 70 + 18 x, HR = 105 - 22 x, RR, SpO2.
-    Observation noise and *coloured, time-varying* nursing-care disturbances are added on purpose —
+    Observation noise and *coloured, time-varying* nursing-care disturbances are added on purpose  - 
     the confounds that make passive indicators hard.
     """
     _need_pandas()
@@ -251,7 +251,7 @@ def synthetic_mimic(n: int = 120, frac_shock: float = 0.4, seed: int = 0):
             pd.DataFrame(lac, columns=["stay_id", "charttime", "valuenum"]))
 
 
-# --------------------------------------------------------------------------- CLI
+# CLI
 def _read(path):
     _need_pandas()
     return pd.read_csv(path, parse_dates=[c for c in ("intime", "outtime", "starttime", "charttime")

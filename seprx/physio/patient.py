@@ -54,7 +54,7 @@ class VirtualPatient:
         self.lam0 = self.systemic.leading_eigenvalue(self.mu0)
         self._shock_time: Optional[float] = None
 
-    # ----------------------------------------------------------- systemic truth
+    # systemic truth
     def simulate_systemic(self, t_end_h: float, dt_h: float = 1.0 / 60.0):
         t, Z = self.systemic.simulate(self.mu_fn, t_end_h, dt_h, rng=self.rng)
         self._shock_time = transition_time(t, Z)
@@ -87,7 +87,7 @@ class VirtualPatient:
             p = p.with_(h=p.h * float(np.exp(self.test_jitter * self.rng.standard_normal())))
         return p
 
-    # ----------------------------------------------------------------- records
+    # records
     def vot_record(self, t_h: float) -> VOTRecord:
         pr = self.protocol
         t = pr.time()

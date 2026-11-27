@@ -1,4 +1,4 @@
-"""Experiment 8 — skin-tone bias: absolute StO2 vs. the dynamic read-out k_rec.
+"""Experiment 8: skin-tone bias: absolute StO2 vs. the dynamic read-out k_rec.
 
 NIRS / pulse oximetry are known to be biased on darker skin.  Hypothesis: a *rate*
 (k_rec, from the shape of the recovery) is much less affected than an absolute level

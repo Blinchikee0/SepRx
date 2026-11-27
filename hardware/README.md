@@ -1,28 +1,29 @@
 # hardware/
 
-| Папка/файл | Что |
+| Folder or file | What |
 |---|---|
-| `bom/bench_v0.csv` | стенд (Шаг 2): что купить, ~150–250 $ |
-| `bom/wearable_v1.csv` | носимый макет (Шаг 3) |
-| `bom/immunochip_proto.csv` | прототип ридера ImmunoChip (Шаг 4) |
-| `cad/seprx_cad.py` | параметрические модели (manifold3d, мм) |
-| `cad/build.py` | генератор: `stl/` (печать), `drawings/` (листы A3 PNG + общий PDF), `renders/` |
-| `electronics/bench_wiring.md` | карта выводов ESP32-S3, цепь безопасности, NIRS-тракт, порядок проверки |
-| `power_budget.py` | энергобюджет патча v1 (все допущения в коде) |
+| `bom/bench_v0.csv` | bench rig (step 2): what to buy, about 150-250 USD |
+| `bom/wearable_v1.csv` | wearable mock-up (step 3) |
+| `bom/immunochip_proto.csv` | ImmunoChip reader prototype (step 4) |
+| `cad/seprx_cad.py` | parametric models (manifold3d, mm) |
+| `cad/build.py` | generator: `stl/` (printing), `drawings/` (A3 PNG sheets plus one PDF), `renders/` |
+| `electronics/bench_wiring.md` | ESP32-S3 pin map, safety circuit, NIRS front end, test order |
+| `power_budget.py` | power budget for patch v1 (all assumptions are in the code) |
 
-## Детали
+## Parts
 
-| Деталь | Назначение | Печатать? |
+| Part | Purpose | Print it? |
 |---|---|---|
-| `optode_holder` | держатель оптодов NIRS: LED + 2 детектора на 15/30 мм, ложе R45 | да, чёрный PETG/TPU |
-| `bench_box_base`, `bench_box_lid` | корпус контроллера стенда с кнопкой STOP | да, PETG |
-| `patch_base`, `patch_lid` | корпус носимого патча 55 × 35 × 12 мм | SLA (прототип) |
-| `cuff_bladder` | шаблон пузыря манжеты 60 × 200 мм (сварка TPU) | шаблон для резки |
-| `cartridge` | картридж ImmunoChip ID-1 (макро-геометрия; сужение 15 мкм — фотолитография) | SLA для примерки |
-| `reader_dock` | док ридера: пого-пины, пневмопорты, Пельтье, окно объектива | PETG |
-| `reader_layout` | компоновка ридера 300 × 250 × 200 (визуализация) | нет |
+| `optode_holder` | NIRS optode holder: LED plus 2 detectors at 15/30 mm, R45 underside | yes, black PETG or TPU |
+| `bench_box_base`, `bench_box_lid` | bench controller box with the STOP button | yes, PETG |
+| `patch_base`, `patch_lid` | wearable patch housing, 55 x 35 x 12 mm | SLA (prototype) |
+| `cuff_bladder` | 60 x 200 mm cuff bladder template (welded TPU) | cutting template |
+| `cartridge` | ImmunoChip ID-1 cartridge (macro geometry; the 15 um constriction is made by photolithography) | SLA for test fitting |
+| `reader_dock` | reader dock: pogo pins, pneumatic ports, Peltier, objective window | PETG |
+| `reader_layout` | reader layout, 300 x 250 x 200 (visualisation only) | no |
 
-Пересборка после изменения параметров:
+To rebuild after changing parameters:
+
 ```powershell
 python hardware/cad/build.py
 ```

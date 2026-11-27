@@ -1,4 +1,4 @@
-"""Experiment 4 — ImmunoChip design space: what sensor and incubation time are actually needed?
+"""Experiment 4: ImmunoChip design space: what sensor and incubation time are actually needed?
 
 Grid: aptamer affinity K_d in {1 nM, 100 pM, 10 pM, 1 pM} x incubation {30, 60, 120} min
       x functional mechanophenotyping (zone A re-measured after LPS) off/on.

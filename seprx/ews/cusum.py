@@ -43,7 +43,7 @@ def baseline_posterior(y: np.ndarray, prior: BaselinePrior = BaselinePrior()) ->
 
 
 def _transition(k: float, h: float, m: int, shift: float) -> np.ndarray:
-    """Brook–Evans transient matrix, fully vectorised (one ndtr call on an m x m grid)."""
+    """Brook-Evans transient matrix, fully vectorised (one ndtr call on an m x m grid)."""
     w = 2.0 * h / (2 * m - 1)
     c = np.arange(m) * w
     base = (c - k + shift)[:, None]       # S_new = c_i + z - k, z ~ N(shift, 1)
@@ -103,11 +103,11 @@ class BaselineCUSUM:
         z_n = (y_n - m_{n-1}) / sqrt(s_w^2 + v_{n-1}),
 
     which under the in-control hierarchical model are i.i.d. N(0,1) (Kalman
-    innovations) — so the Brook–Evans calibration of h stays exact and the CUSUM
+    innovations) - so the Brook-Evans calibration of h stays exact and the CUSUM
     runs from the 2nd test.  The baseline update is winsorised at |z| <= 2.5
     (robust to a single bad test).  After `n_learn` tests the baseline is frozen,
     so a slow septic drift cannot be absorbed into it; the residual correlation
-    induced by freezing is v/(s_w^2+v) ≈ 1/(n_learn+1).
+    induced by freezing is v/(s_w^2+v) ~ 1/(n_learn+1).
     """
 
     def __init__(self, n_learn: int = 12, k: float = 0.5, h: Optional[float] = None,
