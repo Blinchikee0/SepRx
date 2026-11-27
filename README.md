@@ -124,8 +124,8 @@ python -m seprx demo --out demo.png
 python hardware/cad/build.py
 ```
 
-- 68 tests cover the physics, the estimators (against closed forms and Monte Carlo), causality of the real-data
-  features, the conformal guarantees, the calibration code, the personal prior and the bench log parser.
+- 70 tests cover the physics, the estimators (against closed forms and Monte Carlo), causality of the real-data
+  features, the conformal guarantees, the calibration code, the personal prior, the bench log parser and the demo.
 - GitHub Actions runs lint, the tests on Python 3.10 and 3.12, the CAD build, the firmware simulator and a compile
   check of the Arduino code on every push.
 - Every number above comes from a script in `experiments/` with a fixed seed. Raw outputs are in `docs/results/`.
