@@ -87,7 +87,7 @@ def main(argv=None):
     d.add_argument("--stable", action="store_true", help="non-progressing patient (false-alarm check)")
     d.add_argument("--out", default=None)
     d.add_argument("--priors", default=None,
-                   help="empirical-Bayes priors JSON (docs/results/eb_prior.json from experiment 10)")
+                   help="empirical-Bayes priors JSON (docs/results/eb_prior.json, written by experiment 18)")
     a = ap.parse_args(argv)
     try:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")

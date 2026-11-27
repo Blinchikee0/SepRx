@@ -4,6 +4,7 @@ Run:  python experiments/exp05_deep_endotype.py
 """
 from __future__ import annotations
 
+import copy
 import json
 import pathlib
 import sys
@@ -62,6 +63,7 @@ def main(n=700, n_img=96, seed=0):
     t0 = time.time()
     h = pretrain_simclr(enc, pool, epochs=4, batch=256, verbose=True)
     print(f"simclr {time.time() - t0:.1f}s")
+    enc_state = copy.deepcopy(enc.state_dict())
     net = EndotypeNet(enc, extra_dim=E.shape[1])
     t0 = time.time()
     train_endotype_net(net, imgs[:a], E[:a], y[:a], epochs=25, batch=16, verbose=True)
@@ -82,6 +84,23 @@ def main(n=700, n_img=96, seed=0):
     cp = SplitConformalClassifier(alpha=0.1, score="lac", mondrian="class").fit(qc, y[a:b])
     res["ensemble_deep_classical_lac"] = metrics(qt, y[b:], cp) | {"ece": ece(qt, y[b:])}
     res["classical_all_features"]["ece"] = ece(cl.predict_proba(X[b:]), y[b:])
+
+    # wide & deep: linear head on the extras started from logistic regression, deep branch as a correction
+    from sklearn.linear_model import LogisticRegression
+    lr = LogisticRegression(max_iter=2000).fit(E[:a], y[:a])
+    enc2 = CellEncoder(64)
+    enc2.load_state_dict(enc_state)
+    torch.manual_seed(seed)
+    wd = EndotypeNet(enc2, extra_dim=E.shape[1], wide=True)
+    wd.init_wide(lr.coef_, lr.intercept_)
+    t0 = time.time()
+    train_endotype_net(wd, imgs[:a], E[:a], y[:a], epochs=25, batch=16, lr=5e-4, class_weight=False)
+    print(f"wide and deep {time.time() - t0:.1f}s")
+    wc, wt = predict_proba(wd, imgs[a:b], E[a:b]), predict_proba(wd, imgs[b:], E[b:])
+    Tw = fit_temperature(wc, y[a:b])
+    wc, wt = apply_temperature(wc, Tw), apply_temperature(wt, Tw)
+    cp = SplitConformalClassifier(alpha=0.1, score="lac", mondrian="class").fit(wc, y[a:b])
+    res["wide_deep_temperature_lac"] = metrics(wt, y[b:], cp) | {"ece": ece(wt, y[b:]), "temperature": Tw}
     res["simclr_loss_curve"] = h
     json.dump(res, open(OUT / "results" / "exp05.json", "w"), indent=1, default=float)
     print(json.dumps(res, indent=1, default=float))

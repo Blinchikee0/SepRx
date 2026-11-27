@@ -222,4 +222,6 @@ def monitor_kwargs(path) -> dict:
         kw["timing_forecaster"] = TippingForecaster(TippingPrior(**d["timing_prior"]))
     if "ttt_cqr_margin_h" in d:
         kw["ttt_cqr_margin_h"] = float(d["ttt_cqr_margin_h"])
+    if "personal_prior_after" in d:
+        kw["personal_prior_after"] = int(d["personal_prior_after"])
     return kw

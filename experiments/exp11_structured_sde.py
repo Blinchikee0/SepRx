@@ -45,7 +45,8 @@ VARIANTS = {"free": dict(structured=False), "structured_skew": dict(structured=T
             "structured_diag": dict(structured=True, skew=False),
             "structured_linear": dict(structured=True, skew=False, residual=False),
             "structured_diag_freebits": dict(structured=True, skew=False, free_bits_w=1.0),
-            "free_freebits": dict(structured=False, free_bits_w=1.0)}
+            "free_freebits": dict(structured=False, free_bits_w=1.0),
+            "structured_skew_freebits": dict(structured=True, skew=True, free_bits_w=1.0)}
 
 
 def main(variants=("free", "structured_skew", "structured_diag"), n_train=192, n_test=64, epochs=150, seeds=(0, 1)):

@@ -41,7 +41,7 @@ class SepRxMonitor:
                  alarm_H: float = 12.0, alarm_p: float = 0.5, horizons=(6.0, 12.0, 24.0),
                  consistency: ConsistencyMonitor = ConsistencyMonitor(), check_consistency: bool = True,
                  ttt_cqr_margin_h: float = 2.8, timing_forecaster: Optional[TippingForecaster] = None,
-                 vot_se: str = "laplace", personal_prior_after: int = 0):
+                 vot_se: str = "laplace", personal_prior_after: int = 10):
         # CQR margin from exp. 9, re-estimate it on local calibration data
         self.ttt_margin = ttt_cqr_margin_h
         # optional narrower model used only for the time-to-shock interval (exp. 10)

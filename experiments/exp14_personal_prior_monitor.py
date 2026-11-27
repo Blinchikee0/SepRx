@@ -21,7 +21,7 @@ from seprx.physio.patient import random_patient  # noqa: E402
 from seprx.pipeline.closed_loop import SepRxMonitor  # noqa: E402
 
 OUT = pathlib.Path(__file__).resolve().parents[1] / "docs" / "results"
-ARMS = {"population_prior": {}, "personal_prior": {"personal_prior_after": 10}}
+ARMS = {"population_prior": {"personal_prior_after": 0}, "personal_prior": {"personal_prior_after": 10}}
 
 
 def follow(pt, max_h=72.0):
