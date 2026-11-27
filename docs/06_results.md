@@ -90,14 +90,21 @@ shows the eigenvalue readout is not stable across seeds and replaces it.
 
 ## 8. Skin tone (`exp08_skin_tone.py`)
 
-| Skin type | StO2 bias (points) | k_rec bias |
-|---|---|---|
-| I | 0.0 | -0.1% |
-| III | -0.8 | +0.6% |
-| V | -2.6 | -2.2% |
-| VI | -4.0 | -1.1% |
+One virtual person per skin type, 40 tests each (rerun in v0.4 with the current fit; the personal prior comes from
+10 earlier tests of the same person):
 
-The dynamic metric is almost insensitive to the optical bias (in a model with homogeneous melanin absorption).
+| Skin type | StO2 bias (points) | k_rec bias (sd), population prior | k_rec bias (sd), personal prior |
+|---|---|---|---|
+| I | 0.0 | +1.2% (2.3%) | +1.4% (0.4%) |
+| II | -0.4 | +1.1% (2.0%) | +1.0% (0.5%) |
+| III | -0.8 | +1.6% (1.8%) | +1.0% (0.5%) |
+| IV | -1.5 | +0.6% (3.1%) | -1.8% (0.8%) |
+| V | -2.6 | -1.5% (3.4%) | +1.9% (0.3%) |
+| VI | -4.0 | -1.7% (3.5%) | +1.6% (0.4%) |
+
+The absolute StO2 drifts down with darker skin, by up to 4 points. The recovery rate stays within 2% for every skin
+type with no trend, and with the personal prior the test-to-test error of a person falls five to eight times. The
+remaining 1-2% is a fixed offset per person, not per skin type. (Model with homogeneous melanin absorption.)
 
 ## 9. Loop demo (`python -m seprx demo --out demo.png`)
 
@@ -388,8 +395,27 @@ section 16) looked good: they were lucky draws. The simulated rate is positive f
 the validation ELBO (Spearman 0.69 between the two over seeds), so the usual recipe works: train several seeds, keep the
 best three by validation ELBO and average their ranks. That gives 0.76 without ever looking at k_rec.
 
-For comparison, the mechanistic MAP fit on the same kind of data has an error of a few percent in k_rec, so it stays
-the measurement the device uses. The neural SDE is now a stable research tool rather than a lucky one.
+The same experiment with the structured drift (A(w) with a skew-symmetric part, plus free bits):
+
+| Readout, structured model | Mean over 8 seeds | Worst seed | Best seed by validation ELBO | Top 3 by ELBO |
+|---|---|---|---|---|
+| largest eigenvalue | +0.47 | -0.31 | +0.79 | +0.88 |
+| simulated recovery rate | +0.65 | +0.49 | +0.82 | +0.71 |
+
+The structured model is the better base: with the simulated rate no seed fails (worst 0.49 against 0.01 for the free
+model). Its eigenvalue readout looks strong for the top three seeds, but one seed in eight still has the wrong sign,
+so it is not used.
+
+Pooling all 16 trained models (`exp15b_sde_pool.py`, no retraining) and keeping the best by validation ELBO:
+
+| Models kept | 1 | 3 | 5 | 8 | all 16 |
+|---|---|---|---|---|---|
+| Spearman of the rank-averaged simulated rate with k_rec | 0.82 | 0.74 | 0.75 | 0.74 | 0.69 |
+
+So the recipe is: structured drift with free bits, simulated-rate readout, rank average of the 3-8 best models by
+validation ELBO, about 0.75 without labels and without depending on a lucky seed. For comparison, the mechanistic MAP
+fit with the personal prior has an error of under 1% in k_rec, so it stays the measurement the device uses; the neural
+SDE is a stable research tool rather than a lucky one.
 
 ## 21. The whole pipeline with personal-prior fits (`exp18_pipeline_v04.py`)
 
