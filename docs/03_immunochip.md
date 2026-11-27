@@ -33,17 +33,19 @@ frames. 2000 fps is the target for a product.
 
 ## What the design space study showed (experiment 4)
 
-Synthetic cohort, PROVIDE endotype rule, 2000 patients per point, features are ferritin and TNF only:
+Synthetic cohort, PROVIDE endotype rule, 2000 patients per point, features are ferritin and TNF only. Rerun in v0.4
+with the cross-validated L1 classifier:
 
 | Aptamer K_d | 30 min | 60 min | 120 min |
 |---|---|---|---|
 | 1 nM (typical aptamer) | AUROC 0.80 | 0.85 | 0.93 |
-| 100 pM | 0.90 | 0.97 | 0.98 |
-| 10 pM | 0.975 | 0.98 | 0.98 |
+| 100 pM | 0.91 | 0.975 | 0.98 |
+| 10 pM | 0.98 | 0.985 | 0.98 |
 | 1 pM | 0.98 | 0.98 | 0.98 |
 
 Adding the zone A cell features at K_d = 1 nM and 30 min raises the AUROC to 0.96. With "functional
-mechanophenotyping" (deformability before and after 15 min of LPS, which is our proposal) it reaches 0.97.
+mechanophenotyping" (deformability before and after 15 min of LPS, which is our proposal) it reaches 0.98. Across the
+36 design points the conformal sets almost never mix MALS with immunoparalysis (0% at 34 points, 0.2-0.6% at two).
 
 Sensor requirement: K_d of 10 pM or lower at 30 min, or 100 pM or lower at 60 min. Otherwise the cell channel is
 required. Ways to get to pM sensitivity: a sandwich format with enzymatic amplification, pre-concentration on magnetic
