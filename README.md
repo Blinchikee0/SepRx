@@ -46,10 +46,17 @@ critical slowing down. I tested that on the open PhysioNet/CinC 2019 data (40,33
   turned out to be an artefact: computed on forward-filled data it encodes when nurses chart, not how the heart and
   vessels interact. Computed only on hours that were actually measured, it adds nothing.
 
-So routine hourly data do not carry a usable resilience signal, which is the case for an active probe. The model
-itself is competitive (Challenge utility 0.39 within a hospital, decision threshold chosen out-of-fold), but it loses
-a good part of that when moved to the other hospital, so the alert threshold has to be re-tuned at each site. Details
-and caveats: [docs/06_results.md](docs/06_results.md), section 15.
+So routine hourly data do not carry a usable resilience signal, which is the case for an active probe.
+
+The early warning model itself is strong. In v0.4 I found that its early stopping was split by row, so hours of the
+same patient leaked into validation and training never stopped. With a validation set of whole patients:
+
+![PhysioNet models](docs/figures/physionet_models.png)
+
+Challenge utility 0.40 (clinical features) and 0.46 (all features) within a hospital, and the biggest gain where it
+was weakest: trained on hospital A and tested on hospital B the utility went from 0.20 to 0.29 (clinical) and from
+0.30 to 0.38 (all features). The threshold taken from the training hospital is within 0.002-0.015 of the best one
+possible on the new hospital. Details: [docs/06_results.md](docs/06_results.md), sections 15 and 19.
 
 ### Simulation: active probing, forecasting, scheduling
 
@@ -64,20 +71,21 @@ Other numbers from the simulator:
 |---|---|---|
 | Occlusions needed per day with Bayesian adaptive scheduling | 9.2 instead of 24 | exp. 7 |
 | TNF sensor affinity needed for a 30 min assay | K_d of 10 pM or better | exp. 4 |
-| Recovery rate read out by a neural SDE without labels | Spearman 0.76 | exp. 6 |
+| Recovery rate read out by a neural SDE without labels (top 3 of 8 seeds by validation ELBO) | Spearman 0.76 | exp. 15 |
 | Bias of k_rec across skin types I-VI (absolute StO2 is off by up to 4 points) | 2% or less | exp. 8 |
 | Coverage of the 80% time-to-shock interval before / after conformal correction | 68.5% / 86.6% | exp. 9 |
 
-### Honest uncertainty (v0.3)
+### Honest uncertainty
 
 ![Calibration fixes](docs/figures/calibration_v03.png)
 
 - **A.** The deep endotype network was overconfident. One temperature parameter fitted on the calibration split
   cuts the ambiguous MALS-plus-immunoparalysis sets from 13% to 0% and the mean set size from 1.51 to 1.12, at the
   same 90% coverage.
-- **B.** The default (Laplace) standard error of the recovery rate is too small because the fit has a curved
-  likelihood ridge: the 95% interval only covers the true value 80% of the time. A parametric bootstrap raises that
-  to 85%. Better, but not there yet, and the docs say so.
+- **B.** With a fixed population prior the recovery-rate fit was biased along a likelihood ridge, and its 95%
+  interval covered the true value only 80-86% of the time. The patch measures the same person many times, so v0.4
+  fits the patient's first ten tests jointly and uses the result as a personal prior. On new virtual patients the
+  error drops from 3.6% to 0.7% and the 95% interval covers 95% of the time.
 
 ## Hardware
 
@@ -111,7 +119,7 @@ python -m seprx demo --out demo.png
 python hardware/cad/build.py
 ```
 
-- 61 tests cover the physics, the estimators (against closed forms and Monte Carlo), causality of the real-data
+- 64 tests cover the physics, the estimators (against closed forms and Monte Carlo), causality of the real-data
   features, the conformal guarantees and the calibration code.
 - Every number above comes from a script in `experiments/` with a fixed seed. Raw outputs are in `docs/results/`.
 - Real data: `python -m seprx.data.physionet2019 download` fetches the PhysioNet 2019 files and checks their MD5

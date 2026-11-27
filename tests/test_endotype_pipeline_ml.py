@@ -78,6 +78,9 @@ def test_latent_sde_trains_and_reports_eigenvalue():
     assert np.isfinite(hist[-1]) and hist[-1] < hist[0]
     lam = m.leading_eigenvalue(torch.zeros(2))
     assert np.isfinite(lam)
+    zp, wm = m.posterior_path(torch.as_tensor(Y, dtype=torch.float32), torch.as_tensor(U, dtype=torch.float32))
+    rates = [m.simulated_rate(zp[i, 0], wm[i]) for i in range(4)]
+    assert all(np.isfinite(r) and r > 0 for r in rates)
 
 
 @pytest.mark.torch

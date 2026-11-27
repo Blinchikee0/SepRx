@@ -76,7 +76,8 @@ to use on the device. See [05_ml.md](05_ml.md).
 ![exp06](figures/exp06_latent_sde.png)
 
 Without labels, lambda_1 along the posterior trajectory after release has Spearman 0.76 with the true k_rec. At the
-resting point it is -0.32. Particle filter: StO2 reconstruction RMSE 0.14 points.
+resting point it is -0.32. Particle filter: StO2 reconstruction RMSE 0.14 points. This was a single seed; section 20
+shows the eigenvalue readout is not stable across seeds and replaces it.
 
 ## 7. Adaptive probing (`exp07_adaptive_probing.py`, 20 + 20 patients)
 
@@ -151,8 +152,7 @@ The 95% interval under-covers because the likelihood has a curved ridge. Experim
 | parametric bootstrap, 30 replicates (v0.3) | 0.61 | 0.85 | 0.80 | ~2 s |
 
 The bootstrap helps, mostly in the tails, but does not reach nominal coverage. The remaining error is bias rather than
-spread, so a wider SE alone will not fix it. For now the safe reading is: treat the printed 95% interval as roughly an
-85% interval. The forecast is hardly affected, because sigma_phys dominates the error there.
+spread, so a wider SE alone will not fix it. Section 18 finds the source of the bias and fixes it.
 
 ## 14. Empirical Bayes for the forecast and the CUSUM (`exp10_empirical_bayes.py`)
 
@@ -217,9 +217,8 @@ the clinical model; now it is 0.199 and 0.272, and the AUROC also dropped a litt
 things changed at once: the model now runs 600 boosting rounds instead of 300 (early stopping never triggered), which
 fits the source hospital more closely, and the threshold is now tuned honestly on the source hospital, whose
 probability scale does not carry over to the other one. The out-of-fold utility on the source hospital (0.36-0.44)
-against 0.20-0.33 on the target shows the size of that shift. The practical conclusion: an alert threshold has to be
-re-set on local data at every new site. The ranking of the feature sets, and the charting artefact below, are the
-same in all six scenarios.
+against 0.20-0.33 on the target shows the size of that shift. The ranking of the feature sets, and the charting
+artefact below, are the same in all six scenarios. Section 19 traces the drop to an early-stopping bug and fixes it.
 
 The gain is statistically significant (patient bootstrap, `exp12b`: delta AUPRC +0.093 [0.078, 0.107], delta utility
 +0.065 [0.052, 0.079]), but the ablation and a control experiment show it is not physiology (`exp12b`, `exp12c`, one
@@ -268,11 +267,9 @@ The same value of 0.353 across different architectures points to posterior colla
 penalty pushes q(w) onto the prior and A(w) barely depends on the data. Structure reduces the spread across seeds but
 does not on its own make the rate identifiable.
 
-Free bits (v0.3) help the free model: both seeds now give a usable readout (0.56 and 0.79, the best single run so
-far) instead of 0.07 and 0.69. They do not fix the structured model, whose A(w) eigenvalues still sit at 0.353 and
-whose path readout swings between seeds. Two seeds per variant is not enough to call it settled, so this is a lead,
-not a result. The practical recommendation stays the same: the recovery rate comes from the mechanistic MAP fit, and
-the neural SDE is a research tool.
+With free bits the free model gave 0.56 and 0.79 on two seeds, which looked like a fix. Section 20 shows, with 8
+seeds, that this was luck: the eigenvalue readout itself is not identifiable, and the sign of its correlation with
+k_rec changes from seed to seed. Section 20 also gives the readout that does work.
 
 ## 17. Benchmark v0.1 to v0.2 (`benchmarks/bench.py`, same seeds)
 
@@ -299,3 +296,92 @@ the neural SDE is a research tool.
 In the v0.2 column the benchmark uses only the tempered forecast model. The combined scheme with a separate timing
 model (exp. 10) also brings the median time-to-shock error from 14.9 to 8.5 h and the conformal width from 52.7 to
 32.6 h.
+
+# v0.4: fixing the weak spots
+
+## 18. Personal prior for the recovery-rate fit (`exp13_vot_uncertainty.py`, `exp14_personal_prior_monitor.py`)
+
+Why the intervals in section 13 under-covered. Over 300 records the standardised error of log k_rec had mean +0.84
+and sd 1.26, and it correlated with the fitted tau_h (+0.95) and S_a (-0.94). So the fit was biased along the
+(S_a, q0, h) ridge, not just noisy. The population prior centres S_a at 0.95, but the arterial saturation as the NIRS
+chain reports it is a property of the device and the patient's skin (melanin shifts it), so a fixed prior pulls every
+patient a bit in their own direction. Widening the interval cannot fix that.
+
+The fix uses something the device has anyway: the same patient is measured many times. `patient_prior` fits the
+patient's first ten tests jointly, with S_a and tau_h shared and m, q0, h free per test, and returns a personal prior
+(joint SE x 1.5, floored at 0.003 for S_a and 0.07 for log tau_h). Later tests are fitted with it. The settings were
+chosen on one set of virtual patients (seed 7) and checked on a different one (seed 2026): 60 patients with random
+physiology and skin type, some of them septic and drifting, 10 later tests each.
+
+| Fit of a later test | RMSE of log k_rec | Bias | 68% interval coverage | 95% interval coverage |
+|---|---|---|---|---|
+| population prior (as before) | 3.6% | -0.1% | 0.60 | 0.86 |
+| personal prior from the first 10 tests | 0.7% | +0.3% | 0.70 | 0.95 |
+
+The error drops five-fold and the intervals reach their nominal coverage.
+
+Does it help the whole monitor? Experiment 14 runs the same virtual trial as section 2 (40 + 40 + 40 patients, the
+same records for both monitors). `SepRxMonitor(personal_prior_after=10)` refits the first ten valid tests with the
+personal prior and replays them, so the CUSUM baseline and the forecast see one consistent series.
+
+| Monitor | RMSE of log k_rec | Sensitivity | Median lead time | False alarms | Median log BF (H_dyn / H_level) | Power / false positives at log BF > 5 |
+|---|---|---|---|---|---|---|
+| population prior | 4.2% | 100% | 11.3 h | 0 | +19.6 / -5.1 | 100% / 10% |
+| personal prior | 1.2% | 100% | 11.5 h | 0 | +22.4 / -5.0 | 100% / 10% |
+
+The alarm itself barely changes, because the forecast error is dominated by real physiological variation
+(sigma_phys), not by the fit. The hypothesis test gets clearly stronger evidence under H_dyn. In a real study the
+personal prior matters most for the Bayes factor and for anything that compares tau_rec values directly (Phase 1
+agreement, Bland-Altman).
+
+## 19. PhysioNet model: patient-level early stopping (`exp16_physionet_transfer.py`)
+
+The cross-hospital drop in section 15 came from a bug in how early stopping was set up, not from the threshold.
+`HistGradientBoostingClassifier(early_stopping=True)` holds out a random 10% of rows. Hours from the same patient land
+on both sides, the validation loss keeps falling, and the model ran to its 600-round cap, fitting the training
+hospital far too closely. v0.4 passes a validation set of whole patients (`X_val`, `y_val`). Training now stops after
+90-250 rounds. Other changes: charting-frequency features added to the full set (causal and predictive, not
+physiological, see exp12c), and cross-fitting, where the three out-of-fold models are averaged for the test
+prediction.
+
+Test utility (normalised Challenge score), with the threshold picked on out-of-fold predictions of the training
+hospital:
+
+| Scenario | Features | v0.3 | v0.4 | AUROC v0.4 | Best possible threshold (uses test labels) |
+|---|---|---|---|---|---|
+| within, 70/30 by patient | clinical | 0.394 | 0.404 | 0.842 | 0.414 |
+| | clinical + CSD (+ charting in v0.4) | 0.453 | 0.459 | 0.861 | 0.466 |
+| hospital A to B | clinical | 0.199 | 0.291 | 0.780 | 0.294 |
+| | clinical + CSD (+ charting in v0.4) | 0.297 | 0.375 | 0.817 | 0.377 |
+| hospital B to A | clinical | 0.272 | 0.301 | 0.767 | 0.316 |
+| | clinical + CSD (+ charting in v0.4) | 0.328 | 0.359 | 0.791 | 0.370 |
+
+![PhysioNet models](figures/physionet_models.png)
+
+All six scenarios improve, and the transfer between hospitals improves the most (A to B: +0.09 for the clinical model).
+The threshold carried over from the training hospital is now within 0.002-0.015 of the best threshold that could be
+found with the test labels, so re-tuning it at a new site would gain little. What is left of the gap between hospitals
+is the ranking itself (AUROC 0.78-0.82 against 0.84-0.86 within).
+
+A second idea did not work and is reported anyway: matching the alert rate instead of the probability (flagging the
+same share of hours at the new hospital) lowered the cross-site utility to 0.23-0.34. The hospitals differ in how
+often patients become septic, so a fixed alert rate is the wrong thing to keep.
+
+## 20. A readout of the latent SDE that survives a change of seed (`exp15_sde_seed_selection.py`)
+
+Eight seeds of the free-drift model with free bits, trained on 160 cycles, validated on 32, tested on 64 (k_rec labels
+are used only for the test score). Three label-free readouts per model:
+
+| Readout | Mean Spearman over 8 seeds | Worst seed | Best seed by validation ELBO | Rank average of top 3 by ELBO |
+|---|---|---|---|---|
+| largest eigenvalue along the path (v0.1-v0.3) | -0.01 | -0.83 | -0.62 | -0.11 |
+| eigenvalue of the mode the decoder sees most | -0.47 | -0.62 | -0.59 | -0.57 |
+| recovery rate of the simulated, decoded signal (v0.4) | +0.55 | +0.01 | +0.71 | +0.76 |
+
+The old readout is a coin toss in sign. That is why results from one or two seeds (0.76 in exp. 6, 0.56 and 0.79 in
+section 16) looked good: they were lucky draws. The simulated rate is positive for every seed, and its quality tracks
+the validation ELBO (Spearman 0.69 between the two over seeds), so the usual recipe works: train several seeds, keep the
+best three by validation ELBO and average their ranks. That gives 0.76 without ever looking at k_rec.
+
+For comparison, the mechanistic MAP fit on the same kind of data has an error of a few percent in k_rec, so it stays
+the measurement the device uses. The neural SDE is now a stable research tool rather than a lucky one.

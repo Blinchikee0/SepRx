@@ -50,7 +50,7 @@ sequenceDiagram
 | Raw signals | `firmware/bench_esp32` | cuff pressure at 100 Hz, NIRS frames at ~10 Hz (dark/760/850 x 2 detectors), motion, ECG | CSV over USB or BLE |
 | Optics | `seprx/physio/nirs.py` | SRS gives StO2, MBLL gives dHbO2/dHHb | StO2(t) |
 | QC | `seprx/signal/vot.py` | motion, complete occlusion, stable baseline, fit quality | pass/fail with reasons |
-| Model fit | `seprx/signal/vot.py` | exact ODE solution, MAP fit, Laplace or bootstrap SE | k_rec, SE, tau_rec, m, h, tau_h |
+| Model fit | `seprx/signal/vot.py` | exact ODE solution, MAP fit with a personal prior after the first 10 tests, Laplace or bootstrap SE | k_rec, SE, tau_rec, m, h, tau_h |
 | Model check | `seprx/koopman`, `pipeline` | DMD on data vs DMD on bootstrap replicates of the fit | z score, "lower confidence" flag |
 | Alarm | `seprx/ews/cusum.py` | self-starting CUSUM with a false-alarm budget | alarm yes/no |
 | Forecast | `seprx/ews/tipping.py` | square-root law: P(shock within 6/12/24 h), time quantiles | probabilities, intervals |

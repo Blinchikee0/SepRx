@@ -116,7 +116,7 @@ def main():
          f"- Calibrated intervals: Bayes 80% covers {100 * e9.get('raw_bayes_coverage', float('nan')):.0f}%,"
          f" {100 * e9.get('cqr_coverage', float('nan')):.0f}% after conformal correction.\n"
          "- Skin tone: StO2 off by up to 4 points, k_rec by 2% or less.\n"
-         "- A neural SDE finds the recovery rate without labels (Spearman 0.76).\n"
+         "- A neural SDE finds the recovery rate without labels (Spearman 0.76, 8 seeds).\n"
          "- Firmware: 8/8 safety scenarios, 3 independent safety layers.", 18)
 
     a = panel(fig, [0.02, 0.012, 0.96, 0.08], "8. Conclusions and limitations", color=RED)

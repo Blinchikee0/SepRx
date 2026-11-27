@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.4.0: fixing the weak spots
+
+- VOT fit: the 95% interval covered the true rate only 80-86% of the time. The cause was bias along the
+  (S_a, q0, h) likelihood ridge, because the population prior on S_a does not match each patient and device. New
+  `patient_prior` fits the patient's first ten tests jointly (shared S_a and tau_h) and returns a personal prior.
+  On held-out virtual patients the error of log k_rec drops from 3.6% to 0.7% and the 95% interval covers 0.95
+  (exp. 13). `SepRxMonitor(personal_prior_after=10)` switches to it and replays the first tests; in the virtual trial
+  the median log Bayes factor under H_dyn rises from 19.6 to 22.4 with no change in false alarms (exp. 14).
+- PhysioNet model: early stopping used a random split of rows, so hours of the same patient leaked into validation and
+  training never stopped (600 rounds). Validation is now a set of whole patients, plus charting-frequency features and
+  cross-fitting. Test utility improves in all six scenarios, most across hospitals: A to B 0.199 to 0.291 (clinical)
+  and 0.297 to 0.375 (all features), B to A 0.272 to 0.301 and 0.328 to 0.359, within 0.394 to 0.404 and 0.453 to
+  0.459 (exp. 16). Matching the alert rate across hospitals was tried and is worse; it is reported, not used.
+- Latent SDE: the largest-eigenvalue readout is not identifiable; over 8 seeds its correlation with k_rec ranged
+  from -0.83 to +0.80, so earlier one- and two-seed results were lucky. New `LatentSDE.simulated_rate` measures the
+  recovery of the decoded signal when the learned prior is run forward: positive on all 8 seeds, Spearman 0.76 for the
+  top three seeds by validation ELBO (exp. 15). Trained models are cached in `benchmarks/.cache`.
+- Tests for the personal prior and the monitor switch.
+
 ## 0.3.0: calibration fixes, English docs
 
 ### ML fixes

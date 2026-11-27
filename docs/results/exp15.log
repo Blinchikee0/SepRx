@@ -1,0 +1,34 @@
+seed 0: val ELBO   167.40  slowest_mode +0.366  observed_mode -0.278  simulated_rate +0.550  161s
+seed 1: val ELBO   186.92  slowest_mode -0.623  observed_mode -0.590  simulated_rate +0.711  108s
+seed 2: val ELBO   175.35  slowest_mode +0.530  observed_mode -0.342  simulated_rate +0.797  93s
+seed 3: val ELBO   141.43  slowest_mode -0.830  observed_mode -0.449  simulated_rate +0.449  93s
+seed 4: val ELBO   135.31  slowest_mode -0.834  observed_mode -0.608  simulated_rate +0.282  93s
+seed 5: val ELBO   165.72  slowest_mode +0.797  observed_mode -0.443  simulated_rate +0.009  94s
+seed 6: val ELBO   181.59  slowest_mode +0.740  observed_mode -0.622  simulated_rate +0.776  93s
+seed 7: val ELBO   179.81  slowest_mode -0.193  observed_mode -0.434  simulated_rate +0.796  93s
+{
+ "variant": "free_freebits",
+ "n_seeds": 8,
+ "slowest_mode": {
+  "mean_over_seeds": -0.005958104395604402,
+  "min_over_seeds": -0.834157509157509,
+  "best_val_elbo_seed": -0.62257326007326,
+  "top3_val_elbo_rank_average": -0.11118108888561873,
+  "corr_val_elbo_vs_spearman": 0.3333333333333334
+ },
+ "observed_mode": {
+  "mean_over_seeds": -0.4707989926739926,
+  "min_over_seeds": -0.6222527472527472,
+  "best_val_elbo_seed": -0.5904304029304028,
+  "top3_val_elbo_rank_average": -0.568651694452175,
+  "corr_val_elbo_vs_spearman": -0.07142857142857144
+ },
+ "simulated_rate": {
+  "mean_over_seeds": 0.5462454212454212,
+  "min_over_seeds": 0.009294871794871793,
+  "best_val_elbo_seed": 0.7111721611721611,
+  "top3_val_elbo_rank_average": 0.7629569503026896,
+  "corr_val_elbo_vs_spearman": 0.6904761904761906
+ }
+}
+exp15 exit=0

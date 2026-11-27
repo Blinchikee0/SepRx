@@ -5,6 +5,7 @@ never a treatment.  The screen shows numbers with uncertainty and no recommendat
 """
 from __future__ import annotations
 
+import copy
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
@@ -19,7 +20,7 @@ from ..ews.tipping import TippingForecaster, TippingPosterior
 from ..koopman.consistency import ConsistencyMonitor
 from ..koopman.dmd import recovery_rate_dmd, recovery_rate_dmd_batch  # noqa: F401
 from ..physio.microvascular import vot_curve, MicrovascularParams
-from ..signal.vot import VOTFit, VOTRecord, fit_vot
+from ..signal.vot import VOTFit, VOTFitPrior, VOTRecord, fit_vot, patient_prior
 
 
 @dataclass
@@ -41,15 +42,20 @@ class SepRxMonitor:
                  alarm_H: float = 12.0, alarm_p: float = 0.5, horizons=(6.0, 12.0, 24.0),
                  consistency: ConsistencyMonitor = ConsistencyMonitor(), check_consistency: bool = True,
                  ttt_cqr_margin_h: float = 2.8, timing_forecaster: Optional[TippingForecaster] = None,
-                 vot_se: str = "laplace"):
+                 vot_se: str = "laplace", personal_prior_after: int = 0):
         # CQR margin from exp. 9, re-estimate it on local calibration data
         self.ttt_margin = ttt_cqr_margin_h
         # optional narrower model used only for the time-to-shock interval (exp. 10)
         self.fc_timing = timing_forecaster
         self.vot_se = vot_se
+        # after this many valid tests, refit them with a personal S_a / tau_h prior and replay (exp. 13)
+        self.personal_prior_after = personal_prior_after
+        self.prior: Optional[VOTFitPrior] = None
+        self._records: List = []
         self.check_consistency = check_consistency
         self.fc = forecaster or TippingForecaster()
         self.cusum = cusum or BaselineCUSUM()
+        self._cusum0 = copy.deepcopy(self.cusum)
         self.alarm_H, self.alarm_p, self.horizons = alarm_H, alarm_p, horizons
         self.cons = consistency
         self.T: List[float] = []
@@ -88,8 +94,29 @@ class SepRxMonitor:
             return {"z": np.nan, "consistent": True, "interval_inflation": 1.0, "message": "check skipped"}
         return self.cons.check(d_obs, 0.0, float(np.mean(reps)), float(np.std(reps) + 1e-9))
 
+    def _fit(self, rec: VOTRecord) -> VOTFit:
+        if self.prior is None:
+            return fit_vot(rec, se=self.vot_se)
+        return fit_vot(rec, se=self.vot_se, prior=self.prior)
+
     def ingest(self, t_h: float, rec: VOTRecord) -> MonitorState:
-        return self.ingest_fit(t_h, fit_vot(rec, se=self.vot_se), rec)
+        st = self.ingest_fit(t_h, self._fit(rec), rec)
+        if self.personal_prior_after and self.prior is None:
+            self._records.append((t_h, rec))
+            if sum(s.valid for s in self.history) >= self.personal_prior_after:
+                st = self._switch_to_personal_prior()
+        return st
+
+    def _switch_to_personal_prior(self) -> MonitorState:
+        self.prior = patient_prior([r for _, r in self._records])
+        self.T, self.K, self.S, self.history = [], [], [], []
+        self.alarm_time, self.posterior = None, None
+        self.cusum = copy.deepcopy(self._cusum0)
+        st = None
+        for t_h, rec in self._records:
+            st = self.ingest_fit(t_h, self._fit(rec), rec)
+        self._records = []
+        return st
 
     def ingest_fit(self, t_h: float, fit: VOTFit, rec: Optional[VOTRecord] = None) -> MonitorState:
         """Update with an already fitted test (lets several monitors share one set of fits)."""

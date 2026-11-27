@@ -1,0 +1,29 @@
+dynamic septic=True done 154s
+dynamic septic=False done 541s
+level septic=True done 760s
+{
+ "n_per_arm": 40,
+ "population_prior": {
+  "rmse_logk": 0.0415903426256683,
+  "sensitivity": 1.0,
+  "lead_time_h_median": 11.25,
+  "false_alarm_stays": 0.0,
+  "false_alarms_per_patient_day": 0.0,
+  "logBF_dynamic_median": 19.592677264161765,
+  "logBF_level_median": -5.121611509136848,
+  "power_logBF>5": 1.0,
+  "false_positive_logBF>5": 0.1
+ },
+ "personal_prior": {
+  "rmse_logk": 0.011897062156472906,
+  "sensitivity": 1.0,
+  "lead_time_h_median": 11.48333333333333,
+  "false_alarm_stays": 0.0,
+  "false_alarms_per_patient_day": 0.0,
+  "logBF_dynamic_median": 22.397527572327526,
+  "logBF_level_median": -5.000448288929629,
+  "power_logBF>5": 1.0,
+  "false_positive_logBF>5": 0.1
+ }
+}
+exp14 exit=0

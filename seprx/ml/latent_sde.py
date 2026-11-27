@@ -195,6 +195,47 @@ class LatentSDE(nn.Module):
             out.append(float(torch.linalg.eigvals(J).real.max()))
         return np.array(out)
 
+    def observed_eigenvalues(self, z_path: torch.Tensor, w: torch.Tensor, z_ref: torch.Tensor) -> np.ndarray:
+        """Real part of the eigenvalue whose mode dominates the decoded response, at each state.
+
+        The largest real part (local_eigenvalues) can belong to a mode the decoder barely sees,
+        and which mode is the slow one changes from seed to seed. Here the displacement z - z_ref
+        is written in the eigenbasis of the local Jacobian and each mode is weighted by how much
+        it moves the output, |C v_i| |a_i|. This does not depend on the latent coordinates and
+        uses no labels.
+        """
+        u0 = torch.zeros(self.cfg.u_dim)
+        C = self.dec.weight.detach()
+        out = []
+        for z in z_path:
+            J = torch.autograd.functional.jacobian(lambda zz: self.drift_prior(zz, u0, w), z)
+            lam, V = torch.linalg.eig(J)
+            a = torch.linalg.solve(V, (z - z_ref).to(V.dtype))
+            weight = (C.to(V.dtype) @ V).abs().sum(0) * a.abs()
+            out.append(float(lam[int(torch.argmax(weight))].real))
+        return np.array(out)
+
+    @torch.no_grad()
+    def simulated_rate(self, z0: torch.Tensor, w: torch.Tensor, window: int = 5, settle: int = 200) -> float:
+        """Recovery rate of the decoded output when the learned prior is run forward from z0 (u = 0).
+
+        Fits log|y(t) - y_inf| over the first `window` steps, where y_inf is where the prior settles.
+        Measured in observation space, so it is a positive rate whatever the latent coordinates are.
+        """
+        u0 = torch.zeros(1, self.cfg.u_dim)
+        z, w = z0.reshape(1, -1), w.reshape(1, -1)
+        ys = []
+        for k in range(settle):
+            if k <= window:
+                ys.append(float(self.dec(z)[0, 0]))
+            z = z + self.drift_prior(z, u0, w) * self.cfg.dt
+        y_inf = float(self.dec(z)[0, 0])
+        d = np.abs(np.array(ys) - y_inf)
+        if np.any(d <= 1e-9):
+            return np.nan
+        t = np.arange(d.size) * self.cfg.dt
+        return float(-np.polyfit(t, np.log(d), 1)[0])
+
     def fixed_point(self, w: torch.Tensor, z_init: Optional[torch.Tensor] = None, iters: int = 30):
         z = torch.zeros(self.cfg.z_dim) if z_init is None else z_init.clone()
         u0 = torch.zeros(self.cfg.u_dim)

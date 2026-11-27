@@ -227,6 +227,68 @@ def fit_vot(rec: VOTRecord, s_art_fixed: Optional[float] = None,
     return out
 
 
+def _noise_scale(rec: VOTRecord, t, s):
+    bmask = (t >= rec.t_occ - 45) & (t < rec.t_occ - 1)
+    bs = s[bmask] - np.mean(s[bmask]) if bmask.sum() > 20 else s - np.median(s)
+    rho = float(np.clip(np.corrcoef(bs[:-1], bs[1:])[0, 1], 0.0, 0.95)) if bs.size > 3 else 0.0
+    return float(np.sqrt(np.var(bs) * (1 + rho) / (1 - rho))) or 1e-3
+
+
+def patient_prior(records: List[VOTRecord], base: VOTFitPrior = DEFAULT_PRIOR,
+                  min_sd: tuple = (0.003, 0.07), inflate: float = 1.5) -> VOTFitPrior:
+    """Personal prior for S_a and tau_h from a joint fit of the patient's own tests.
+
+    S_a and tau_h are shared across the records, m, q0 and h are free per record. With ten or so
+    tests the shared shape is pinned down by the data, so later single-test fits no longer slide
+    along the (S_a, q0, h) ridge towards the population prior. The returned sd is the joint SE
+    times `inflate`, floored at `min_sd`, to leave room for slow drift.
+    """
+    fits, data = [], []
+    for rec in records:
+        f = fit_vot(rec, prior=base)
+        if not f.ok:
+            continue
+        valid = np.isfinite(rec.sto2) & (~np.asarray(rec.motion, bool) if rec.motion is not None else True)
+        t, s = rec.t[valid], rec.sto2[valid]
+        fits.append(f)
+        data.append((rec, t, s, _noise_scale(rec, t, s)))
+    if len(data) < 3:
+        return base
+    nrec = len(data)
+    x0 = [np.median([np.log(f.params["tau_h"]) for f in fits]), np.median([f.params["s_art"] for f in fits])]
+    for f in fits:
+        x0 += [np.log(f.params["m"]), np.log(f.params["q0"]), np.log(f.params["h"])]
+    x0 = np.array(x0)
+    lo = np.r_[LOWER[3], LOWER[4], np.tile(LOWER[:3], nrec)]
+    hi = np.r_[UPPER[3], UPPER[4], np.tile(UPPER[:3], nrec)]
+    x0 = np.clip(x0, lo + 1e-6, hi - 1e-6)
+    sizes = [d[1].size for d in data]
+
+    def resid(x):
+        out = []
+        for i, (rec, t, s, sc) in enumerate(data):
+            xi = np.r_[x[2 + 3 * i: 5 + 3 * i], x[0], x[1]]
+            out.append((vot_curve(t, _unpack(xi), rec.t_occ, rec.t_rel) - s) / sc)
+        out.append([(x[0] - base.log_tau_h[0]) / base.log_tau_h[1], (x[1] - base.s_art[0]) / base.s_art[1]])
+        return np.concatenate(out)
+
+    from scipy.sparse import lil_matrix
+    sp = lil_matrix((sum(sizes) + 2, x0.size), dtype=int)
+    row = 0
+    for i, m in enumerate(sizes):
+        sp[row:row + m, [0, 1, 2 + 3 * i, 3 + 3 * i, 4 + 3 * i]] = 1
+        row += m
+    sp[row, 0] = sp[row + 1, 1] = 1
+    res = least_squares(resid, x0, bounds=(lo, hi), method="trf", x_scale="jac", jac_sparsity=sp)
+    J = res.jac.toarray() if hasattr(res.jac, "toarray") else res.jac
+    dof = max(res.fun.size - x0.size, 1)
+    scale = max(float(res.fun @ res.fun) / dof, 1.0)
+    C = scale * np.linalg.pinv(J.T @ J)
+    se_lt, se_sa = np.sqrt(max(C[0, 0], 0.0)), np.sqrt(max(C[1, 1], 0.0))
+    return VOTFitPrior(s_art=(float(res.x[1]), float(max(inflate * se_sa, min_sd[0]))),
+                       log_tau_h=(float(res.x[0]), float(max(inflate * se_lt, min_sd[1]))))
+
+
 def quality_check(rec: VOTRecord, fit: VOTFit,
                   min_desat_pct_s: float = 0.05, max_baseline_slope: float = 0.05, min_decel: float = 0.9,
                   min_r2: float = 0.90, max_resid_sd: float = 0.02, max_rel_se: float = 0.5):

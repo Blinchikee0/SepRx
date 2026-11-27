@@ -119,6 +119,11 @@ Experiment 6: the Jacobian of the learned latent SDE at the resting point does n
 at the current state right after cuff release it does (Spearman +0.76, p = 5e-10), without labels. The hyperaemic mode
 is not excited at rest, which is exactly why an active probe is needed. One more argument for the report's idea.
 
+Later check (v0.4, exp. 15): with 8 seeds the eigenvalue readout turned out to be unstable, its sign changes with the
+seed, so the single-seed 0.76 was a lucky draw. Reading the rate from the model's simulated response after release
+instead is stable (positive on all 8 seeds, 0.76 for the top three by validation ELBO). The conclusion above holds for
+that readout.
+
 ## 4. The central hypothesis in falsifiable form
 
 > H_dyn: the reoxygenation rate after a standard occlusion reflects the dominant eigenvalue of the systemic dynamics,

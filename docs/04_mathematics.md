@@ -322,3 +322,52 @@ The PhysioNet utility depends on a probability threshold. Choosing it on the tra
 is biased because the model has seen those rows (train utility 0.72 against 0.38 on test). The threshold is now chosen
 on out-of-fold predictions from a GroupKFold by patient, so the training estimate of utility matches what we get on
 the held-out patients.
+
+## 15. v0.4
+
+### 15.1. Personal prior from a joint fit (`seprx/signal/vot.py`, `patient_prior`)
+
+For a patient's first $N$ valid tests $j=1..N$ the shape parameters $\phi=(S_a,\log\tau_h)$ are shared and
+$\psi_j=(\log m_j,\log q_{0,j},\log h_j)$ are free:
+
+$$
+(\hat\phi,\hat\psi)=\arg\min\;\sum_{j=1}^{N}\frac{\|S(t;\phi,\psi_j)-y_j\|^2}{s_{\text{eff},j}^2}
++\sum_{k}\frac{(\phi_k-\mu_k)^2}{\sigma_k^2},
+$$
+
+with the population prior $(\mu,\sigma)$ from section 13.1 and $s_{\text{eff},j}$ from each test's own baseline. The
+Jacobian is block-sparse (each test touches $\phi$ and its own $\psi_j$), which `least_squares` exploits through
+`jac_sparsity`. The personal prior is $\mathcal N(\hat\phi_k,\ \max(1.5\,\mathrm{SE}_k,\ \text{floor}_k)^2)$, with floors
+0.003 for $S_a$ and 0.07 for $\log\tau_h$, and it replaces the population prior for later tests. With $N=10$ the shared
+shape is fixed by the data, so single-test fits no longer slide along the $(S_a,q_0,h)$ ridge.
+
+In the monitor (`personal_prior_after=N`) the first $N$ tests are refitted with the personal prior and replayed, so
+the CUSUM baseline and the forecast are built on one consistent series.
+
+### 15.2. Early stopping on whole patients (`experiments/exp16_physionet_transfer.py`)
+
+Hourly rows of one stay are strongly dependent. A random row-level validation split puts hours of the same patient in
+both sets, so validation loss behaves like training loss and never triggers early stopping. The validation set is now
+10% of the training patients, passed to `HistGradientBoostingClassifier.fit(X_val=..., y_val=...)`. The same rule
+(split by patient, never by row) is used for every threshold and every out-of-fold estimate.
+
+### 15.3. Reading the recovery rate out of the latent SDE (`LatentSDE.simulated_rate`)
+
+The original readout, the largest real part of $\mathrm{eig}\,\partial f_\theta/\partial z$ along the posterior path,
+is not identifiable: a 2-D latent model can put the recovery in either mode, and which one is "slowest" changes with
+the seed. Over 8 seeds its Spearman correlation with $k_{rec}$ ranged from $-0.83$ to $+0.80$.
+
+The readout that works runs the learned prior forward from the posterior state $z(t_r+2\,\mathrm{s})$ with $u=0$,
+decodes $y_k=C z_k+d$, lets it settle to $y_\infty$, and fits
+
+$$
+\log|y_k-y_\infty| \approx c-\hat k\,t_k,\qquad k=0..5,
+$$
+
+so $\hat k$ is the rate at which the model's own predicted signal recovers. It lives in observation space, so it is
+always a positive rate and does not depend on the latent coordinates. Picking seeds by validation ELBO (no labels)
+then works, because a better fit now means a better readout.
+
+A third variant, the eigenvalue of the mode that moves the decoder output most ($|C v_i|\,|a_i|$ with
+$a=V^{-1}(z-z_{\text{ref}})$, `observed_eigenvalues`), was also tried. It had a consistent but negative correlation, so
+it picks the hyperaemia mode rather than the recovery, and it is not used.

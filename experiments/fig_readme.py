@@ -71,6 +71,38 @@ def realdata():
     plt.close(fig)
 
 
+def models():
+    old = load("exp12_physionet2019.json")
+    new = load("exp16_physionet_transfer.json")
+    if not (old and new):
+        return
+    sc = [("within", "within\n(70/30 by patient)", "Q2_within"), ("A->B", "hospital A\nto B", "Q3_cross_site"),
+          ("B->A", "hospital B\nto A", "Q3_cross_site")]
+
+    def old_u(s, key, fs):
+        return old[key][fs if s == "within" else f"{s} {fs}"]["utility"]
+
+    bars = [("v0.3, clinical", [old_u(s, k, "clinical") for s, _, k in sc], "#b8c2cc"),
+            ("v0.4, clinical", [new[f"{s} clinical"]["utility_prob"] for s, _, _ in sc], BLUE),
+            ("v0.3, + CSD", [old_u(s, k, "clinical+CSD") for s, _, k in sc], "#e8c3a3"),
+            ("v0.4, + CSD + charting", [new[f"{s} clinical+CSD+charting"]["utility_prob"] for s, _, _ in sc], ORANGE)]
+    fig, ax = plt.subplots(figsize=(10, 4.2))
+    x = np.arange(len(sc))
+    w = 0.2
+    for j, (lab, vals, col) in enumerate(bars):
+        xs = x + (j - 1.5) * w
+        ax.bar(xs, vals, w * 0.92, color=col, label=lab)
+        for xi, v in zip(xs, vals):
+            ax.text(xi, v + 0.006, f"{v:.2f}", ha="center", fontsize=8.5)
+    ax.set_xticks(x, [lab for _, lab, _ in sc])
+    ax.set_ylabel("normalised Challenge utility (test)")
+    ax.set_ylim(0, 0.55)
+    ax.legend(frameon=False, ncol=4, fontsize=9, loc="upper center", bbox_to_anchor=(0.5, 1.13))
+    fig.tight_layout()
+    fig.savefig(FIG / "physionet_models.png", dpi=150)
+    plt.close(fig)
+
+
 def calibration():
     e5 = load("exp05.json")
     e13 = load("exp13_vot_uncertainty.json")
@@ -96,22 +128,20 @@ def calibration():
     a.set_title("A. Endotype sets at 90% coverage", loc="left", fontsize=11)
 
     if e13:
-        labels, nominal = ["68% interval", "95% interval"], [0.68, 0.95]
-        lap = [e13["laplace"]["cov68"], e13["laplace"]["cov95"]]
-        bt = [e13["bootstrap"]["cov68"], e13["bootstrap"]["cov95"]]
-        x = np.arange(2)
-        b.bar(x - 0.18, lap, 0.36, color=GREY, label="Laplace SE")
-        b.bar(x + 0.18, bt, 0.36, color=GREEN, label="bootstrap SE")
-        for xi, n in zip(x, nominal):
-            b.hlines(n, xi - 0.4, xi + 0.4, color="k", ls="--", lw=1)
-        for xi, l_, t_ in zip(x, lap, bt):
-            b.text(xi - 0.18, l_ + 0.01, f"{l_:.2f}", ha="center", fontsize=9)
-            b.text(xi + 0.18, t_ + 0.01, f"{t_:.2f}", ha="center", fontsize=9)
-        b.set_xticks(x, labels)
-        b.set_ylim(0.4, 1.05)
-        b.set_ylabel("actual coverage of true k_rec")
-        b.legend(frameon=False, loc="upper left", fontsize=9)
-        b.set_title(f"B. VOT fit intervals (n = {e13['laplace']['n']}, dashed = nominal)", loc="left", fontsize=11)
+        arms = [(e13["A_single_record"]["laplace"], "population prior,\nsingle test", GREY),
+                (e13["B_personal_prior"]["population_prior"], "population prior,\nlater tests", "#b8c2cc"),
+                (e13["B_personal_prior"]["personal_prior"], "personal prior\n(own first 10 tests)", GREEN)]
+        x = np.arange(len(arms))
+        for j, (s, lab, col) in enumerate(arms):
+            b.bar(j, s["cov95"], 0.6, color=col)
+            b.text(j, s["cov95"] + 0.01, f"{s['cov95']:.2f}\nerror {100 * s['rmse_logk']:.1f}%", ha="center",
+                   fontsize=9, va="bottom")
+        b.axhline(0.95, color="k", ls="--", lw=1)
+        b.text(-0.42, 0.955, "nominal 95%", fontsize=9, va="bottom", ha="left")
+        b.set_xticks(x, [lab for _, lab, _ in arms], fontsize=9)
+        b.set_ylim(0.5, 1.12)
+        b.set_ylabel("coverage of true k_rec by the 95% interval")
+        b.set_title("B. Recovery-rate fit: interval coverage and error", loc="left", fontsize=11)
     fig.tight_layout()
     fig.savefig(FIG / "calibration_v03.png", dpi=150)
     plt.close(fig)
@@ -136,6 +166,7 @@ def gallery():
 
 if __name__ == "__main__":
     realdata()
+    models()
     calibration()
     gallery()
     print("figures written")
