@@ -59,19 +59,24 @@ and TNF). A typical aptamer (1 nM) at 30 min gives AUROC 0.80. Details in [03_im
 
 ## 5. Deep endotyping (`exp05_deep_endotype.py`)
 
-Test split of 154 synthetic patients, alpha = 0.1.
+Test split of 154 synthetic patients, alpha = 0.1. v0.5: the run is seeded (the SimCLR image pool used to be drawn
+from an unseeded generator, so two runs of the same code gave 0.83 and 0.90 for the deep model) and repeated for three
+seeds, each with its own cohort. Mean and spread over the seeds (`docs/results/exp05_three_seeds.json`):
 
 | Model | Bal. acc. | AUROC | Coverage | Set size | Discordant | ECE |
 |---|---|---|---|---|---|---|
-| Classical, all features | 0.870 | 0.968 | 0.903 | 1.12 | 0.6% | 0.022 |
-| Classical, ferritin + TNF | 0.915 | 0.978 | 0.864 | 1.01 | 0% | - |
-| Deep, raw softmax, APS | 0.833 | 0.967 | 0.909 | 1.51 | 13.0% | 0.068 |
-| Deep, temperature scaled, LAC | 0.833 | 0.967 | 0.909 | 1.12 | 0% | 0.046 |
-| Mean of calibrated deep and classical, LAC | 0.866 | 0.971 | 0.890 | 1.08 | 0% | 0.080 |
+| Classical, all features (L1, C by CV) | 0.894 ± 0.017 | 0.977 | 0.92 | 1.10 | 0.6% | 0.037 |
+| Classical, ferritin + TNF (L1, C by CV) | 0.926 ± 0.016 | 0.983 | 0.93 | 1.07 | 0.2% | - |
+| Deep, raw softmax, APS | 0.840 ± 0.057 | 0.971 | 0.97 | 1.50 | 17.5% | 0.073 |
+| Deep, temperature scaled, LAC | 0.840 ± 0.057 | 0.971 | 0.93 | 1.23 | 2.2% | 0.071 |
+| Mean of calibrated deep and classical, LAC | 0.904 ± 0.013 | 0.979 | 0.93 | 1.11 | 0.4% | 0.066 |
+| Wide and deep, temperature scaled, LAC (v0.5) | 0.907 ± 0.006 | 0.981 | 0.93 | 1.09 | 0.9% | 0.042 |
 
-The fitted temperature is above 1, i.e. the network was overconfident. Rescaling does not change the ranking or the
-argmax, but it makes the conformal sets small and removes the discordant cases. The classical model is still the one
-to use on the device. See [05_ml.md](05_ml.md).
+The plain deep model is both weaker and unstable: its balanced accuracy moves by ±0.06 between seeds. Temperature
+scaling fixes most of its calibration, but not its accuracy. The wide-and-deep version starts from the logistic
+regression on ferritin and TNF and lets the image branch learn only a correction. It is seven points more accurate
+and ten times more stable, and it is the best deep variant. It still does not beat the plain ferritin + TNF
+classifier, so the classical model stays the one to use on the device. See [05_ml.md](05_ml.md).
 
 ## 6. Latent neural SDE (`exp06_latent_sde.py`)
 
@@ -85,8 +90,11 @@ shows the eigenvalue readout is not stable across seeds and replaces it.
 
 | Mode | Occlusions/day (stable) | Sensitivity | Median lead time | False alarms |
 |---|---|---|---|---|
-| Every hour | 24.3 (24.3) | 100% | 10.7 h | 0% |
-| Adaptive (EIG) | 9.2 (7.3) | 95% | 6.4 h | 0% |
+| Every hour | 24.3 (24.3) | 100% | 10.0 h | 0% |
+| Adaptive (EIG) | 9.0 (7.3) | 100% | 6.3 h | 0% |
+
+Rerun in v0.5 with the personal prior on by default. Before (v0.1): hourly 10.7 h lead time; adaptive 9.2 occlusions a
+day with 95% sensitivity. With the more precise fits the adaptive schedule no longer misses a patient.
 
 ## 8. Skin tone (`exp08_skin_tone.py`)
 

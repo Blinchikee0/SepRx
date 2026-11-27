@@ -1,5 +1,51 @@
 # Changelog
 
+## 0.5.0: the personal prior everywhere, a better endotyper, firmware hardening
+
+Monitoring pipeline
+- `SepRxMonitor` uses the personal VOT prior by default (`personal_prior_after=10`). `fit_series` fits a patient's
+  tests the same way for training and analysis, and a test checks that both paths agree.
+- Empirical-Bayes priors re-learned on personal-prior fits (exp. 18, same patients as exp. 10): log-loss of
+  P(shock within 12 h) 0.175 to 0.156, Brier 0.051 to 0.046, AUROC 0.976 to 0.981, median time-to-shock error 8.5 h to
+  8.0 h, median alarm lead time 13.1 h to 14.1 h; one extra false alarm in 30 stable stays (4, inside the budget).
+  `docs/results/eb_prior.json` holds the v0.5 priors and switches the personal prior on when loaded.
+- Virtual trial rerun with the new defaults (exp. 2): 100% sensitivity, median lead time 11.5 h, no false alarms in
+  40 stable stays, median log BF +22.4 / -5.0. Adaptive scheduling rerun (exp. 7): 9.0 occlusions a day instead of 24, sensitivity 95% to 100%.
+- Skin tone (exp. 8): k_rec bias stays within 2% for skin types I-VI; with the personal prior the test-to-test
+  error per person falls from 1.8-3.5% to 0.3-0.8%.
+- Bench analyzer: a session's own cycles give the personal prior (`--no-personal` to switch off).
+- Clinician screen: time-to-tipping median shown as "now" once it is past, interval clipped consistently.
+
+ImmunoChip
+- `ClassicalEndotyper` now uses L1 logistic regression with C chosen by cross-validated log-loss. Repeated 5-fold CV
+  on 1000 synthetic patients: balanced accuracy 0.884 to 0.897 (all features), 0.890 to 0.907 (ferritin and TNF).
+  Design space rerun (exp. 4): conclusions unchanged, MALS-plus-immunoparalysis sets at 0% in 34 of 36 points.
+- Deep endotype model: optional wide-and-deep head (`EndotypeNet(wide=True)`, `init_wide` from a logistic
+  regression); exp. 5 is now seeded (two runs of the same code used to differ by 0.07) and run for three seeds: wide and deep
+  0.907 ± 0.006 balanced accuracy against 0.840 ± 0.057 for the plain deep model; the ferritin + TNF classifier
+  (0.926 ± 0.016) stays the device model.
+
+Latent SDE
+- Structured drift with free bits plus the simulated-rate readout: no seed below 0.49 (free model: 0.01); pooled over
+  16 models, the best 3-8 by validation ELBO give Spearman about 0.75 (exp. 15, 15b).
+
+PhysioNet: what did not help (docs/06, section 22)
+- 34 engineered clinical features, deeper trees, class weights (exp. 17), training on the utility itself (exp. 19)
+  and a GRU sequence model with its ensemble (exp. 20) all end at 0.45-0.46 out-of-fold. The v0.4 model stays.
+
+Firmware
+- Boot zero of the pressure sensor averages only plausible readings and refuses to start with fewer than 15 of 20.
+- ADS1256 conversions that time out are left out of the frame average; a frame with too few good conversions is sent
+  as zeros, which the PC side records as a gap (tested).
+- Watchdog set-up for both ESP-IDF 5 (Arduino-ESP32 core 3.x) and ESP-IDF 4 (core 2.x); printf arguments cast to
+  their formats.
+- CI compiles `main.cpp` and the NIRS driver against stub headers with `-Wall -Wextra -Wformat=2 -Werror`.
+
+Code
+- ruff in CI; frozen config dataclasses (priors, assay and model configs) so a shared default cannot be changed by
+  accident; unused imports and variables removed; SimCLR loss detached before logging.
+- 70 tests (was 64), including the demo command and loading priors from a file.
+
 ## 0.4.0: fixing the weak spots
 
 - VOT fit: the 95% interval covered the true rate only 80-86% of the time. The cause was bias along the

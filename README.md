@@ -73,7 +73,7 @@ Other numbers from the simulator:
 
 | Result | Value | Where |
 |---|---|---|
-| Occlusions needed per day with Bayesian adaptive scheduling | 9.2 instead of 24 | exp. 7 |
+| Occlusions needed per day with Bayesian adaptive scheduling, without missing a patient | 9.0 instead of 24 | exp. 7 |
 | TNF sensor affinity needed for a 30 min assay | K_d of 10 pM or better | exp. 4 |
 | Recovery rate read out by a neural SDE without labels (structured drift, best 5 of 16 models by validation ELBO; no seed below 0.49) | Spearman 0.75 | exp. 15, 15b |
 | Bias of k_rec across skin types I-VI (absolute StO2 is off by up to 4 points) | 2% or less, test-to-test error 0.3-0.8% with the personal prior | exp. 8 |
@@ -84,9 +84,10 @@ Other numbers from the simulator:
 
 ![Calibration fixes](docs/figures/calibration_v03.png)
 
-- **A.** The deep endotype network was overconfident. One temperature parameter fitted on the calibration split
-  cuts the ambiguous MALS-plus-immunoparalysis sets from 13% to 0% and the mean set size from 1.51 to 1.12, at the
-  same 90% coverage.
+- **A.** The plain deep endotype network is badly calibrated and unstable (17.5% of its sets mix MALS with
+  immunoparalysis, accuracy ±0.06 between seeds). Temperature scaling and a wide-and-deep head, which starts from the
+  logistic regression on ferritin and TNF, bring it to 0.9% and ±0.01. The simple classifier on ferritin and TNF is
+  still the best, and it is the one the reader uses.
 - **B.** With a fixed population prior the recovery-rate fit was biased along a likelihood ridge, and its 95%
   interval covered the true value only 80-86% of the time. The patch measures the same person many times, so v0.4
   fits the patient's first ten tests jointly and uses the result as a personal prior. On new virtual patients the

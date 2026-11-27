@@ -108,24 +108,33 @@ def calibration():
     e13 = load("exp13_vot_uncertainty.json")
     fig, (a, b) = plt.subplots(1, 2, figsize=(12, 4.0))
 
-    keys = [("deep_raw_aps", "deep, raw softmax"), ("deep_temperature_lac", "deep, temperature scaled"),
-            ("classical_all_features", "classical")]
+    three = load("exp05_three_seeds.json")
+    keys = [("deep_raw_aps", "deep,\nraw softmax"), ("deep_temperature_lac", "deep,\ntemperature"),
+            ("wide_deep_temperature_lac", "wide and deep,\ntemperature"), ("classical_no_cells", "classical\nferritin + TNF")]
     x = np.arange(len(keys))
-    size = [e5[k]["set_size"] for k, _ in keys]
-    disc = [100 * e5[k]["discordant"] for k, _ in keys]
+    if three:
+        size = [three[k]["set_size"][0] for k, _ in keys]
+        disc = [100 * three[k]["discordant"][0] for k, _ in keys]
+        acc = [three[k]["bal_acc"] for k, _ in keys]
+    else:
+        size = [e5[k]["set_size"] for k, _ in keys]
+        disc = [100 * e5[k]["discordant"] for k, _ in keys]
+        acc = None
     a.bar(x - 0.18, size, 0.36, color=BLUE, label="mean set size")
     a2 = a.twinx()
     a2.bar(x + 0.18, disc, 0.36, color=RED, label="discordant sets, %")
     a2.spines["top"].set_visible(False)
-    for xi, s, d in zip(x, size, disc):
+    for i, (xi, s, d) in enumerate(zip(x, size, disc)):
         a.text(xi - 0.18, s + 0.02, f"{s:.2f}", ha="center", fontsize=9)
         a2.text(xi + 0.18, d + 0.3, f"{d:.1f}%", ha="center", fontsize=9, color=RED)
-    a.set_xticks(x, [lab for _, lab in keys])
-    a.set_ylim(0, 1.8)
-    a2.set_ylim(0, 16)
+        if acc:
+            a.text(xi, 1.72, f"accuracy {acc[i][0]:.2f}\n± {acc[i][1]:.2f}", ha="center", fontsize=8)
+    a.set_xticks(x, [lab for _, lab in keys], fontsize=8.5)
+    a.set_ylim(0, 1.95)
+    a2.set_ylim(0, 22)
     a.set_ylabel("mean conformal set size")
     a2.set_ylabel("MALS + immunoparalysis in one set, %", color=RED)
-    a.set_title("A. Endotype sets at 90% coverage", loc="left", fontsize=11)
+    a.set_title("A. Endotype sets at 90% coverage (3 seeds)", loc="left", fontsize=11)
 
     if e13:
         arms = [(e13["A_single_record"]["laplace"], "population prior,\nsingle test", GREY),

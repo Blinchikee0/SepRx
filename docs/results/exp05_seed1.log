@@ -1,0 +1,121 @@
+cohort 2.8s, prevalence [0.18571429 0.45285714 0.36142857]
+simclr epoch 0: 5.039
+simclr epoch 1: 4.307
+simclr epoch 2: 3.857
+simclr epoch 3: 3.644
+simclr 32.6s
+endotype epoch 0: 1.051
+endotype epoch 1: 0.904
+endotype epoch 2: 0.836
+endotype epoch 3: 0.687
+endotype epoch 4: 0.649
+endotype epoch 5: 0.654
+endotype epoch 6: 0.565
+endotype epoch 7: 0.511
+endotype epoch 8: 0.523
+endotype epoch 9: 0.520
+endotype epoch 10: 0.485
+endotype epoch 11: 0.493
+endotype epoch 12: 0.461
+endotype epoch 13: 0.436
+endotype epoch 14: 0.418
+endotype epoch 15: 0.418
+endotype epoch 16: 0.399
+endotype epoch 17: 0.374
+endotype epoch 18: 0.372
+endotype epoch 19: 0.354
+endotype epoch 20: 0.340
+endotype epoch 21: 0.350
+endotype epoch 22: 0.340
+endotype epoch 23: 0.342
+endotype epoch 24: 0.326
+endotype net 162.9s
+wide and deep 190.1s
+{
+ "classical_all_features": {
+  "bal_acc": 0.9181370353784146,
+  "auroc": 0.9888619306751864,
+  "coverage": 0.9675324675324676,
+  "class_cov": {
+   "0": 0.9655172413793104,
+   "1": 0.9571428571428572,
+   "2": 0.9818181818181818
+  },
+  "set_size": 1.12987012987013,
+  "discordant": 0.01948051948051948,
+  "ece": 0.026577815913941684
+ },
+ "classical_no_cells": {
+  "bal_acc": 0.9452157038363934,
+  "auroc": 0.9905242905242906,
+  "coverage": 0.961038961038961,
+  "class_cov": {
+   "0": 1.0,
+   "1": 0.9428571428571428,
+   "2": 0.9636363636363636
+  },
+  "set_size": 1.051948051948052,
+  "discordant": 0.006493506493506494
+ },
+ "deep_raw_aps": {
+  "bal_acc": 0.7670995670995672,
+  "auroc": 0.9698434204497796,
+  "coverage": 0.9415584415584416,
+  "class_cov": {
+   "0": 1.0,
+   "1": 0.9571428571428572,
+   "2": 0.8909090909090909
+  },
+  "set_size": 1.6103896103896105,
+  "discordant": 0.2792207792207792,
+  "ece": 0.09259894993398095
+ },
+ "deep_temperature_lac": {
+  "bal_acc": 0.7670995670995672,
+  "auroc": 0.970761234204584,
+  "coverage": 0.961038961038961,
+  "class_cov": {
+   "0": 0.9655172413793104,
+   "1": 0.9428571428571428,
+   "2": 0.9818181818181818
+  },
+  "set_size": 1.3181818181818181,
+  "discordant": 0.01948051948051948,
+  "ece": 0.07064625117685888,
+  "temperature": 1.3464519043922023
+ },
+ "ensemble_deep_classical_lac": {
+  "bal_acc": 0.9222719808926705,
+  "auroc": 0.9877435664300869,
+  "coverage": 0.974025974025974,
+  "class_cov": {
+   "0": 0.9655172413793104,
+   "1": 0.9571428571428572,
+   "2": 1.0
+  },
+  "set_size": 1.1623376623376624,
+  "discordant": 0.012987012987012988,
+  "ece": 0.1268191062914094
+ },
+ "wide_deep_temperature_lac": {
+  "bal_acc": 0.9046723391550978,
+  "auroc": 0.9883900470165585,
+  "coverage": 0.9545454545454546,
+  "class_cov": {
+   "0": 0.9655172413793104,
+   "1": 0.9428571428571428,
+   "2": 0.9636363636363636
+  },
+  "set_size": 1.0909090909090908,
+  "discordant": 0.025974025974025976,
+  "ece": 0.0428410095053834,
+  "temperature": 0.7818516229690892
+ },
+ "simclr_loss_curve": [
+  5.039429420079941,
+  4.306924440921882,
+  3.8566553745514307,
+  3.644300408852406
+ ]
+}
+exp05 seed 1 exit=0

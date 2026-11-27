@@ -61,10 +61,11 @@ With the APS score, 5-7% of synthetic cases came out discordant. Since v0.2 the 
 class-conditional coverage (Sadinle et al., 2019). It keeps the same guarantee of at least 90% coverage in each
 endotype but gives smaller sets (1.06 vs 1.21) and almost no discordant cases on synthetic data (0% vs 3.7%).
 
-The deep model (experiment 5) was the weak spot: its raw softmax was overconfident (ECE 0.068) and APS sets were large
-(1.51) with 13% discordant. In v0.3 we fit a single temperature on the calibration split and then use class-conditional
-LAC. Discordant drops to 0%, the set size to 1.12 and ECE to 0.046, at the same coverage. The safety rule stays in
-place either way.
+The deep model (experiment 5, three seeds) was the weak spot: with its raw softmax and APS the sets were large (1.50)
+and 17.5% discordant. Temperature scaling and class-conditional LAC bring that to 1.23 and 2.2%. The wide-and-deep
+version (a logistic regression on ferritin and TNF plus a learned correction from the cells) gets 1.09 and 0.9%, with
+balanced accuracy 0.907 ± 0.006 against 0.840 ± 0.057. The classical classifier (L1, C chosen by cross-validation)
+remains the best: 0.926 ± 0.016, set size 1.07, 0.2% discordant. The safety rule stays in place either way.
 
 ## Development plan (from the report, refined)
 

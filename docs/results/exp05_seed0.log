@@ -1,0 +1,121 @@
+cohort 4.7s, prevalence [0.17857143 0.41714286 0.40428571]
+simclr epoch 0: 5.033
+simclr epoch 1: 4.168
+simclr epoch 2: 3.839
+simclr epoch 3: 3.665
+simclr 29.5s
+endotype epoch 0: 1.072
+endotype epoch 1: 0.994
+endotype epoch 2: 0.903
+endotype epoch 3: 0.935
+endotype epoch 4: 0.838
+endotype epoch 5: 0.762
+endotype epoch 6: 0.705
+endotype epoch 7: 0.648
+endotype epoch 8: 0.578
+endotype epoch 9: 0.522
+endotype epoch 10: 0.511
+endotype epoch 11: 0.462
+endotype epoch 12: 0.448
+endotype epoch 13: 0.440
+endotype epoch 14: 0.421
+endotype epoch 15: 0.420
+endotype epoch 16: 0.425
+endotype epoch 17: 0.390
+endotype epoch 18: 0.368
+endotype epoch 19: 0.353
+endotype epoch 20: 0.336
+endotype epoch 21: 0.338
+endotype epoch 22: 0.328
+endotype epoch 23: 0.317
+endotype epoch 24: 0.325
+endotype net 193.9s
+wide and deep 158.4s
+{
+ "classical_all_features": {
+  "bal_acc": 0.887242085924251,
+  "auroc": 0.9736519600220307,
+  "coverage": 0.8701298701298701,
+  "class_cov": {
+   "0": 1.0,
+   "1": 0.78125,
+   "2": 0.9016393442622951
+  },
+  "set_size": 1.0324675324675325,
+  "discordant": 0.0,
+  "ece": 0.027896946485882874
+ },
+ "classical_no_cells": {
+  "bal_acc": 0.9252903005464481,
+  "auroc": 0.9798224288540259,
+  "coverage": 0.8831168831168831,
+  "class_cov": {
+   "0": 1.0,
+   "1": 0.796875,
+   "2": 0.9180327868852459
+  },
+  "set_size": 1.0194805194805194,
+  "discordant": 0.0
+ },
+ "deep_raw_aps": {
+  "bal_acc": 0.906741685509704,
+  "auroc": 0.975298245014193,
+  "coverage": 0.974025974025974,
+  "class_cov": {
+   "0": 1.0,
+   "1": 0.984375,
+   "2": 0.9508196721311475
+  },
+  "set_size": 1.422077922077922,
+  "discordant": 0.11688311688311688,
+  "ece": 0.08308005081368731
+ },
+ "deep_temperature_lac": {
+  "bal_acc": 0.906741685509704,
+  "auroc": 0.9752677113155479,
+  "coverage": 0.8636363636363636,
+  "class_cov": {
+   "0": 1.0,
+   "1": 0.78125,
+   "2": 0.8852459016393442
+  },
+  "set_size": 1.0909090909090908,
+  "discordant": 0.006493506493506494,
+  "ece": 0.08760918734909655,
+  "temperature": 0.6201673183380212
+ },
+ "ensemble_deep_classical_lac": {
+  "bal_acc": 0.8968373139250047,
+  "auroc": 0.9764563624546062,
+  "coverage": 0.8766233766233766,
+  "class_cov": {
+   "0": 1.0,
+   "1": 0.796875,
+   "2": 0.9016393442622951
+  },
+  "set_size": 1.0194805194805194,
+  "discordant": 0.0,
+  "ece": 0.022641698619589173
+ },
+ "wide_deep_temperature_lac": {
+  "bal_acc": 0.9148736338797815,
+  "auroc": 0.9779478552284026,
+  "coverage": 0.8766233766233766,
+  "class_cov": {
+   "0": 1.0,
+   "1": 0.78125,
+   "2": 0.9180327868852459
+  },
+  "set_size": 1.0194805194805194,
+  "discordant": 0.0,
+  "ece": 0.0404404250832347,
+  "temperature": 0.5834062589020358
+ },
+ "simclr_loss_curve": [
+  5.033082638031397,
+  4.167770666953845,
+  3.8390986705437684,
+  3.6652839917403
+ ]
+}
+exp05 seed 0 exit=0
