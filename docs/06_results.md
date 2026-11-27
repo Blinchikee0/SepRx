@@ -385,3 +385,22 @@ best three by validation ELBO and average their ranks. That gives 0.76 without e
 
 For comparison, the mechanistic MAP fit on the same kind of data has an error of a few percent in k_rec, so it stays
 the measurement the device uses. The neural SDE is now a stable research tool rather than a lucky one.
+
+## 21. The whole pipeline with personal-prior fits (`exp18_pipeline_v04.py`)
+
+Section 18 showed the personal prior makes single fits five times more accurate. The forecaster and the CUSUM,
+though, had their empirical-Bayes priors learned on the old, noisier fits (section 14). Experiment 18 re-learns them on
+personal-prior fits and compares the two complete pipelines on the same virtual patients and records as experiment 10
+(training 60 + 60, seed 1001; test 30 + 30, seed 21).
+
+| Pipeline | Brier P(shock in 12 h) | Log-loss | AUROC | Median time-to-shock error | CQR interval width / coverage | Median lead time | False alarms per day |
+|---|---|---|---|---|---|---|---|
+| v0.3: population prior for every fit | 0.0507 | 0.175 | 0.976 | 8.5 h | 32.6 h / 0.81 | 13.1 h | 0.033 |
+| v0.4: personal prior after 10 tests, priors re-learned | 0.0462 | 0.156 | 0.981 | 8.0 h | 32.9 h / 0.81 | 14.1 h | 0.044 |
+
+Probabilities are better calibrated and better ranked, the timing error is half an hour smaller and the alarm comes an
+hour earlier. The price is one more false alarm in 30 stable stays (4 instead of 3, 13% of stays, still inside the 20%
+budget), because the learned within-patient spread of the baseline got tighter (s_w 0.072 to 0.066) and the CUSUM is
+correspondingly more sensitive. The v0.3 row reproduces section 14 exactly, which confirms the comparison is like for
+like. `SepRxMonitor` now uses the personal prior by default, and `docs/results/eb_prior.json` holds the v0.4 priors
+(`python -m seprx demo --priors docs/results/eb_prior.json`).

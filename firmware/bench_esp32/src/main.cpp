@@ -78,32 +78,48 @@ void setup() {
   ok &= lis.begin(0x18);
   ok &= nirs.begin(SPI, pins::ADC_CS, pins::ADC_DRDY, pins::LED_760, pins::LED_850);
   if (ok) {
+    // cuff must be empty and vented at boot; a single bad reading must not poison the zero
     float s = 0;
-    for (int i = 0; i < 20; ++i) s += mpr.readPressure();
-    p_atm_hpa = s / 20.0f;   // cuff must be empty and vented at boot
+    int n = 0;
+    for (int i = 0; i < 20; ++i) {
+      float h = mpr.readPressure();
+      if (!isnan(h) && h > 800 && h < 1100) {
+        s += h;
+        ++n;
+      }
+    }
+    ok = n >= 15;
+    if (ok) p_atm_hpa = s / n;
   }
-  Serial.printf("E,%lu,BOOT,%s\n", millis(), ok ? "sensors ok" : "SENSOR INIT FAILED");
+  Serial.printf("E,%lu,BOOT,%s\n", (unsigned long)millis(), ok ? "sensors ok" : "SENSOR INIT FAILED");
 
   nirs_q = xQueueCreate(8, sizeof(NirsFrame));
   xTaskCreatePinnedToCore(nirs_task, "nirs", 4096, nullptr, 1, nullptr, 0);
 
+  // reset -> GPIOs float -> pull-downs -> valve opens
+#if ESP_IDF_VERSION_MAJOR >= 5
   esp_task_wdt_config_t wdt = {.timeout_ms = 1000, .idle_core_mask = 0, .trigger_panic = true};
-  esp_task_wdt_reconfigure(&wdt);   // reset -> GPIOs float -> pull-downs -> valve opens
+  esp_task_wdt_reconfigure(&wdt);
+#else
+  esp_task_wdt_init(1, true);   // Arduino-ESP32 core 2.x (ESP-IDF 4.4)
+#endif
   esp_task_wdt_add(nullptr);
 }
 
 void loop() {
   static uint32_t next = 0;
   uint32_t now = millis();
+  const unsigned long ts = now;   // for %lu in printf
   if ((int32_t)(now - next) < 0) return;
   next = now + 10;                              // 100 Hz control loop
   esp_task_wdt_reset();
 
   while (Serial.available()) {
     char c = Serial.read();
-    if (c == 's') Serial.printf("E,%lu,START,%s\n", now, fsm.start(now) ? "ok" : "refused (rest/limit/state)");
+    if (c == 's') Serial.printf("E,%lu,START,%s\n", ts, fsm.start(now) ? "ok" : "refused (rest/limit/state)");
     if (c == 'r') fsm.reset();
-    if (c == 'i') Serial.printf("E,%lu,INFO,cycles_today=%u phase=%s\n", now, fsm.cycles_today(), phase_name(fsm.phase()));
+    if (c == 'i')
+      Serial.printf("E,%lu,INFO,cycles_today=%u phase=%s\n", ts, (unsigned)fsm.cycles_today(), phase_name(fsm.phase()));
     if (c == 'x') {
       outputs_safe();
       FsmInputs in;
@@ -135,15 +151,15 @@ void loop() {
 
   if (o.phase != last_phase) {
     const CycleMarkers& m = fsm.markers();
-    Serial.printf("E,%lu,PHASE,%s,%s,target=%.1f,sbp=%.1f,map=%.1f\n", now, phase_name(o.phase), o.reason,
+    Serial.printf("E,%lu,PHASE,%s,%s,target=%.1f,sbp=%.1f,map=%.1f\n", ts, phase_name(o.phase), o.reason,
                   m.target, m.sbp, m.map);
     last_phase = o.phase;
   }
-  Serial.printf("P,%lu,%.2f,%d\n", now, in.p_mmHg, (int)o.phase);
+  Serial.printf("P,%lu,%.2f,%d\n", ts, in.p_mmHg, (int)o.phase);
 
   NirsFrame f;
   while (xQueueReceive(nirs_q, &f, 0) == pdTRUE) {
-    Serial.printf("N,%lu,%ld,%ld,%ld,%ld,%ld,%ld,%d,%d\n", f.t_ms, (long)f.i760[0], (long)f.i760[1],
+    Serial.printf("N,%lu,%ld,%ld,%ld,%ld,%ld,%ld,%d,%d\n", (unsigned long)f.t_ms, (long)f.i760[0], (long)f.i760[1],
                   (long)f.i850[0], (long)f.i850[1], (long)f.dark[0], (long)f.dark[1], (int)motion_flag,
                   analogRead(pins::ECG_ADC));
   }

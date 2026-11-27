@@ -61,3 +61,12 @@ def test_mimic_pipeline_on_synthetic_tables():
     assert {"shock", "lead_h"} <= set(study.columns) and study["shock"].nunique() == 2
     res = evaluate(study)
     assert ((res["auroc"] >= 0) & (res["auroc"] <= 1)).all()
+
+
+def test_failed_nirs_frame_becomes_a_gap():
+    import numpy as np
+    from seprx.io.bench import sto2_from_frames
+    good = [0, 52000, 9000, 61000, 12000, 300, 310, 0, 0]
+    failed = [100, 0, 0, 0, 0, 0, 0, 0, 0]   # what the firmware sends when ADC conversions time out
+    s = sto2_from_frames(np.array([good, failed], float))
+    assert np.isfinite(s[0]) and np.isnan(s[1])

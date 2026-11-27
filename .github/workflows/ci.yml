@@ -31,3 +31,5 @@ jobs:
         run: |
           g++ -std=c++17 -O1 -Wall -I../src sim_main.cpp ../src/vot_fsm.cpp ../src/oscillometry.cpp -o sim
           ./sim
+      - name: Compile check of the Arduino glue against stub headers
+        run: sh firmware/bench_esp32/host_sim/check_arduino_glue.sh

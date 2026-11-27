@@ -78,24 +78,41 @@ int32_t NirsFrontEnd::read_channel_(uint8_t mux) {
 }
 
 NirsFrame NirsFrontEnd::read_frame(uint8_t n_avg) {
+  // Average only conversions that completed. A timed-out conversion returns INT32_MIN and must not
+  // reach the sum. If fewer than half of the conversions of any channel worked, the frame is sent
+  // with zero intensities, which the PC side turns into a gap (NaN) instead of a wrong value.
   int64_t acc[3][2] = {{0, 0}, {0, 0}, {0, 0}};
+  uint8_t cnt[3][2] = {{0, 0}, {0, 0}, {0, 0}};
+  const uint8_t muxes[2] = {MUX_D1, MUX_D2};
   for (uint8_t k = 0; k < n_avg; ++k) {
     for (int src = 0; src < 3; ++src) {   // 0 dark, 1 = 760, 2 = 850
       digitalWrite(led760_, src == 1);
       digitalWrite(led850_, src == 2);
       delayMicroseconds(LED_SETTLE_US);
-      acc[src][0] += read_channel_(MUX_D1);
-      acc[src][1] += read_channel_(MUX_D2);
+      for (int d = 0; d < 2; ++d) {
+        int32_t v = read_channel_(muxes[d]);
+        if (v != INT32_MIN) {
+          acc[src][d] += v;
+          ++cnt[src][d];
+        }
+      }
     }
     digitalWrite(led760_, LOW);
     digitalWrite(led850_, LOW);
   }
   NirsFrame f;
   f.t_ms = millis();
+  bool ok = true;
+  for (int src = 0; src < 3; ++src)
+    for (int d = 0; d < 2; ++d) ok &= 2 * cnt[src][d] >= n_avg && cnt[src][d] > 0;
   for (int d = 0; d < 2; ++d) {
-    f.dark[d] = (int32_t)(acc[0][d] / n_avg);
-    f.i760[d] = (int32_t)(acc[1][d] / n_avg) - f.dark[d];
-    f.i850[d] = (int32_t)(acc[2][d] / n_avg) - f.dark[d];
+    if (!ok) {
+      f.dark[d] = f.i760[d] = f.i850[d] = 0;
+      continue;
+    }
+    f.dark[d] = (int32_t)(acc[0][d] / cnt[0][d]);
+    f.i760[d] = (int32_t)(acc[1][d] / cnt[1][d]) - f.dark[d];
+    f.i850[d] = (int32_t)(acc[2][d] / cnt[2][d]) - f.dark[d];
   }
   return f;
 }
