@@ -27,14 +27,16 @@ falsely "critically slowed", which is a direct route to false alarms in passive 
 
 ![exp02](figures/exp02_lead_time_hypothesis.png)
 
+Rerun with the v0.4 monitor (personal prior by default, default priors). The v0.1 numbers are in brackets.
+
 | Metric | Value |
 |---|---|
-| Sensitivity (alarm before shock) | 100% |
-| Lead time, median (IQR) | 11.3 h (8.9-16.9) |
-| False alarms in stable patients | 5% of stays, 0.017 per patient-day (target: at most 1 per stay) |
-| Valid tests after QC | 95% |
-| log BF (square root vs linear), H_dyn / H_level | +19.5 / -5.1 (medians) |
-| Threshold log BF > 5: power / false positives | 100% / 10% |
+| Sensitivity (alarm before shock) | 100% (100%) |
+| Lead time, median (IQR) | 11.5 h, 8.1-18.2 (11.3 h, 8.9-16.9) |
+| False alarms in stable patients | 0 of 40 stays (5% of stays, 0.017 per patient-day) |
+| Valid tests after QC | 93% (95%) |
+| log BF (square root vs linear), H_dyn / H_level | +22.4 / -5.0 (+19.5 / -5.1), medians |
+| Threshold log BF > 5: power / false positives | 100% / 10% (100% / 10%) |
 
 The alarm also fires under H_level (as a plain biomarker, 18 h lead time). What separates the hypotheses is the shape
 of the trajectory, i.e. the Bayes factor.
@@ -101,8 +103,11 @@ The dynamic metric is almost insensitive to the optical bias (in a model with ho
 
 ![demo](figures/demo_screen.png)
 
-A patient drifting towards the fold: alarm at hour 20, shock at hour 28 (8 h lead time). The endotype conformal set is
-{MALS, immunoparalysis}, so the screen correctly says "DISCORDANT, do not use for drug choice".
+A patient drifting towards the fold, v0.4 monitor with the priors from section 21
+(`--priors docs/results/eb_prior.json`): alarm at hour 16, shock at hour 28 (12 h lead time; 9 h with the default
+priors). The endotype is MALS (0.74) and the 90% conformal set contains only MALS. When the set contains both MALS and
+immunoparalysis the screen says "DISCORDANT, do not use for drug choice" instead (tested in
+`test_report_flags_mals_plus_immunoparalysis_as_discordant`).
 
 ## 10. Firmware (`firmware/bench_esp32/host_sim`)
 

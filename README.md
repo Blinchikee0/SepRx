@@ -26,9 +26,10 @@ This is not a medical device. Nothing here has been tested on patients. Read the
 ![Demo of the monitoring loop](docs/figures/demo_screen.png)
 
 A simulated patient drifting towards shock. The recovery time (left) starts to climb, the forecaster (middle) raises
-the probability of tipping and an alarm fires 8 hours before shock. The endotype step (right) returns
-{MALS, immunoparalysis}, which the screen flags as "do not use for drug choice". Reproduce it with
-`python -m seprx demo --out demo.png`.
+the probability of tipping, and the alarm fires at hour 16, 12 hours before shock. The blood test (right) gives MALS
+with probability 0.74, and the 90% conformal set holds only MALS. Had it held both MALS and immunoparalysis, the
+screen would say "DISCORDANT, do not use for drug choice". Reproduce it with
+`python -m seprx demo --out demo.png --priors docs/results/eb_prior.json`.
 
 ## Results
 
@@ -63,7 +64,7 @@ possible on the new hospital. Details: [docs/06_results.md](docs/06_results.md),
 | | |
 |---|---|
 | ![Active vs passive](docs/figures/exp01_passive_vs_active.png) | ![Lead time and hypothesis test](docs/figures/exp02_lead_time_hypothesis.png) |
-| Passive indicators are biased by about 100% under coloured noise, drift or non-stationarity. One active probe stays within 14%. | Virtual trial with 40 + 40 patients: median alarm lead time 11.3 h, 0.017 false alarms per patient-day, and the Bayes factor separates the square-root hypothesis from a plain biomarker. |
+| Passive indicators are biased by about 100% under coloured noise, drift or non-stationarity. One active probe stays within 14%. | Virtual trial with 40 + 40 patients: alarm before shock in all 40, median lead time 11.5 h, no false alarms in 40 stable stays, and the Bayes factor separates the square-root hypothesis from a plain biomarker. |
 
 Other numbers from the simulator:
 

@@ -93,3 +93,14 @@ def test_endotype_net_forward_and_simclr_loss():
     net = EndotypeNet(enc, extra_dim=3, dim=16, heads=2, num_inds=4)
     out = net(torch.rand(2, 10, 1, 24, 24), torch.randn(2, 3))
     assert out.shape == (2, 3)
+
+
+def test_report_flags_mals_plus_immunoparalysis_as_discordant():
+    from seprx.endotype.classical import make_report
+    p = np.array([0.5, 0.45, 0.05])
+    r = make_report(p, np.array([True, True, False]))
+    assert r.discordant and r.message.startswith("DISCORDANT")
+    r = make_report(p, np.array([True, False, True]))
+    assert not r.discordant and "ambiguous" in r.message
+    r = make_report(p, np.array([True, False, False]))
+    assert not r.discordant and r.conformal_set == ["MALS"]

@@ -1,0 +1,9 @@
+engineered (1552210, 34) in 49s
+select v04            OOF utility 0.4512  (183s)
+select eng            OOF utility 0.4432  (191s)
+select eng_deeper     OOF utility 0.4504  (256s)
+select eng_weighted   OOF utility 0.4483  (193s)
+final v04 within  {'auroc': 0.8608847487849403, 'auprc': 0.2055754288398881, 'utility': 0.4594995441901781, 'utility_oracle': 0.46631721246971025, 'oof_utility': 0.4512067361166039, 'n_iter': [171, 248, 169]}  (218s)
+final v04 A->B    {'auroc': 0.817004318001745, 'auprc': 0.11076945051031456, 'utility': 0.3753778704356627, 'utility_oracle': 0.377263390256615, 'oof_utility': 0.45685749945217785, 'n_iter': [136, 137, 115]}  (130s)
+final v04 B->A    {'auroc': 0.7913649312442487, 'auprc': 0.12293157486118625, 'utility': 0.35891388229914023, 'utility_oracle': 0.36956888749154493, 'oof_utility': 0.43634852990771705, 'n_iter': [205, 128, 108]}  (135s)
+exp17 exit=0

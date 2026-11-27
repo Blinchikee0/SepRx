@@ -1,0 +1,6 @@
+seed 0: val ELBO   160.25  slowest_mode +0.185  observed_mode -0.354  simulated_rate +0.653  223s
+seed 1: val ELBO   165.85  slowest_mode -0.305  observed_mode -0.656  simulated_rate +0.577  253s
+seed 2: val ELBO   183.98  slowest_mode +0.883  observed_mode -0.521  simulated_rate +0.634  239s
+seed 3: val ELBO   175.42  slowest_mode -0.256  observed_mode -0.493  simulated_rate +0.494  239s
+seed 4: val ELBO   185.59  slowest_mode +0.788  observed_mode -0.544  simulated_rate +0.642  215s
+seed 5: val ELBO   182.14  slowest_mode +0.875  observed_mode -0.386  simulated_rate +0.832  250s

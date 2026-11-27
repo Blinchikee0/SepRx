@@ -1,16 +1,16 @@
 {
  "n_per_arm": 40,
  "sensitivity_alarm_before_shock": 1.0,
- "lead_time_h_median": 11.25,
+ "lead_time_h_median": 11.48333333333333,
  "lead_time_h_IQR": [
-  8.858333333333334,
-  16.883333333333333
+  8.108333333333333,
+  18.166666666666668
  ],
- "false_alarm_stays_fraction": 0.05,
- "false_alarms_per_patient_day": 0.016666666666666666,
- "logBF_dynamic_median": 19.456256341961883,
- "logBF_level_median": -5.107667657912627,
+ "false_alarm_stays_fraction": 0.0,
+ "false_alarms_per_patient_day": 0.0,
+ "logBF_dynamic_median": 22.397527572327526,
+ "logBF_level_median": -5.000448288929629,
  "power_logBF>1_under_dynamic": 1.0,
- "false_positive_logBF>1_under_level": 0.225,
- "valid_test_fraction": 0.950277000945872
+ "false_positive_logBF>1_under_level": 0.175,
+ "valid_test_fraction": 0.933357558354855
 }

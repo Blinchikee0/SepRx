@@ -177,8 +177,9 @@ def doctor_screen_text(mon: SepRxMonitor, rep: Optional[EndotypeReport] = None) 
         lines.append(f"tau_rec (last valid): {1 / mon.K[-1]:.1f} s   (baseline {1 / np.mean(mon.K[:4]):.1f} s)")
     if st.p_tip:
         lines.append("P(tipping within 6/12/24 h): " + " / ".join(f"{st.p_tip[h]:.2f}" for h in mon.horizons))
-        lines.append(f"time-to-tipping, conformal 80% interval [{max(st.ttt_q[0], 0):.1f}, {st.ttt_q[2]:.1f}] h, "
-                     f"median {st.ttt_q[1]:.1f} h (wide by design: trust P(within H) more than the point value)"
+        med = "now" if st.ttt_q[1] <= 0 else f"{st.ttt_q[1]:.1f} h"
+        lines.append(f"time-to-tipping, conformal 80% interval [{max(st.ttt_q[0], 0):.1f}, {max(st.ttt_q[2], 0):.1f}] h,"
+                     f" median {med} (wide by design: trust P(within H) more than the point value)"
                      f"   P(no tipping) = {st.p_no_tip:.2f}")
     if st.consistency and not st.consistency.get("consistent", True):
         lines.append("!! " + st.consistency["message"])
