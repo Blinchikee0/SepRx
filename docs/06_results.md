@@ -1,8 +1,27 @@
 # 06. Results of the computational experiments
 
 Every experiment can be reproduced with the scripts in `experiments/` (fixed seeds). Raw numbers are in
-`docs/results/*.json`. Except for sections 15 and 15a, all results come from the simulator. They test the logic and
-the methods, not clinical performance.
+`docs/results/*.json`. Except for sections 15, 19 and 22 (PhysioNet), all results come from the simulator. They test
+the logic and the methods, not clinical performance. The sections are in the order the work was done; the table below
+gives the current numbers.
+
+## Current numbers at a glance (v0.5)
+
+| What | Number | Section |
+|---|---|---|
+| Recovery-rate error / 95% interval coverage, personal prior | 0.7% / 0.95 | 18 |
+| Virtual trial: sensitivity, median lead time, false alarms in 40 stable stays | 100%, 11.5 h, 0 | 2 |
+| Bayes factor, median log BF under H_dyn / H_level | +22.4 / -5.0 | 2 |
+| P(shock within 12 h): log-loss, AUROC | 0.156, 0.981 | 21 |
+| Median time-to-shock error, 80% conformal interval width | 8.0 h, 33 h | 21 |
+| Occlusions per day with adaptive scheduling (sensitivity) | 9.0 instead of 24 (100%) | 7 |
+| k_rec bias across skin types I-VI | within 2% | 8 |
+| Endotype, ferritin + TNF classifier: balanced accuracy, AUROC, discordant sets | 0.926, 0.983, 0.2% | 5 |
+| TNF sensor needed for a 30 min assay | K_d of 10 pM or better | 4 |
+| Neural SDE readout of k_rec without labels (Spearman) | about 0.75, no seed below 0.49 | 20 |
+| PhysioNet, passive slowing-down trends (AUROC) | 0.52 | 15 |
+| PhysioNet early warning utility, within / A to B / B to A | 0.46 / 0.38 / 0.36 | 19, 22 |
+| Firmware fault scenarios in the host simulator | 8 of 8 | 10 |
 
 ## 1. Active vs passive (`exp01_passive_vs_active.py`)
 

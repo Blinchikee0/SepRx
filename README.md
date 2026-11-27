@@ -143,7 +143,7 @@ python hardware/cad/build.py
 | [03 ImmunoChip](docs/03_immunochip.md) | cartridge, reader, sensor requirements |
 | [04 Maths](docs/04_mathematics.md) | fold and square-root law, Fisher information, VOT model, forecast, CUSUM, conformal sets |
 | [05 ML](docs/05_ml.md) | latent neural SDE, cell encoder, endotype models, calibration |
-| [06 Results](docs/06_results.md) | all experiments with tables |
+| [06 Results](docs/06_results.md) | all experiments with tables, current numbers at the top |
 | [07 Build guide](docs/07_build_guide.md) | from nothing to the first measurement |
 | [08 Validation and ethics](docs/08_validation_ethics.md) | study phases, sample sizes, ethics |
 | [09 Real ICU data](docs/09_step1_mimic.md) | PhysioNet 2019 and MIMIC-IV pipelines |

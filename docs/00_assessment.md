@@ -45,7 +45,9 @@ Added in this repository (not in the report):
 
 4. An information-theoretic argument for active over passive measurement (Cramer-Rao bounds plus robustness).
 5. A Bayesian tipping forecast built on the square-root law, and a Bayes factor as the Phase 3 endpoint.
-6. Bayesian adaptive scheduling of occlusions (optimal experimental design): 62% fewer occlusions.
+6. Bayesian adaptive scheduling of occlusions (optimal experimental design): 63% fewer occlusions.
+11. A personal prior from the patient's own first tests, which makes the recovery-rate estimate five times more
+    accurate and its intervals honest (v0.4-v0.5).
 7. A self-starting CUSUM with a false alarm budget calibrated by the Brook-Evans method.
 8. A model-data consistency check using a parametric bootstrap of DMD (guards against out-of-distribution data).
 9. Oscillometry on the same cuff (so "SBP + 30" needs no external BP monitor) and a QC check for incomplete occlusion.
@@ -100,8 +102,8 @@ adaptive scheduling as well about 320 mAh. Recommendation: a 500 mAh LiPo (50303
 
 ### 3.6. 24 occlusions a day is the main Phase 0 risk
 
-Bayesian adaptive scheduling (experiment 7): 9.2 occlusions a day (7.3 in stable patients) instead of 24, sensitivity
-95% instead of 100%, median lead time 6.4 h instead of 10.7 h. The trade-off can be tuned.
+Bayesian adaptive scheduling (experiment 7, v0.5): 9.0 occlusions a day (7.3 in stable patients) instead of 24, with
+100% sensitivity and a median lead time of 6.3 h instead of 10.0 h. The trade-off can be tuned.
 
 ### 3.7. 30 min incubation with an aptamer TNF sensor is the riskiest part
 
@@ -132,7 +134,7 @@ that readout.
 > H_level: it is "just a good severity biomarker" that declines without a singularity (roughly linearly).
 
 The Bayes factor between the two families has a closed form (`seprx.ews.tipping.bayes_factor_sqrt_vs_linear`).
-Virtual Phase 3 (experiment 2, 40 patients per arm): median log BF +19.5 under H_dyn and -5.1 under H_level. With a
+Virtual Phase 3 (experiment 2, 40 patients per arm, v0.5 monitor): median log BF +22.4 under H_dyn and -5.0 under H_level. With a
 threshold of log BF > 5 the power is 100% and the false positive rate 10%. This is a ready pre-registered endpoint, and
 either outcome is a result: confirmation is new knowledge about sepsis, rejection means the patch stays a biomarker and
 the ImmunoChip stands on its own.
@@ -157,7 +159,7 @@ the ImmunoChip stands on its own.
 |---|---|---|---|
 | P1 | Active vs passive measurement of resilience: Cramer-Rao bounds and robustness | this code | school or student conference, complex systems paper |
 | P2 | The square-root law as a falsifiable test of critical slowing down in sepsis, with a Phase 3 plan | code plus MIMIC-IV (after the ethics course) | paper or preprint |
-| P3 | Bayesian adaptive probing: 62% fewer occlusions | code | biomedical engineering conference |
+| P3 | Bayesian adaptive probing: 63% fewer occlusions without missing a patient | code | biomedical engineering conference |
 | P4 | Dynamic NIRS metrics are less sensitive to skin tone (StO2 bias up to -4 points, k_rec 2% or less) | code plus a bench test on volunteers (with consent) | a very current fairness topic |
 | P5 | Self-supervised eigenvalue identification with a latent neural SDE | code, no GPU needed | ML workshop |
 | P6 | ImmunoChip sensor requirements from a design space study | code | engineering competition |
