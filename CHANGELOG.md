@@ -26,8 +26,9 @@ ImmunoChip
   (0.926 ± 0.016) stays the device model.
 
 Latent SDE
-- Structured drift with free bits plus the simulated-rate readout: no seed below 0.49 (free model: 0.01); pooled over
-  16 models, the best 3-8 by validation ELBO give Spearman about 0.75 (exp. 15, 15b).
+- Structured drift with free bits, 16 seeds: single seeds can still fail with either readout (eigenvalue: 2 of 16
+  with the wrong sign; simulated rate: 1 of 16 near zero), but the rank average of the 3 best by validation ELBO is
+  stable at 0.86 (eigenvalue) and 0.77 (simulated rate); pooled with the free model, 0.75-0.78 (exp. 15, 15b).
 
 PhysioNet: what did not help (docs/06, section 22)
 - 34 engineered clinical features, deeper trees, class weights (exp. 17), training on the utility itself (exp. 19)

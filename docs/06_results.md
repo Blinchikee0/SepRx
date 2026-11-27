@@ -18,7 +18,7 @@ gives the current numbers.
 | k_rec bias across skin types I-VI | within 2% | 8 |
 | Endotype, ferritin + TNF classifier: balanced accuracy, AUROC, discordant sets | 0.926, 0.983, 0.2% | 5 |
 | TNF sensor needed for a 30 min assay | K_d of 10 pM or better | 4 |
-| Neural SDE readout of k_rec without labels (Spearman) | about 0.75, no seed below 0.49 | 20 |
+| Neural SDE readout of k_rec without labels (Spearman, top 3 of 16 seeds by validation ELBO) | 0.77-0.86 | 20 |
 | PhysioNet, passive slowing-down trends (AUROC) | 0.52 | 15 |
 | PhysioNet early warning utility, within / A to B / B to A | 0.46 / 0.38 / 0.36 | 19, 22 |
 | Firmware fault scenarios in the host simulator | 8 of 8 | 10 |
@@ -422,27 +422,29 @@ section 16) looked good: they were lucky draws. The simulated rate is positive f
 the validation ELBO (Spearman 0.69 between the two over seeds), so the usual recipe works: train several seeds, keep the
 best three by validation ELBO and average their ranks. That gives 0.76 without ever looking at k_rec.
 
-The same experiment with the structured drift (A(w) with a skew-symmetric part, plus free bits):
+The same experiment with the structured drift (A(w) with a skew-symmetric part, plus free bits), 16 seeds:
 
-| Readout, structured model | Mean over 8 seeds | Worst seed | Best seed by validation ELBO | Top 3 by ELBO |
+| Readout, structured model | Mean over 16 seeds | Worst seed | Best seed by validation ELBO | Top 3 by ELBO |
 |---|---|---|---|---|
-| largest eigenvalue | +0.47 | -0.31 | +0.79 | +0.88 |
-| simulated recovery rate | +0.65 | +0.49 | +0.82 | +0.71 |
+| largest eigenvalue | +0.64 | -0.31 (2 of 16 negative) | +0.88 | +0.86 |
+| simulated recovery rate | +0.66 | +0.08 (1 of 16 below 0.49) | +0.79 | +0.77 |
 
-The structured model is the better base: with the simulated rate no seed fails (worst 0.49 against 0.01 for the free
-model). Its eigenvalue readout looks strong for the top three seeds, but one seed in eight still has the wrong sign,
-so it is not used.
+The structured model is the better base for both readouts. With 8 seeds the simulated rate looked failure-free (worst
+0.49); the next 8 seeds produced one that failed (0.08), and the eigenvalue readout still has the wrong sign in 2 of
+16. So no single trained model can be trusted on its own, whichever readout is used. What works is the ensemble:
+keep the best three by validation ELBO and average their ranks, which gives 0.86 (eigenvalue) and 0.77 (simulated
+rate), with no labels involved.
 
-Pooling all 16 trained models (`exp15b_sde_pool.py`, no retraining) and keeping the best by validation ELBO:
+Pooling all 24 trained models of both variants (`exp15b_sde_pool.py`, no retraining), simulated rate:
 
-| Models kept | 1 | 3 | 5 | 8 | all 16 |
+| Models kept by validation ELBO | 1 | 3 | 5 | 8 | all 24 |
 |---|---|---|---|---|---|
-| Spearman of the rank-averaged simulated rate with k_rec | 0.82 | 0.74 | 0.75 | 0.74 | 0.69 |
+| Spearman of the rank-averaged simulated rate with k_rec | 0.79 | 0.78 | 0.74 | 0.75 | 0.71 |
 
-So the recipe is: structured drift with free bits, simulated-rate readout, rank average of the 3-8 best models by
-validation ELBO, about 0.75 without labels and without depending on a lucky seed. For comparison, the mechanistic MAP
-fit with the personal prior has an error of under 1% in k_rec, so it stays the measurement the device uses; the neural
-SDE is a stable research tool rather than a lucky one.
+The recipe: structured drift with free bits, at least 8 seeds, rank average of the 3-8 best by validation ELBO, about
+0.75-0.85 depending on the readout. For comparison, the mechanistic MAP fit with the personal prior has an error under
+1% in k_rec, so it stays the measurement the device uses; the neural SDE is a research tool whose results are now
+reproducible rather than lucky.
 
 ## 21. The whole pipeline with personal-prior fits (`exp18_pipeline_v04.py`)
 

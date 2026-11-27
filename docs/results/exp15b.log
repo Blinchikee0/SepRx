@@ -3,10 +3,10 @@
   "free_freebits",
   "structured_skew_freebits"
  ],
- "n_models": 16,
- "top1_rank_average": 0.8166666666666665,
- "top3_rank_average": 0.7390617504898421,
- "top5_rank_average": 0.7465857719287062,
- "top8_rank_average": 0.743326160401956,
- "top16_rank_average": 0.6885609954777524
+ "n_models": 24,
+ "top1_rank_average": 0.7903846153846154,
+ "top3_rank_average": 0.7767754941977258,
+ "top5_rank_average": 0.7359516478463836,
+ "top8_rank_average": 0.7504292682659921,
+ "top24_rank_average": 0.7100584943058417
 }

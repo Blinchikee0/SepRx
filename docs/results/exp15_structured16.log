@@ -1,0 +1,42 @@
+seed 0: val ELBO   160.25  slowest_mode +0.185  observed_mode -0.354  simulated_rate +0.653  4s
+seed 1: val ELBO   165.85  slowest_mode -0.305  observed_mode -0.656  simulated_rate +0.577  4s
+seed 2: val ELBO   183.98  slowest_mode +0.883  observed_mode -0.521  simulated_rate +0.634  4s
+seed 3: val ELBO   175.42  slowest_mode -0.256  observed_mode -0.493  simulated_rate +0.494  4s
+seed 4: val ELBO   185.59  slowest_mode +0.788  observed_mode -0.544  simulated_rate +0.642  4s
+seed 5: val ELBO   182.14  slowest_mode +0.875  observed_mode -0.386  simulated_rate +0.832  4s
+seed 6: val ELBO   178.54  slowest_mode +0.815  observed_mode -0.398  simulated_rate +0.535  4s
+seed 7: val ELBO   187.49  slowest_mode +0.789  observed_mode -0.507  simulated_rate +0.817  4s
+seed 8: val ELBO   174.32  slowest_mode +0.718  observed_mode -0.457  simulated_rate +0.839  208s
+seed 9: val ELBO   187.92  slowest_mode +0.878  observed_mode -0.588  simulated_rate +0.790  198s
+seed 10: val ELBO   165.83  slowest_mode +0.885  observed_mode -0.344  simulated_rate +0.721  195s
+seed 11: val ELBO   182.07  slowest_mode +0.631  observed_mode -0.552  simulated_rate +0.075  216s
+seed 12: val ELBO   165.16  slowest_mode +0.779  observed_mode -0.563  simulated_rate +0.639  189s
+seed 13: val ELBO   181.77  slowest_mode +0.899  observed_mode -0.541  simulated_rate +0.786  203s
+seed 14: val ELBO   174.67  slowest_mode +0.831  observed_mode -0.319  simulated_rate +0.876  197s
+seed 15: val ELBO   180.38  slowest_mode +0.794  observed_mode -0.581  simulated_rate +0.612  192s
+{
+ "variant": "structured_skew_freebits",
+ "n_seeds": 16,
+ "slowest_mode": {
+  "mean_over_seeds": 0.6368046016483515,
+  "min_over_seeds": -0.3054029304029304,
+  "best_val_elbo_seed": 0.8782509157509156,
+  "top3_val_elbo_rank_average": 0.8573162096373028,
+  "corr_val_elbo_vs_spearman": 0.38235294117647056
+ },
+ "observed_mode": {
+  "mean_over_seeds": -0.4877575549450549,
+  "min_over_seeds": -0.6559065934065934,
+  "best_val_elbo_seed": -0.5879578754578754,
+  "top3_val_elbo_rank_average": -0.5429922286846894,
+  "corr_val_elbo_vs_spearman": -0.30882352941176466
+ },
+ "simulated_rate": {
+  "mean_over_seeds": 0.6575434981684981,
+  "min_over_seeds": 0.0749084249084249,
+  "best_val_elbo_seed": 0.7903846153846154,
+  "top3_val_elbo_rank_average": 0.7689595572147765,
+  "corr_val_elbo_vs_spearman": 0.09705882352941177
+ }
+}
+exit=0

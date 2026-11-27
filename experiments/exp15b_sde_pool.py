@@ -31,7 +31,7 @@ def simulated_rates(model, Y, U, i0=61):
     return np.array([model.simulated_rate(zp[i, i0], wm[i]) for i in range(zp.shape[0])])
 
 
-def main(variants, n_train=160, n_val=32, n_test=64, epochs=150, seeds=range(8)):
+def main(variants, n_train=160, n_val=32, n_test=64, epochs=150, seeds=range(16)):
     rng = np.random.default_rng(0)
     Y, U, K = make_data(n_train + n_val + n_test, rng)
     va, te = slice(n_train, n_train + n_val), slice(n_train + n_val, None)

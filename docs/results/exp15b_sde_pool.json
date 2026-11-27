@@ -3,7 +3,7 @@
   "free_freebits",
   "structured_skew_freebits"
  ],
- "n_models": 16,
+ "n_models": 24,
  "per_model": [
   {
    "variant": "free_freebits",
@@ -100,11 +100,59 @@
    "seed": 7,
    "val_elbo": 187.48792266845703,
    "spearman": 0.8166666666666665
+  },
+  {
+   "variant": "structured_skew_freebits",
+   "seed": 8,
+   "val_elbo": 174.3215560913086,
+   "spearman": 0.8389194139194138
+  },
+  {
+   "variant": "structured_skew_freebits",
+   "seed": 9,
+   "val_elbo": 187.92018127441406,
+   "spearman": 0.7903846153846154
+  },
+  {
+   "variant": "structured_skew_freebits",
+   "seed": 10,
+   "val_elbo": 165.82719802856445,
+   "spearman": 0.7212454212454212
+  },
+  {
+   "variant": "structured_skew_freebits",
+   "seed": 11,
+   "val_elbo": 182.07110214233398,
+   "spearman": 0.0749084249084249
+  },
+  {
+   "variant": "structured_skew_freebits",
+   "seed": 12,
+   "val_elbo": 165.15528106689453,
+   "spearman": 0.6389652014652014
+  },
+  {
+   "variant": "structured_skew_freebits",
+   "seed": 13,
+   "val_elbo": 181.76556777954102,
+   "spearman": 0.7860805860805861
+  },
+  {
+   "variant": "structured_skew_freebits",
+   "seed": 14,
+   "val_elbo": 174.66547393798828,
+   "spearman": 0.8760073260073259
+  },
+  {
+   "variant": "structured_skew_freebits",
+   "seed": 15,
+   "val_elbo": 180.38449478149414,
+   "spearman": 0.6116758241758241
   }
  ],
- "top1_rank_average": 0.8166666666666665,
- "top3_rank_average": 0.7390617504898421,
- "top5_rank_average": 0.7465857719287062,
- "top8_rank_average": 0.743326160401956,
- "top16_rank_average": 0.6885609954777524
+ "top1_rank_average": 0.7903846153846154,
+ "top3_rank_average": 0.7767754941977258,
+ "top5_rank_average": 0.7359516478463836,
+ "top8_rank_average": 0.7504292682659921,
+ "top24_rank_average": 0.7100584943058417
 }

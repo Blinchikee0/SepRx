@@ -75,7 +75,7 @@ Other numbers from the simulator:
 |---|---|---|
 | Occlusions needed per day with Bayesian adaptive scheduling, without missing a patient | 9.0 instead of 24 | exp. 7 |
 | TNF sensor affinity needed for a 30 min assay | K_d of 10 pM or better | exp. 4 |
-| Recovery rate read out by a neural SDE without labels (structured drift, best 5 of 16 models by validation ELBO; no seed below 0.49) | Spearman 0.75 | exp. 15, 15b |
+| Recovery rate read out by a neural SDE without labels (ensemble of the 3 best of 16 seeds by validation ELBO; single seeds can still fail) | Spearman 0.77-0.86 | exp. 15, 15b |
 | Bias of k_rec across skin types I-VI (absolute StO2 is off by up to 4 points) | 2% or less, test-to-test error 0.3-0.8% with the personal prior | exp. 8 |
 | Whole pipeline v0.4 vs v0.3: log-loss of P(shock within 12 h), median alarm lead time | 0.175 to 0.156, 13.1 h to 14.1 h | exp. 18 |
 | Coverage of the 80% time-to-shock interval before / after conformal correction | 68.5% / 86.6% | exp. 9 |
