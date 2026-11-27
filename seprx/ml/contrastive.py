@@ -77,7 +77,7 @@ def pretrain_simclr(encoder: CellEncoder, images: torch.Tensor, epochs: int = 5,
             opt.zero_grad()
             loss.backward()
             opt.step()
-            tot += float(loss)
+            tot += float(loss.detach())
             nb += 1
         hist.append(tot / max(nb, 1))
         if verbose:

@@ -33,3 +33,18 @@ def test_monitor_switches_to_personal_prior_and_replays():
     assert mon.prior is not None
     assert len(mon.history) == 7
     assert len(mon.T) == sum(s.valid for s in mon.history)
+
+
+def test_fit_series_matches_monitor_behaviour():
+    from seprx.signal.vot import fit_series
+    pt = random_patient(np.random.default_rng(6), septic=False, p_motion=0, p_incomplete=0)
+    recs = [pt.vot_record(float(h)) for h in range(8)]
+    plain = fit_series(recs, personal_prior_after=0)
+    assert [f.k_rec for f in plain] == [fit_vot(r).k_rec for r in recs]
+    personal = fit_series(recs, personal_prior_after=5)
+    assert any(abs(a.k_rec - b.k_rec) > 1e-9 for a, b in zip(plain, personal))
+    mon = SepRxMonitor(check_consistency=False, personal_prior_after=5)
+    for h, r in enumerate(recs):
+        mon.ingest(float(h), r)
+    assert np.allclose(mon.K, [f.k_rec for f in personal if f.ok])
+    assert fit_series(recs[:3], personal_prior_after=5)[0].k_rec == plain[0].k_rec
