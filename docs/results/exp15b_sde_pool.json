@@ -1,0 +1,110 @@
+{
+ "variants": [
+  "free_freebits",
+  "structured_skew_freebits"
+ ],
+ "n_models": 16,
+ "per_model": [
+  {
+   "variant": "free_freebits",
+   "seed": 0,
+   "val_elbo": 167.4018669128418,
+   "spearman": 0.549908424908425
+  },
+  {
+   "variant": "free_freebits",
+   "seed": 1,
+   "val_elbo": 186.9211883544922,
+   "spearman": 0.7111721611721611
+  },
+  {
+   "variant": "free_freebits",
+   "seed": 2,
+   "val_elbo": 175.35363388061523,
+   "spearman": 0.7967032967032965
+  },
+  {
+   "variant": "free_freebits",
+   "seed": 3,
+   "val_elbo": 141.42928314208984,
+   "spearman": 0.4492216117216117
+  },
+  {
+   "variant": "free_freebits",
+   "seed": 4,
+   "val_elbo": 135.3096809387207,
+   "spearman": 0.2822344322344322
+  },
+  {
+   "variant": "free_freebits",
+   "seed": 5,
+   "val_elbo": 165.72134017944336,
+   "spearman": 0.009294871794871793
+  },
+  {
+   "variant": "free_freebits",
+   "seed": 6,
+   "val_elbo": 181.59453201293945,
+   "spearman": 0.7758699633699634
+  },
+  {
+   "variant": "free_freebits",
+   "seed": 7,
+   "val_elbo": 179.8069190979004,
+   "spearman": 0.795558608058608
+  },
+  {
+   "variant": "structured_skew_freebits",
+   "seed": 0,
+   "val_elbo": 160.2467918395996,
+   "spearman": 0.6525641025641025
+  },
+  {
+   "variant": "structured_skew_freebits",
+   "seed": 1,
+   "val_elbo": 165.85123825073242,
+   "spearman": 0.5765567765567765
+  },
+  {
+   "variant": "structured_skew_freebits",
+   "seed": 2,
+   "val_elbo": 183.9818229675293,
+   "spearman": 0.6337454212454212
+  },
+  {
+   "variant": "structured_skew_freebits",
+   "seed": 3,
+   "val_elbo": 175.4207763671875,
+   "spearman": 0.4939102564102564
+  },
+  {
+   "variant": "structured_skew_freebits",
+   "seed": 4,
+   "val_elbo": 185.5936622619629,
+   "spearman": 0.6415750915750915
+  },
+  {
+   "variant": "structured_skew_freebits",
+   "seed": 5,
+   "val_elbo": 182.14330291748047,
+   "spearman": 0.8320512820512819
+  },
+  {
+   "variant": "structured_skew_freebits",
+   "seed": 6,
+   "val_elbo": 178.54132843017578,
+   "spearman": 0.5354395604395604
+  },
+  {
+   "variant": "structured_skew_freebits",
+   "seed": 7,
+   "val_elbo": 187.48792266845703,
+   "spearman": 0.8166666666666665
+  }
+ ],
+ "top1_rank_average": 0.8166666666666665,
+ "top3_rank_average": 0.7390617504898421,
+ "top5_rank_average": 0.7465857719287062,
+ "top8_rank_average": 0.743326160401956,
+ "top16_rank_average": 0.6885609954777524
+}
