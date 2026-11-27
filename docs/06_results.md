@@ -447,7 +447,7 @@ selected or rejected on out-of-fold utility of the training patients only, so th
 | + 34 clinical features: shock index, pulse pressure, BUN/creatinine, worst value so far, deviation from the stay's own mean, change of labs since the first value, SIRS / qSOFA-like / partial SOFA counts | exp17 | 0.443 | not run (rejected) |
 | same + deeper trees (63 leaves, learning rate 0.03) | exp17 | 0.450 | not run |
 | same + positive class weight 3 | exp17 | 0.448 | not run |
-| cost-sensitive training: each hour weighted by how much the utility gains from a correct decision, hours after onset + 3 h dropped | exp19 | 0.451 (0.452 with square-root weights) | 0.460 (3 seeds) |
+| cost-sensitive training: each hour weighted by how much the utility gains from a correct decision, hours after onset + 3 h dropped | exp19 | 0.451 (0.452 with square-root weights) | 0.460 (3 seeds); across hospitals A to B 0.358, B to A 0.382 (v0.4: 0.375, 0.359) |
 | GRU sequence model over the whole stay | exp20 | 0.332 | 0.335 (AUROC 0.79) |
 | GRU + boosting ensemble, weight chosen out-of-fold (0.25) | exp20 | 0.456 | 0.460 |
 
