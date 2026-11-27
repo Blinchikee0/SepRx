@@ -36,6 +36,7 @@ def metrics(p, y, cp=None):
 
 def main(n=700, n_img=96, seed=0):
     torch.set_num_threads(max(1, torch.get_num_threads()))
+    torch.manual_seed(seed)                     # the SimCLR pool and SimCLR itself draw from torch's generator
     rng = np.random.default_rng(seed)
     t0 = time.time()
     coh = sample_cohort(n, rng, AssayConfig(n_cells=500, n_images=n_img, incubation_min=60))
@@ -102,9 +103,10 @@ def main(n=700, n_img=96, seed=0):
     cp = SplitConformalClassifier(alpha=0.1, score="lac", mondrian="class").fit(wc, y[a:b])
     res["wide_deep_temperature_lac"] = metrics(wt, y[b:], cp) | {"ece": ece(wt, y[b:]), "temperature": Tw}
     res["simclr_loss_curve"] = h
-    json.dump(res, open(OUT / "results" / "exp05.json", "w"), indent=1, default=float)
+    name = "exp05.json" if seed == 0 else f"exp05_seed{seed}.json"
+    json.dump(res, open(OUT / "results" / name, "w"), indent=1, default=float)
     print(json.dumps(res, indent=1, default=float))
 
 
 if __name__ == "__main__":
-    main()
+    main(seed=int(sys.argv[1]) if len(sys.argv) > 1 else 0)

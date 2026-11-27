@@ -57,7 +57,10 @@ same patient leaked into validation and training never stopped. With a validatio
 Challenge utility 0.40 (clinical features) and 0.46 (all features) within a hospital, and the biggest gain where it
 was weakest: trained on hospital A and tested on hospital B the utility went from 0.20 to 0.29 (clinical) and from
 0.30 to 0.38 (all features). The threshold taken from the training hospital is within 0.002-0.015 of the best one
-possible on the new hospital. Details: [docs/06_results.md](docs/06_results.md), sections 15 and 19.
+possible on the new hospital. Four further attempts (34 engineered clinical features, training on the utility
+itself, deeper trees, a GRU sequence model and its ensemble with boosting) all end at the same 0.45-0.46, so this is
+the ceiling of hourly charting data rather than of the model. Details: [docs/06_results.md](docs/06_results.md),
+sections 15, 19 and 22.
 
 ### Simulation: active probing, forecasting, scheduling
 
@@ -72,8 +75,9 @@ Other numbers from the simulator:
 |---|---|---|
 | Occlusions needed per day with Bayesian adaptive scheduling | 9.2 instead of 24 | exp. 7 |
 | TNF sensor affinity needed for a 30 min assay | K_d of 10 pM or better | exp. 4 |
-| Recovery rate read out by a neural SDE without labels (top 3 of 8 seeds by validation ELBO) | Spearman 0.76 | exp. 15 |
-| Bias of k_rec across skin types I-VI (absolute StO2 is off by up to 4 points) | 2% or less | exp. 8 |
+| Recovery rate read out by a neural SDE without labels (structured drift, best 5 of 16 models by validation ELBO; no seed below 0.49) | Spearman 0.75 | exp. 15, 15b |
+| Bias of k_rec across skin types I-VI (absolute StO2 is off by up to 4 points) | 2% or less, test-to-test error 0.3-0.8% with the personal prior | exp. 8 |
+| Whole pipeline v0.4 vs v0.3: log-loss of P(shock within 12 h), median alarm lead time | 0.175 to 0.156, 13.1 h to 14.1 h | exp. 18 |
 | Coverage of the 80% time-to-shock interval before / after conformal correction | 68.5% / 86.6% | exp. 9 |
 
 ### Honest uncertainty
@@ -103,7 +107,7 @@ valve) for roughly 150-250 USD. Parts list: [hardware/bom/bench_v0.csv](hardware
 The cuff can only stay inflated while three independent layers agree: the firmware (pressure cap, time limits,
 watchdog), a hardware 555 timer window with its own pressure comparator and a hard-wired STOP button, and the physics
 of a normally open valve plus a mechanical relief valve. The firmware state machine passes 8 of 8 fault scenarios in a
-host simulator.
+host simulator, and the Arduino part is compiled in CI with all warnings as errors.
 
 ## How to check it yourself
 
@@ -120,8 +124,10 @@ python -m seprx demo --out demo.png
 python hardware/cad/build.py
 ```
 
-- 64 tests cover the physics, the estimators (against closed forms and Monte Carlo), causality of the real-data
-  features, the conformal guarantees and the calibration code.
+- 68 tests cover the physics, the estimators (against closed forms and Monte Carlo), causality of the real-data
+  features, the conformal guarantees, the calibration code, the personal prior and the bench log parser.
+- GitHub Actions runs lint, the tests on Python 3.10 and 3.12, the CAD build, the firmware simulator and a compile
+  check of the Arduino code on every push.
 - Every number above comes from a script in `experiments/` with a fixed seed. Raw outputs are in `docs/results/`.
 - Real data: `python -m seprx.data.physionet2019 download` fetches the PhysioNet 2019 files and checks their MD5
   sums, then `python experiments/exp12_physionet2019.py` reproduces section 15.
@@ -166,7 +172,8 @@ tests/          pytest suite
 - Apart from the PhysioNet analysis, results come from simulators that were built around the hypotheses. They show
   that the methods work, not that the hypotheses are true.
 - The immune side (TNF kinetics, cell images) is synthetic.
-- The bench rig has not been built yet, and the Arduino part of the firmware has not been compiled on hardware.
+- The bench rig has not been built yet. The Arduino part of the firmware is compiled against stub headers in CI,
+  not yet against the real ESP32 libraries.
 - References in the docs were collected for a concept study and should be checked against the originals before
   publication.
 

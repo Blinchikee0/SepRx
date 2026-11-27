@@ -435,3 +435,28 @@ budget), because the learned within-patient spread of the baseline got tighter (
 correspondingly more sensitive. The v0.3 row reproduces section 14 exactly, which confirms the comparison is like for
 like. `SepRxMonitor` now uses the personal prior by default, and `docs/results/eb_prior.json` holds the v0.4 priors
 (`python -m seprx demo --priors docs/results/eb_prior.json`).
+
+## 22. PhysioNet: four attempts to go past 0.46, and why they did not
+
+After the early-stopping fix (section 19) the within-hospital model scores 0.459. Four further ideas were each
+selected or rejected on out-of-fold utility of the training patients only, so the test set was not used to choose.
+
+| Attempt | Experiment | Out-of-fold utility (train) | Test utility |
+|---|---|---|---|
+| v0.4 model (section 19) | exp16 | 0.451 | 0.459 |
+| + 34 clinical features: shock index, pulse pressure, BUN/creatinine, worst value so far, deviation from the stay's own mean, change of labs since the first value, SIRS / qSOFA-like / partial SOFA counts | exp17 | 0.443 | not run (rejected) |
+| same + deeper trees (63 leaves, learning rate 0.03) | exp17 | 0.450 | not run |
+| same + positive class weight 3 | exp17 | 0.448 | not run |
+| cost-sensitive training: each hour weighted by how much the utility gains from a correct decision, hours after onset + 3 h dropped | exp19 | 0.451 (0.452 with square-root weights) | 0.460 (3 seeds) |
+| GRU sequence model over the whole stay | exp20 | 0.332 | 0.335 (AUROC 0.79) |
+| GRU + boosting ensemble, weight chosen out-of-fold (0.25) | exp20 | 0.456 | 0.460 |
+
+The engineered features are causal (checked by truncating stays) and clinically sensible, but the boosting model
+already builds them from the raw and windowed inputs. Training directly on the utility shifts the weights in the
+right direction and still does not change the ranking. A small GRU trained on the CPU is much weaker than boosting and
+adds nothing in an ensemble. This agrees with the Challenge itself, where boosted trees on engineered features were
+among the best entries.
+
+So 0.46 within a hospital is where this data and this family of models stop. Getting more would need different
+information, not a different model: for example the continuous waveforms in MIMIC-IV, or, as this project argues, an
+active measurement.
