@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
 import numpy as np
+from scipy.signal import lfilter
 
 from ..conformal.classification import SplitConformalClassifier
 from ..endotype.classical import ClassicalEndotyper, EndotypeReport, make_report
@@ -16,7 +17,7 @@ from ..endotype.synth import AssayConfig, ImmuneSample, sample_cohort, to_matrix
 from ..ews.cusum import BaselineCUSUM
 from ..ews.tipping import TippingForecaster, TippingPosterior
 from ..koopman.consistency import ConsistencyMonitor
-from ..koopman.dmd import recovery_rate_dmd
+from ..koopman.dmd import recovery_rate_dmd, recovery_rate_dmd_batch  # noqa: F401
 from ..physio.microvascular import vot_curve, MicrovascularParams
 from ..signal.vot import VOTFit, VOTRecord, fit_vot
 
@@ -39,10 +40,14 @@ class SepRxMonitor:
     def __init__(self, forecaster: Optional[TippingForecaster] = None, cusum: Optional[BaselineCUSUM] = None,
                  alarm_H: float = 12.0, alarm_p: float = 0.5, horizons=(6.0, 12.0, 24.0),
                  consistency: ConsistencyMonitor = ConsistencyMonitor(), check_consistency: bool = True,
-                 ttt_cqr_margin_h: float = 2.8):
+                 ttt_cqr_margin_h: float = 2.8, timing_forecaster: Optional[TippingForecaster] = None):
         # CQR margin (h) that conformalises the 10-90 % time-to-tipping interval (experiment 9);
         # re-estimate it on your own calibration data before trusting the displayed interval.
         self.ttt_margin = ttt_cqr_margin_h
+        # Optional separate model for the TIME-TO-SHOCK interval (experiment 10: tight empirical-Bayes
+        # priors give ~38 % narrower conformal intervals, while tempered priors give better-calibrated
+        # P(shock within H)).  Each output is calibrated on its own, so mixing them is legitimate.
+        self.fc_timing = timing_forecaster
         self.check_consistency = check_consistency
         self.fc = forecaster or TippingForecaster()
         self.cusum = cusum or BaselineCUSUM()
@@ -70,25 +75,28 @@ class SepRxMonitor:
         rho = float(np.clip(np.corrcoef(r[:-1], r[1:])[0, 1], 0, 0.95)) if r.size > 3 else 0.0
         sd = float(np.std(r))
         rng = np.random.default_rng(int(1e3 * rec.meta.get("t_h", 0)) + 7)
-        d_obs = recovery_rate_dmd(rec.t, rec.sto2, rec.t_rel, fit.features["s_base"])["rate"]
-        reps = []
-        for _ in range(n_boot):
-            e = rng.standard_normal(rec.t.size) * sd * np.sqrt(1 - rho**2)
-            for i in range(1, e.size):
-                e[i] += rho * e[i - 1]
-            y = model + e
-            reps.append(recovery_rate_dmd(rec.t, y, rec.t_rel, float(np.median(y[(rec.t >= rec.t_occ - 30) & (rec.t < rec.t_occ)])))["rate"])
-        reps = np.asarray(reps)
+        # AR(1) residual replicates, generated with one IIR filter call (stationary start)
+        w = rng.standard_normal((n_boot, rec.t.size))
+        w[:, 0] /= np.sqrt(1 - rho**2)
+        E = lfilter([sd * np.sqrt(1 - rho**2)], [1.0, -rho], w, axis=1)
+        Y = np.vstack([rec.sto2, model[None, :] + E])
+        base_win = (rec.t >= rec.t_occ - 30) & (rec.t < rec.t_occ)
+        bases = np.r_[fit.features["s_base"], np.median(Y[1:, base_win], axis=1)]
+        rates = recovery_rate_dmd_batch(rec.t, Y, rec.t_rel, bases)       # row 0 = observed
+        d_obs, reps = rates[0], rates[1:]
         reps = reps[np.isfinite(reps)]
         if reps.size < 5 or not np.isfinite(d_obs):
             return {"z": np.nan, "consistent": True, "interval_inflation": 1.0, "message": "check skipped"}
         return self.cons.check(d_obs, 0.0, float(np.mean(reps)), float(np.std(reps) + 1e-9))
 
     def ingest(self, t_h: float, rec: VOTRecord) -> MonitorState:
-        fit = fit_vot(rec)
+        return self.ingest_fit(t_h, fit_vot(rec), rec)
+
+    def ingest_fit(self, t_h: float, fit: VOTFit, rec: Optional[VOTRecord] = None) -> MonitorState:
+        """Update with an already fitted test (lets several monitors share one set of fits)."""
         st = MonitorState(t_h=t_h, fit=fit, valid=fit.ok)
         if fit.ok:
-            st.consistency = self._consistency(rec, fit) if self.check_consistency else {}
+            st.consistency = self._consistency(rec, fit) if (self.check_consistency and rec is not None) else {}
             infl = st.consistency.get("interval_inflation", 1.0)
             self.T.append(t_h)
             self.K.append(fit.k_rec)
@@ -98,7 +106,9 @@ class SepRxMonitor:
             post = self.fc.posterior(np.array(self.T), np.array(self.K), np.array(self.S), t_h)
             self.posterior = post
             st.p_tip = {H: post.p_tip_within(H) for H in self.horizons}
-            q = post.time_to_tip_quantiles((0.1, 0.5, 0.9))
+            tpost = post if self.fc_timing is None else self.fc_timing.posterior(
+                np.array(self.T), np.array(self.K), np.array(self.S), t_h)
+            q = tpost.time_to_tip_quantiles((0.1, 0.5, 0.9))
             st.ttt_q = np.array([q[0] - self.ttt_margin, q[1], q[2] + self.ttt_margin])
             st.p_no_tip = post.p_no_tip
         reasons = []

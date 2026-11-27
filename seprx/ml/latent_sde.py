@@ -55,9 +55,25 @@ class LatentSDEConfig:
     ctx_dim: int = 16
     hidden: int = 64
     dt: float = 0.1          # model time units per sample
+    structured: bool = False  # drift = A(w)(z - z0(w)) + G(w) u + small NN residual
+    res_scale: float = 0.05   # initial weight of the NN residual in the structured drift
+    skew: bool = False        # structured: allow a skew-symmetric part (complex modes); False = real rates
+    residual: bool = True     # structured: add the NN residual (False = purely linear-in-z drift)
+    free_bits_w: float = 0.0  # "free bits" (nats per dim) for KL(q(w)||p): counters posterior collapse of w
 
 
 class LatentSDE(nn.Module):
+    """Latent SDE; with ``cfg.structured`` the prior drift is
+
+        f(z, u, w) = A(w) (z - z0(w)) + G(w) u + alpha * MLP(z, u, w),
+        A(w) = -diag(softplus(d(w)) + 1e-3) + (K(w) - K(w)^T)
+
+    The symmetric part of A is negative definite, so every eigenvalue has Re < 0 (stable by
+    construction), and — unlike a free MLP — the eigenvalues of A are invariant to the choice of
+    latent coordinates and fixed by the input→output transfer function: they are identifiable
+    recovery rates of the cycle, read out without Newton fixed points or path Jacobians.
+    """
+
     def __init__(self, cfg: LatentSDEConfig = LatentSDEConfig()):
         super().__init__()
         self.cfg = c = cfg
@@ -68,13 +84,47 @@ class LatentSDE(nn.Module):
         self.log_g = nn.Parameter(torch.full((c.z_dim,), -2.0))
         self.dec = nn.Linear(c.z_dim, c.obs_dim)
         self.log_sigma = nn.Parameter(torch.full((c.obs_dim,), -3.0))
+        if c.structured:
+            n_skew = c.z_dim * (c.z_dim - 1) // 2
+            self.A_head = mlp(c.w_dim, c.z_dim + n_skew + c.z_dim + c.z_dim * c.u_dim, 32, depth=1)
+            self.alpha = nn.Parameter(torch.tensor(float(c.res_scale)))
+            self._triu = torch.triu_indices(c.z_dim, c.z_dim, offset=1)
 
     # ------------------------------------------------------------------ parts
     def g(self):
         return torch.exp(self.log_g)
 
+    def _structure(self, w):
+        """A(w) (B, z, z), z0(w) (B, z), G(w) (B, z, u)."""
+        c = self.cfg
+        n_skew = c.z_dim * (c.z_dim - 1) // 2
+        out = self.A_head(w)
+        d, k, z0, G = torch.split(out, [c.z_dim, n_skew, c.z_dim, c.z_dim * c.u_dim], -1)
+        A = torch.diag_embed(-(nn.functional.softplus(d) + 1e-3))
+        if c.skew:
+            K = torch.zeros_like(A)
+            K[..., self._triu[0], self._triu[1]] = k
+            A = A + K - K.transpose(-1, -2)
+        # skew=False: latent axes ARE the modes, eigenvalues = -softplus(d) are real and distinct
+        return A, z0, G.reshape(*G.shape[:-1], c.z_dim, c.u_dim)
+
     def drift_prior(self, z, u, w):
-        return self.f(torch.cat([z, u, w], -1))
+        if not self.cfg.structured:
+            return self.f(torch.cat([z, u, w], -1))
+        A, z0, G = self._structure(w)
+        lin = (A @ (z - z0).unsqueeze(-1)).squeeze(-1) + (G @ u.unsqueeze(-1)).squeeze(-1)
+        if not self.cfg.residual:
+            return lin
+        return lin + self.alpha * self.f(torch.cat([z, u, w], -1))
+
+    @torch.no_grad()
+    def linear_eigenvalues(self, w: torch.Tensor) -> np.ndarray:
+        """Eigenvalues of A(w), sorted by real part (structured model only); (B, z) complex."""
+        if not self.cfg.structured:
+            raise ValueError("linear_eigenvalues requires cfg.structured=True")
+        A, _, _ = self._structure(torch.atleast_2d(w))
+        ev = torch.linalg.eigvals(A).numpy()
+        return np.take_along_axis(ev, np.argsort(ev.real, axis=-1), axis=-1)
 
     def encode(self, y, u):
         """y: (B,T,obs), u: (B,T,u) -> ctx (B,T,ctx), q params for z0 and w."""
@@ -110,7 +160,12 @@ class LatentSDE(nn.Module):
             path_kl = path_kl + 0.5 * (((hz - fz) / g) ** 2).sum(-1) * dt
             z = z + hz * dt + g * np.sqrt(dt) * torch.randn_like(z)
         kl0 = 0.5 * (torch.exp(lz) + mz**2 - 1 - lz).sum(-1)
-        klw = 0.5 * (torch.exp(lw) + mw**2 - 1 - lw).sum(-1)
+        klw_d = 0.5 * (torch.exp(lw) + mw**2 - 1 - lw)            # (B, w_dim)
+        fb = self.cfg.free_bits_w
+        if fb > 0:   # Kingma et al. 2016: no pressure below fb nats per dimension (batch-averaged)
+            klw = torch.clamp(klw_d.mean(0), min=fb).sum().expand(klw_d.shape[0])
+        else:
+            klw = klw_d.sum(-1)
         elbo = loglik.view(n_samples, B).mean(0) - kl_weight * (path_kl.view(n_samples, B).mean(0) + kl0 + klw)
         return elbo.mean(), {"loglik": float(loglik.detach().mean()), "path_kl": float(path_kl.detach().mean()),
                              "kl0": float(kl0.detach().mean()), "klw": float(klw.detach().mean())}

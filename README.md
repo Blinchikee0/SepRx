@@ -25,10 +25,21 @@ SepRx — исследовательская реализация концепц
 | Результаты | [docs/06_results.md](docs/06_results.md) | 8 вычислительных экспериментов + тесты прошивки |
 | Сборка | [docs/07_build_guide.md](docs/07_build_guide.md) | от нуля до первого измерения τ_rec |
 | Валидация | [docs/08_validation_ethics.md](docs/08_validation_ethics.md) | фазы, этика, подача на конкурс |
+| Постер A1 | [docs/poster/SepRx_poster.pdf](docs/poster/SepRx_poster.pdf) | для научного конкурса (впишите автора в `make_poster.py`) |
 | Шаг 1: MIMIC-IV | [docs/09_step1_mimic.md](docs/09_step1_mimic.md) | пассивная базовая линия на реальных данных ОРИТ: SQL, запуск, оценка |
 | Железо | [hardware/](hardware/) | BOM (3 шт.), параметрический CAD → STL + чертежи A3 (PDF), электрические схемы, энергобюджет |
 | Прошивка | [firmware/bench_esp32/](firmware/bench_esp32/) | ESP32-S3: автомат VOT, онлайн-осциллометрия, NIRS на ADS1256, хост-тесты |
 | Код | [seprx/](seprx/) | Python-пакет (numpy/scipy; torch — опционально) |
+
+## Ключевые результаты на реальных данных (v0.2)
+
+PhysioNet/CinC Challenge 2019: 40 336 пациентов ОРИТ из двух больниц, открытые данные (CC BY 4.0).
+- **Пассивные тренды критического замедления не предсказывают сепсис** (AUROC 0.52 при упреждении 0–12 ч).
+- **В сильной модели раннего предупреждения** (полезность Challenge 0.38, уровень лучших команд) физиологически корректные
+  индикаторы замедления почти ничего не добавляют. Кажущийся прирост AUPRC 0.108 → 0.183 оказался **артефактом паттерна
+  записей** (`exp12c`).
+- Вывод: в рутинных пассивных данных ОРИТ нет устойчивого сигнала устойчивости — нужен *активный* зонд, как и утверждает
+  концепция.
 
 ## Ключевые результаты (симулятор)
 
@@ -74,7 +85,8 @@ ml/         latent_sde, set_transformer, contrastive (SimCLR), endotype_net     
 filtering/  particle filter
 pipeline/   closed_loop: монитор, ImmunoChip-анализатор, экран врача
 io/         bench: логгер и разбор данных стенда
-data/       mimic: Шаг 1 — когорта Sepsis-3, начало шока, пассивные индикаторы, AUROC по упреждению
+data/       mimic: Шаг 1 (MIMIC-IV); physionet2019: загрузка открытых данных с проверкой MD5;
+            sepsis_features: 207 причинных почасовых признаков + официальная полезность Challenge 2019
 stats/      agreement: повторяемость, Бланд–Альтман, перестановочные тесты, объёмы выборки
 ```
 
@@ -86,3 +98,19 @@ stats/      agreement: повторяемость, Бланд–Альтман, 
 
 ## Лицензия
 MIT (см. [LICENSE](LICENSE)) с медицинским дисклеймером.
+
+---
+
+## English abstract
+
+**SepRx** is research code for SEPSIS-λ, a two-device concept for sepsis: (1) a wearable forearm patch that
+performs an automated 60-s vascular occlusion test every 1–4 h and tracks the near-infrared tissue-oxygen
+*recovery rate* as a direct, actively probed measure of physiological resilience; (2) a bedside cartridge
+reader that infers the immune endotype (MALS / immunoparalysis / intermediate) from functional assays.
+The core hypothesis is falsifiable: if septic shock is a saddle-node bifurcation, the recovery rate must
+decay as a + b·sqrt(t_c − t) before shock. The repository provides an exact VOT oxygen-balance model,
+Cramér–Rao/Whittle analysis of active vs passive early-warning signals, a closed-form Bayesian square-root
+tipping forecaster with a Bayes-factor test of the hypothesis, a self-starting CUSUM calibrated by the
+Brook–Evans method, Bayesian adaptive probing, DMD consistency checks, conformal prediction (APS/Mondrian/CQR),
+a latent neural SDE with control, a Set Transformer endotyper, parametric CAD with drawings, schematics,
+ESP32 firmware with layered safety and a host simulator. All numbers come from simulation; **not a medical device**.

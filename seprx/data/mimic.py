@@ -43,7 +43,7 @@ try:
 except ImportError:  # pragma: no cover
     pd = None
 
-from ..ews.passive import acov, ar1_noise_robust, ar1_ols, gaussian_detrend
+from ..ews.passive import causal_detrend, window_stats, window_xcorr
 
 ITEMIDS: Dict[str, Iterable[int]] = {
     "hr": (220045,),
@@ -86,10 +86,9 @@ def hourly_vitals(long: "pd.DataFrame", stays: "pd.DataFrame") -> Dict[int, "pd.
     for sid, g in long.groupby("stay_id"):
         if sid not in intime.index:
             continue
-        g = g.copy()
-        lo_hi = g["var"].map(PLAUSIBLE)
-        ok = [lo <= v <= hi for v, (lo, hi) in zip(g["valuenum"], lo_hi)]
-        g = g[np.asarray(ok, bool)]
+        lo = g["var"].map({k: v[0] for k, v in PLAUSIBLE.items()})
+        hi = g["var"].map({k: v[1] for k, v in PLAUSIBLE.items()})
+        g = g[(g["valuenum"] >= lo) & (g["valuenum"] <= hi)].copy()
         g["h"] = ((g["charttime"] - intime[sid]).dt.total_seconds() // 3600).astype(int)
         w = g.pivot_table(index="h", columns="var", values="valuenum", aggfunc="median")
         w = w.reindex(range(int(w.index.min()), int(w.index.max()) + 1)) if len(w) else w
@@ -118,42 +117,32 @@ def shock_onsets(sepsis3: "pd.DataFrame", vaso: "pd.DataFrame", lactate: "pd.Dat
 
 
 # --------------------------------------------------------------------------- indicators
-def _xcorr(a: np.ndarray, b: np.ndarray) -> float:
-    ok = np.isfinite(a) & np.isfinite(b)
-    if ok.sum() < 5:
-        return np.nan
-    return float(np.corrcoef(a[ok], b[ok])[0, 1])
-
-
 def indicator_series(df: "pd.DataFrame", window_h: int = 12, bandwidth_h: float = 6.0) -> "pd.DataFrame":
-    """Rolling indicators (hourly) on Gaussian-detrended vitals."""
+    """Rolling indicators (hourly) on causally detrended vitals (EMA; no look-ahead)."""
     _need_pandas()
     res = {}
     det = {}
     for v in ("hr", "map", "rr", "spo2"):
         if v not in df:
             continue
-        x = df[v].interpolate(limit=3).to_numpy(float)
+        x = df[v].ffill(limit=3).to_numpy(float)          # carry forward only (interpolation peeks ahead)
         if np.isfinite(x).sum() < window_h + 2:
             continue
-        xf = np.where(np.isfinite(x), x, np.nanmean(x))
-        r, _ = gaussian_detrend(xf, bandwidth_h)
+        xf = np.where(np.isfinite(x), x, x[np.argmax(np.isfinite(x))])   # no whole-stay statistics
+        r, _ = causal_detrend(xf, bandwidth_h)                           # no look-ahead
         r[~np.isfinite(x)] = np.nan
         det[v] = r
     idx = df.index.to_numpy()
+    pad = np.full(window_h - 1, np.nan)          # window ending at sample i -> row i
     for v, r in det.items():
-        var, ar1, rob = (np.full(len(r), np.nan) for _ in range(3))
-        for i in range(window_h, len(r) + 1):
-            w = r[i - window_h:i]
-            w = w[np.isfinite(w)]
-            if w.size >= window_h * 0.75:
-                var[i - 1], ar1[i - 1], rob[i - 1] = np.var(w), ar1_ols(w), ar1_noise_robust(w)
-        res[f"{v}_var"], res[f"{v}_ar1"], res[f"{v}_ar1rob"] = var, ar1, rob
-    if "hr" in det and "map" in det:
-        xc = np.full(len(idx), np.nan)
-        for i in range(window_h, len(idx) + 1):
-            xc[i - 1] = _xcorr(det["hr"][i - window_h:i], det["map"][i - window_h:i])
-        res["hr_map_xcorr"] = xc
+        if r.size < window_h:
+            continue
+        st = window_stats(r, window_h)         # vectorised, NaN-aware (lags respect time)
+        res[f"{v}_var"] = np.r_[pad, st["variance"]]
+        res[f"{v}_ar1"] = np.r_[pad, st["ar1"]]
+        res[f"{v}_ar1rob"] = np.r_[pad, st["ar1_robust"]]
+    if "hr" in det and "map" in det and len(idx) >= window_h:
+        res["hr_map_xcorr"] = np.r_[pad, window_xcorr(det["hr"], det["map"], window_h)]
     return pd.DataFrame(res, index=idx)
 
 

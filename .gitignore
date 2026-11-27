@@ -14,3 +14,5 @@ dist/
 /data/
 *.session.csv
 session*.csv
+benchmarks/.cache/
+data_download.log

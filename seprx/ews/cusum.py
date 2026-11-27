@@ -22,7 +22,9 @@ from dataclasses import dataclass
 from typing import Optional, Tuple
 
 import numpy as np
-from scipy.stats import norm
+from functools import lru_cache
+
+from scipy.special import ndtr
 
 
 @dataclass
@@ -41,13 +43,14 @@ def baseline_posterior(y: np.ndarray, prior: BaselinePrior = BaselinePrior()) ->
 
 
 def _transition(k: float, h: float, m: int, shift: float) -> np.ndarray:
+    """Brook–Evans transient matrix, fully vectorised (one ndtr call on an m x m grid)."""
     w = 2.0 * h / (2 * m - 1)
     c = np.arange(m) * w
+    base = (c - k + shift)[:, None]       # S_new = c_i + z - k, z ~ N(shift, 1)
+    edges = ndtr(c[None, 1:] + w / 2 - base)
     R = np.empty((m, m))
-    for i in range(m):
-        base = c[i] - k + shift          # S_new = c_i + z - k, z ~ N(shift, 1)
-        R[i, 0] = norm.cdf(w / 2 - base)
-        R[i, 1:] = norm.cdf(c[1:] + w / 2 - base) - norm.cdf(c[1:] - w / 2 - base)
+    R[:, 0] = ndtr(w / 2 - base[:, 0])
+    R[:, 1:] = edges - ndtr(c[None, 1:] - w / 2 - base)
     return R
 
 
@@ -58,15 +61,13 @@ def cusum_arl(k: float, h: float, shift: float = 0.0, m: int = 150) -> float:
 
 def cusum_false_alarm_prob(k: float, h: float, n: int, shift: float = 0.0, m: int = 150) -> float:
     R = _transition(k, h, m, shift)
-    v = np.ones(m)
-    for _ in range(n):
-        v = R @ v
-    return float(1.0 - v[0])
+    return float(1.0 - np.linalg.matrix_power(R, n)[0].sum())
 
 
+@lru_cache(maxsize=64)
 def calibrate_h(k: float, n_tests: int, budget: float, lo: float = 0.5, hi: float = 20.0) -> float:
-    """Smallest h with P(false alarm within n_tests) <= budget (bisection)."""
-    for _ in range(50):
+    """Smallest h with P(false alarm within n_tests) <= budget (bisection to 1e-6, cached)."""
+    while hi - lo > 1e-6:
         mid = 0.5 * (lo + hi)
         if cusum_false_alarm_prob(k, mid, n_tests) > budget:
             lo = mid

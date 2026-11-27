@@ -27,6 +27,19 @@ from scipy.optimize import minimize
 from scipy.stats import kendalltau, skew
 
 
+def causal_detrend(x: np.ndarray, bandwidth: float) -> Tuple[np.ndarray, np.ndarray]:
+    """One-sided exponential-moving-average detrending (no look-ahead; use for any lead-time analysis).
+
+    The symmetric Gaussian smoother below uses up to ~3 bandwidths of FUTURE data, which makes
+    "how early is the warning" analyses optimistic.
+    """
+    from scipy.signal import lfilter
+    x = np.asarray(x, float)
+    alpha = 1.0 / bandwidth
+    trend, _ = lfilter([alpha], [1.0, alpha - 1.0], x, zi=[(1.0 - alpha) * x[0]])
+    return x - trend, trend
+
+
 def gaussian_detrend(x: np.ndarray, bandwidth: float) -> Tuple[np.ndarray, np.ndarray]:
     trend = gaussian_filter1d(np.asarray(x, float), sigma=bandwidth, mode="nearest")
     return x - trend, trend
@@ -56,15 +69,57 @@ def phi_to_lambda(phi: float, dt: float) -> float:
 def rolling_indicators(x: np.ndarray, window: int, step: int = 1) -> Dict[str, np.ndarray]:
     x = np.asarray(x, float)
     ends = np.arange(window, x.size + 1, step)
-    out = {k: np.empty(ends.size) for k in ("variance", "ar1", "ar1_robust", "skewness")}
-    for i, e in enumerate(ends):
-        w = x[e - window:e]
-        out["variance"][i] = np.var(w)
-        out["ar1"][i] = ar1_ols(w)
-        out["ar1_robust"][i] = ar1_noise_robust(w)
-        out["skewness"][i] = skew(w)
+    st = window_stats(x, window)
+    sel = ends - window
+    W = np.lib.stride_tricks.sliding_window_view(x, window)[sel]
+    out = {k: st[k][sel] for k in ("variance", "ar1", "ar1_robust")}
+    out["skewness"] = skew(W, axis=1)
     out["end_index"] = ends - 1
     return out
+
+
+def window_stats(x: np.ndarray, window: int, min_frac: float = 0.75) -> Dict[str, np.ndarray]:
+    """Vectorised, NaN-aware statistics for EVERY full window of a 1-D series.
+
+    For window values x_1..x_w (missing values masked, lags respect time):
+        variance  = mean(xc^2)
+        ar1       = sum xc_t xc_{t-1} / sum xc_{t-1}^2                (= ar1_ols without gaps)
+        ar1_robust= gamma(2)/gamma(1)                                (= ar1_noise_robust)
+    Windows with fewer than `min_frac` finite values are NaN.  Output index i = window
+    ending at sample i + window - 1.
+    """
+    x = np.asarray(x, float)
+    W = np.lib.stride_tricks.sliding_window_view(x, window)
+    M = np.isfinite(W)
+    cnt = M.sum(1)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        mean = np.where(M, W, 0.0).sum(1) / cnt
+        xc = np.where(M, W - mean[:, None], 0.0)
+        var = (xc * xc).sum(1) / cnt
+        g1 = (xc[:, 1:] * xc[:, :-1]).sum(1)
+        g2 = (xc[:, 2:] * xc[:, :-2]).sum(1)
+        ar1 = g1 / (xc[:, :-1] ** 2).sum(1)
+        rob = np.where(g1 > 0, g2 / g1, np.nan)
+    bad = cnt < max(3, int(np.ceil(min_frac * window)))
+    for a in (var, ar1, rob):
+        a[bad] = np.nan
+    return {"variance": var, "ar1": ar1, "ar1_robust": rob, "count": cnt}
+
+
+def window_xcorr(a: np.ndarray, b: np.ndarray, window: int, min_n: int = 5) -> np.ndarray:
+    """Vectorised Pearson correlation of two series in every full window (pairwise-complete)."""
+    A = np.lib.stride_tricks.sliding_window_view(np.asarray(a, float), window)
+    B = np.lib.stride_tricks.sliding_window_view(np.asarray(b, float), window)
+    M = np.isfinite(A) & np.isfinite(B)
+    n = M.sum(1)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        ma = np.where(M, A, 0).sum(1) / n
+        mb = np.where(M, B, 0).sum(1) / n
+        da = np.where(M, A - ma[:, None], 0)
+        db = np.where(M, B - mb[:, None], 0)
+        r = (da * db).sum(1) / np.sqrt((da * da).sum(1) * (db * db).sum(1))
+    r[n < min_n] = np.nan
+    return r
 
 
 def kendall_trend(y: np.ndarray) -> Tuple[float, float]:

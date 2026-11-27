@@ -1,0 +1,5 @@
+extra features (1552210, 12), (1552210, 2) in 0s
++charting_freq+xcorr_ffill {'auroc': 0.8561616719478904, 'auprc': 0.20179306389016655, 'utility': 0.4413493529058851} 85s
++xcorr_measured_only {'auroc': 0.8397551721050417, 'auprc': 0.12039698712327612, 'utility': 0.37995254902877457} 71s
++charting_freq+xcorr_measured_only {'auroc': 0.8384637696689043, 'auprc': 0.1168613495164748, 'utility': 0.376648512189991} 76s
+exit=0

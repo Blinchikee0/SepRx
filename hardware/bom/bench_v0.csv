@@ -18,7 +18,7 @@ V2,Mechanical pressure relief valve,~300 mmHg (5.8 psi / 40 kPa) inline relief o
 C1,Cuff,paediatric/small-adult BP cuff (bladder ~50 x 150 mm) single tube,1,8,pharmacy / AliExpress,forearm; distal edge 2 cm proximal to the optode holder
 T1,Tubing + fittings,silicone tube 3 mm ID 1 m + T-connectors + Luer,1,5,any,T-port for the reference manometer
 REF,Reference manometer,aneroid sphygmomanometer with T-connector,1,20,pharmacy,calibrate U2/U3 against it BEFORE any use
-S1,Emergency STOP,22 mm latching mushroom switch with NC contact,1,5,any,in series with the 555 RESET chain (fail-safe on broken wire)
+S1,Emergency STOP,22 mm latching mushroom switch with TWO NC contact blocks,1,6,any,NC #1 in the 555 RESET chain (fail-safe on broken wire); NC #2 to GPIO18 at 3.3 V
 U8,Accelerometer,Adafruit LIS3DH breakout,1,5,Adafruit,motion QC
 U9,ECG (optional),SparkFun AD8232 single-lead heart monitor,1,20,SparkFun,HR / HRV channel; 3 Ag/AgCl electrodes
 U10,Temperature x2 (optional),Adafruit TMP117 breakout,2,12,Adafruit,heat-flux core temperature

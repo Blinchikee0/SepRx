@@ -98,7 +98,24 @@ LOWER = np.array([np.log(1e-5), np.log(1e-4), np.log(1e-3), np.log(3.0), 0.85])
 UPPER = np.array([np.log(5e-2), np.log(0.5), np.log(50.0), np.log(300.0), 1.0])
 
 
-def fit_vot(rec: VOTRecord, s_art_fixed: Optional[float] = None) -> VOTFit:
+@dataclass(frozen=True)
+class VOTFitPrior:
+    """Weak population priors for the weakly identified directions of the fit (MAP + Laplace).
+
+    (S_a, q0, h) trade off along a likelihood ridge; without regularisation the least-squares
+    optimum wanders along it with the noise and the Gauss–Newton SE is far too small there.
+    The priors act only on S_a (in the *observed* StO2 scale) and on the hyperemia decay tau_h;
+    the recovery rate itself (q0, h) is left free.
+    """
+    s_art: tuple = (0.95, 0.03)
+    log_tau_h: tuple = (float(np.log(30.0)), 0.7)
+
+
+DEFAULT_PRIOR = VOTFitPrior()
+
+
+def fit_vot(rec: VOTRecord, s_art_fixed: Optional[float] = None,
+            prior: Optional[VOTFitPrior] = DEFAULT_PRIOR, multistart: bool = False) -> VOTFit:
     out = VOTFit()
     feats = model_free_features(rec)
     out.features = feats
@@ -122,22 +139,67 @@ def fit_vot(rec: VOTRecord, s_art_fixed: Optional[float] = None) -> VOTFit:
     def resid(x):
         return vot_curve(t, _unpack(x), rec.t_occ, rec.t_rel) - s
 
-    try:
-        res = least_squares(resid, x0, bounds=(lo, hi), method="trf", x_scale="jac")
-    except Exception as exc:  # pragma: no cover
-        out.reasons.append(f"fit failed: {exc}")
-        return out
+    starts = [x0]
+    if multistart and s_art_fixed is None:      # exploratory option; see docs/06 §13 — not default
+        for sa in (sb0 + 0.10, sb0 + 0.18, 0.92):
+            sa = float(np.clip(sa, 0.86, 0.999))
+            q = m0 / max(sa - sb0, 0.03)
+            hh = max(k0 / q - 1.0, 0.2)
+            starts.append(np.clip(np.array([np.log(m0), np.log(q), np.log(hh), np.log(30.0), sa]),
+                                  LOWER + 1e-6, UPPER - 1e-6))
 
-    p = _unpack(res.x)
-    r = res.fun
-    n, k = r.size, res.x.size - (1 if s_art_fixed is not None else 0)
+    def solve(fun, starts_):
+        best = None
+        for xs in starts_:
+            try:
+                r_ = least_squares(fun, xs, bounds=(lo, hi), method="trf", x_scale="jac")
+            except Exception as exc:  # pragma: no cover
+                out.reasons.append(f"fit failed: {exc}")
+                continue
+            if best is None or r_.cost < best.cost - 1e-12:
+                best = r_
+        return best
+
+    n = t.size
+    if prior is None:
+        res = solve(resid, starts)
+        if res is None:  # pragma: no cover
+            return out
+        r = res.fun
+    else:
+        # Pilot noise level from the flat baseline (before the occlusion): variance and lag-1
+        # autocorrelation of the de-meaned baseline give the effective per-sample noise, so the
+        # MAP problem can be solved in ONE pass (no preliminary unregularised fit).
+        bmask = (t >= rec.t_occ - 45) & (t < rec.t_occ - 1)
+        bs = s[bmask] - np.mean(s[bmask]) if bmask.sum() > 20 else s - np.median(s)
+        rho0 = float(np.clip(np.corrcoef(bs[:-1], bs[1:])[0, 1], 0.0, 0.95)) if bs.size > 3 else 0.0
+        s_pilot = float(np.sqrt(np.var(bs) * (1 + rho0) / (1 - rho0))) or 1e-3
+        idx, mu, sd = [3], [prior.log_tau_h[0]], [prior.log_tau_h[1]]
+        if s_art_fixed is None:
+            idx, mu, sd = idx + [4], mu + [prior.s_art[0]], sd + [prior.s_art[1]]
+        idx, mu, sd = np.array(idx), np.array(mu), np.array(sd)
+
+        def resid_map(x):
+            # MAP: minimise SSR + s_eff^2 sum(((x - mu)/sd)^2)  (Laplace / Gauss-Newton posterior)
+            return np.r_[resid(x), s_pilot * (x[idx] - mu) / sd]
+
+        res = solve(resid_map, starts)
+        if res is None:  # pragma: no cover
+            return out
+        r = res.fun[:n]
+    k = res.x.size - (1 if s_art_fixed is not None else 0)
     sigma2 = float(r @ r) / max(n - k, 1)
     rho = float(np.corrcoef(r[:-1], r[1:])[0, 1]) if n > 3 else 0.0
     rho = float(np.clip(rho, 0.0, 0.95))
-    J = res.jac
+    s_eff = np.sqrt(sigma2 * (1 + rho) / (1 - rho))      # noise per *effective* sample
+    if prior is not None:
+        res.jac[n:] *= s_eff / s_pilot                    # re-scale prior rows to the final noise estimate
+
+    p = _unpack(res.x)
+    J = res.jac                                   # includes the prior rows when prior is used
     if s_art_fixed is not None:
         J = J[:, :4]
-    C = sigma2 * np.linalg.pinv(J.T @ J) * (1 + rho) / (1 - rho)
+    C = s_eff**2 * np.linalg.pinv(J.T @ J)
     g = np.array([0.0, 1.0, p.h / (1 + p.h), 0.0, 0.0])[: C.shape[0]]
     var_logk = float(g @ C @ g)
     out.k_rec = p.k_rec

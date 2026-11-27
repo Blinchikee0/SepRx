@@ -1,0 +1,13 @@
+40336 stays, 1552210 hours, sepsis stays: 2932
+Q1 done in 255s
+features (1552210, 207) in 630s
+within clinical           {'auroc': 0.8329302777876093, 'auprc': 0.1076687803263544, 'utility': 0.3802757744065879, 'threshold': 0.03992541335606229, 'train_utility': 0.724691793886744, 'n_iter': 300}  (75s)
+within clinical+CSD       {'auroc': 0.8507696809573893, 'auprc': 0.18330903721564412, 'utility': 0.4166830489138375, 'threshold': 0.04405670950580197, 'train_utility': 0.7472646289144859, 'n_iter': 300}  (90s)
+within CSD+demographics   {'auroc': 0.7931168401308302, 'auprc': 0.1405589820436125, 'utility': 0.38614890870548685, 'threshold': 0.02610139336863326, 'train_utility': 0.607666836219071, 'n_iter': 300}  (111s)
+A->B clinical           {'auroc': 0.7492040741864598, 'auprc': 0.06293336490671633, 'utility': 0.2541184045129843, 'threshold': 0.038834149785068744, 'train_utility': 0.756969922161565, 'n_iter': 300}  (118s)
+A->B clinical+CSD       {'auroc': 0.7908631178282771, 'auprc': 0.1003826715792116, 'utility': 0.3322227672686025, 'threshold': 0.04040833013690238, 'train_utility': 0.7748552319432935, 'n_iter': 300}  (150s)
+A->B CSD+demographics   {'auroc': 0.7388621112215034, 'auprc': 0.08873657015415176, 'utility': 0.3063344268326337, 'threshold': 0.02887167928539985, 'train_utility': 0.6472217299758962, 'n_iter': 300}  (87s)
+B->A clinical           {'auroc': 0.7636688914164393, 'auprc': 0.08419553320673923, 'utility': 0.3031743218909885, 'threshold': 0.042082784855091364, 'train_utility': 0.8016427016586444, 'n_iter': 300}  (119s)
+B->A clinical+CSD       {'auroc': 0.7858840173692109, 'auprc': 0.11971833257151951, 'utility': 0.3219624431931865, 'threshold': 0.05396082442279616, 'train_utility': 0.8152224300211547, 'n_iter': 300}  (153s)
+B->A CSD+demographics   {'auroc': 0.7401956406123129, 'auprc': 0.12031465038192243, 'utility': 0.24258572231590833, 'threshold': 0.04294984242504095, 'train_utility': 0.6727497930527028, 'n_iter': 300}  (84s)
+exit=0

@@ -125,3 +125,45 @@ def recovery_rate_dmd(t: np.ndarray, s: np.ndarray, t_rel: float, baseline: floa
     if rates.size == 0:
         return {"rate": np.nan, "rate_sd": np.nan}
     return {"rate": float(np.median(rates)), "rate_sd": float(np.std(rates) + 1e-6), "all": rates}
+
+
+def recovery_rate_dmd_batch(t: np.ndarray, Y: np.ndarray, t_rel: float, baselines: np.ndarray,
+                            window_s: float = 60.0, delays: Sequence[int] = (6, 8, 10, 12, 15),
+                            decim: int = 5) -> np.ndarray:
+    """Hankel-DMD recovery rate for B series at once (batched SVD / eig / pinv).
+
+    Row 0 defines the truncation rank (SVHT) for every delay and that SAME rank is used for all
+    rows — i.e. one fixed estimator, which is what a parametric-bootstrap comparison requires.
+    Returns rates (B,), the median over the delay ensemble (NaN where no stable mode exists).
+    """
+    from numpy.lib.stride_tricks import sliding_window_view
+
+    Y = np.atleast_2d(np.asarray(Y, float))
+    sel = (t >= t_rel + 1.0) & (t < t_rel + window_s)
+    X = (Y[:, sel] - np.asarray(baselines, float)[:, None])[:, ::decim]
+    dt = float(np.median(np.diff(t))) * decim
+    B, n = X.shape
+    out = np.full((B, len(delays)), np.nan)
+    for j, d in enumerate(delays):
+        if n - d + 1 < 5:
+            continue
+        H = sliding_window_view(X, d, axis=1).transpose(0, 2, 1)      # (B, d, cols)
+        X0, X1 = H[:, :, :-1], H[:, :, 1:]
+        U, s, Vh = np.linalg.svd(X0, full_matrices=False)
+        r = min(svht_rank(s[0], X0.shape[1:]), s.shape[1])
+        Ur, sr, Vr = U[:, :, :r], s[:, :r], np.conj(np.swapaxes(Vh[:, :r, :], 1, 2))
+        sr = np.maximum(sr, 1e-300)
+        X1V = X1 @ Vr / sr[:, None, :]                                 # (B, d, r)
+        At = np.conj(np.swapaxes(Ur, 1, 2)) @ X1V                      # (B, r, r)
+        lam, Wm = np.linalg.eig(At)
+        Phi = X1V @ Wm                                                 # (B, d, r)
+        b = (np.linalg.pinv(Phi) @ X0[:, :, :1].astype(complex))[:, :, 0]
+        om = np.log(lam.astype(complex)) / dt
+        stable = om.real < -1e-4
+        amp = np.where(stable, np.abs(b), -np.inf)
+        k = np.argmax(amp, axis=1)
+        has = stable.any(axis=1)
+        out[has, j] = -om.real[np.arange(B), k][has]
+    with np.errstate(all="ignore"):
+        return np.nanmedian(np.where(np.isfinite(out), out, np.nan), axis=1) if np.isfinite(out).any() \
+            else np.full(B, np.nan)

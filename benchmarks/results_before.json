@@ -1,0 +1,29 @@
+{
+ "speed": {
+  "fit_vot_s": 0.09349670499941568,
+  "cusum_init_s": 1.9739917000115383,
+  "monitor_per_test_s": 0.36489763999998104,
+  "monitor_per_test_noconsistency_s": 0.31993053500045787,
+  "posterior_s": 0.058966999989934266,
+  "eig_s": 0.12564159999601543,
+  "cohort200_s": 1.213326800003415,
+  "mimic40_s": 3.2451950999966357
+ },
+ "accuracy": {
+  "vot_logk_rmse": 0.04722308258138897,
+  "vot_logk_bias": -0.006073446859940932,
+  "vot_se_coverage95": 0.88,
+  "vot_z_sd": 2.2290713122020795,
+  "fc_brier": 0.054382289360147884,
+  "fc_logloss": 0.18195657765405143,
+  "fc_auroc": 0.978755733590495,
+  "fc_ttt_mae_h": 15.049999999999997,
+  "alarm_sensitivity": 1.0,
+  "alarm_lead_median_h": 10.108333333333334,
+  "false_alarms_per_day": 0.0,
+  "endo_auroc": 0.9777363681442445,
+  "endo_balacc": 0.8786111111111111,
+  "endo_set_size": 1.3573333333333333,
+  "endo_discordant": 0.06933333333333333
+ }
+}

@@ -29,7 +29,8 @@ class EndotypeReport:
 class ClassicalEndotyper:
     def __init__(self, alpha: float = 0.1, C: float = 1.0):
         self.model = make_pipeline(StandardScaler(), LogisticRegression(C=C, max_iter=2000))
-        self.cp = SplitConformalClassifier(alpha=alpha, score="aps", mondrian="class")
+        # class-conditional LAC (Sadinle, Lei & Wasserman 2019): smallest sets with per-class coverage
+        self.cp = SplitConformalClassifier(alpha=alpha, score="lac", mondrian="class")
 
     def fit(self, X_train, y_train, X_cal, y_cal):
         self.model.fit(np.nan_to_num(X_train), y_train)

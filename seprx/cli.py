@@ -8,14 +8,18 @@ import numpy as np
 
 
 def run_demo(seed: int = 3, hypothesis: str = "dynamic", stable: bool = False, out: str | None = None,
-             max_h: float = 72.0, quiet: bool = False):
+             max_h: float = 72.0, quiet: bool = False, priors: str | None = None):
     from .endotype.synth import AssayConfig, sample_patient
     from .physio.patient import VirtualPatient
     from .pipeline.closed_loop import ImmunoChipAnalyzer, SepRxMonitor, doctor_screen_text
 
     pt = VirtualPatient(mu0=0.0, drift_per_h=0.0 if stable else 0.02, onset_h=6.0, hypothesis=hypothesis, seed=seed)
     shock = pt.shock_time
-    mon = SepRxMonitor()
+    if priors:
+        from .ews.empirical_bayes import monitor_kwargs
+        mon = SepRxMonitor(**monitor_kwargs(priors))
+    else:
+        mon = SepRxMonitor()
     t_end = min(max_h, shock - 0.5) if np.isfinite(shock) else max_h
     for th in np.arange(0.0, t_end + 1e-9, 1.0):
         mon.ingest(float(th), pt.vot_record(float(th)))
@@ -82,13 +86,15 @@ def main(argv=None):
     d.add_argument("--hypothesis", choices=["dynamic", "level"], default="dynamic")
     d.add_argument("--stable", action="store_true", help="non-progressing patient (false-alarm check)")
     d.add_argument("--out", default=None)
+    d.add_argument("--priors", default=None,
+                   help="empirical-Bayes priors JSON (docs/results/eb_prior.json from experiment 10)")
     a = ap.parse_args(argv)
     try:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     except Exception:
         pass
     if a.cmd == "demo":
-        run_demo(a.seed, a.hypothesis, a.stable, a.out)
+        run_demo(a.seed, a.hypothesis, a.stable, a.out, priors=a.priors)
     return 0
 
 

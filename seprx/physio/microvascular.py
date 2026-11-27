@@ -111,15 +111,27 @@ def vot_curve(t: np.ndarray, p: MicrovascularParams, t_occ: float, t_rel: float,
     s0 = float(occ_traj(np.array([t_rel - t_occ]))[0])
     if post.any():
         tr = t[post] - t_rel
-        # fine grid for the integral, then interpolate (robust for any sampling)
-        tg = np.linspace(0.0, max(tr.max(), 1e-6), max(400, 4 * tr.size))
-        Q = p.q0 * (tg + p.h * p.tau_h * (1.0 - np.exp(-tg / p.tau_h)))
-        Qmax = Q.max()
-        # e^{-Q(t)} ∫ e^{Q(s)} ds computed stably as ∫ e^{Q(s)-Q(t)} ds
-        I = _cumtrapz(np.exp(Q - Qmax), tg)          # ∫ e^{Q-Qmax}
-        Sg = p.s_art - (p.s_art - s0) * np.exp(-Q) - p.m * I * np.exp(Qmax - Q)
-        S[post] = np.interp(tr, tg, Sg)
+        d = np.diff(tr)
+        if tr.size > 2 and np.all(d > 0) and d.max() <= 0.25:
+            # fast path (dense, sorted samples): integrate directly on the sample grid
+            tg = tr if tr[0] == 0.0 else np.r_[0.0, tr]
+            Sg = _post_release(tg, p, s0)
+            S[post] = Sg if tr[0] == 0.0 else Sg[1:]
+        else:
+            # sparse / irregular sampling: fine grid + interpolation
+            tg = np.linspace(0.0, max(tr.max(), 1e-6), max(400, 4 * tr.size))
+            S[post] = np.interp(tr, tg, _post_release(tg, p, s0))
     return np.clip(S, 0.0, 1.0)
+
+
+def _post_release(tg: np.ndarray, p: MicrovascularParams, s0: float) -> np.ndarray:
+    """Exact solution after release on a grid starting at 0 (trapezoid for the one integral)."""
+    Q = p.q0 * (tg + p.h * p.tau_h * (1.0 - np.exp(-tg / p.tau_h)))
+    Qmax = Q[-1]                                  # Q is increasing
+    # e^{-Q(t)} ∫ e^{Q(s)} ds computed stably as e^{Qmax-Q(t)} ∫ e^{Q(s)-Qmax} ds
+    I = _cumtrapz(np.exp(Q - Qmax), tg)
+    eQ = np.exp(-Q)
+    return p.s_art - (p.s_art - s0) * eQ - p.m * I * np.exp(Qmax - Q)
 
 
 def hypothesis_params(base: MicrovascularParams, reserve: float, hypothesis: str = "dynamic",

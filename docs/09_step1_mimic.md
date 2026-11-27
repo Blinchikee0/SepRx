@@ -1,4 +1,19 @@
-# 09. Шаг 1: пассивная базовая линия на MIMIC-IV
+# 09. Шаг 1: пассивная базовая линия на реальных данных
+
+> **Быстрый путь без аккредитации (v0.2):** открытые данные PhysioNet/CinC Challenge 2019 (40 336 пациентов, CC BY 4.0):
+> ```powershell
+> python -m seprx.data.physionet2019 download --dest data/physionet2019
+> ```
+> ```powershell
+> python -m seprx.data.physionet2019 build --dest data/physionet2019
+> ```
+> ```powershell
+> python experiments/exp12_physionet2019.py
+> ```
+> Результаты — [06_results.md §15](06_results.md). Ниже — путь через MIMIC-IV (нужна аккредитация), он даёт септический шок
+> и более частые записи.
+
+## MIMIC-IV
 
 > «Шаг 1 не требует ни денег, ни разрешений, ни пациентов» — из отчёта. Нужен только доступ к PhysioNet.
 
