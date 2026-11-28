@@ -10,17 +10,17 @@ gives the current numbers.
 | What | Number | Section |
 |---|---|---|
 | Recovery-rate error / 95% interval coverage, personal prior (population prior: 2.6%, 3.6% before the v0.6 fit fix) | 0.7% / 0.95 | 18, 25 |
-| Virtual trial: sensitivity, median lead time, false alarms in 40 stable stays | 100%, 11.5 h, 0 | 2 |
+| Virtual trial: sensitivity, median lead time, false alarms in 40 stable stays; default / shipped v0.6 priors | 100%, 11.5 h, 0 / 100%, 15.3 h, 3 | 2, 28 |
 | Bayes factor, median log BF under H_dyn / H_level | +22.4 / -5.0 | 2 |
 | P(shock within 12 h), scored in real time: log-loss, AUROC | 0.088, 0.988 (v0.5: 0.157, 0.981) | 23 |
 | Median time-to-shock error, 80% conformal interval width | 2.4 h, 14 h (v0.5: 8.0 h, 33 h) | 23 |
 | Alarm on test patients, settings chosen on training patients: sensitivity, median lead time, false-alarm stays | 100%, 12.7 h, 3 of 30 (2 of 30 with the repeat test) | 24 |
 | Recovery-rate error shown in real time, tests 3-5 / from test 6 | 1.0-1.3% / 0.7-0.9% (v0.5: 2-4% until test 10) | 24 |
-| Occlusions per day with adaptive scheduling (sensitivity) | 9.0 instead of 24 (100%) | 7 |
+| Occlusions per day with adaptive scheduling, sensitivity, median lead time; default / shipped v0.6 priors | 9.0, 100%, 5.8 h / 11.8, 100%, 10.6 h (instead of 24 a day) | 7, 28 |
 | k_rec across skin types I-VI: bias for one person per type; single-test error on type VI over 20 physiologies | within 2%; 2.7% (v0.5 fit: 7.8%) | 8, 25 |
 | Endotype, ferritin + TNF classifier: balanced accuracy, AUROC, discordant sets | 0.926, 0.983, 0.2% | 5 |
 | TNF sensor needed for a 30 min assay | K_d of 10 pM or better | 4 |
-| Neural SDE readout of k_rec without labels (Spearman, top 3 of 16 seeds by validation ELBO) | 0.77-0.86 | 20 |
+| Neural SDE readout of k_rec without labels (Spearman, top 3 seeds by validation ELBO): 160 / 640 training sequences | 0.77-0.86 / 0.91 (eigenvalue; no seed below +0.63) | 20, 27 |
 | PhysioNet, passive slowing-down trends (AUROC) | 0.52 | 15 |
 | PhysioNet early warning utility, within / A to B / B to A | 0.46 / 0.38 / 0.36 | 19, 22 |
 | Firmware fault scenarios in the host simulator | 8 of 8 | 10 |
@@ -115,7 +115,9 @@ shows the eigenvalue readout is not stable across seeds and replaces it.
 | Adaptive (EIG) | 9.0 (7.3) | 100% | 6.3 h | 0% |
 
 Rerun in v0.5 with the personal prior on by default. Before (v0.1): hourly 10.7 h lead time; adaptive 9.2 occlusions a
-day with 95% sensitivity. With the more precise fits the adaptive schedule no longer misses a patient.
+day with 95% sensitivity. With the more precise fits the adaptive schedule no longer misses a patient. v0.6 rerun:
+adaptive 9.0 a day with 5.8 h lead time (default priors), or 11.8 a day with 10.6 h with the v0.6 forecaster
+(section 28).
 
 ## 8. Skin tone (`exp08_skin_tone.py`)
 
@@ -632,3 +634,44 @@ latched onto, with the v0.5 alarm rule for every arm so that only the forecaster
 
   The first column comes from the development run with the same priors; the others are rows of exp. 22. 0.2 costs
   0.001 on the training configuration. The right value is whatever the Phase 3 Bayes factor says about patients.
+
+## 27. Latent SDE with four times the training data (`exp15_sde_seed_selection.py 8 structured_skew_freebits 640`)
+
+The structured latent SDE of section 20 was trained on 160 sequences. Here 480 more come from a separate generator
+(the validation and test sets are the same 32 + 64 as before), with the same model size and 150 epochs:
+
+| Readout | Training sequences | Mean over 8 seeds | Worst seed | Seeds with the wrong sign | Best by validation ELBO | Top 3 by ELBO, rank average | Corr(ELBO, readout quality) |
+|---|---|---|---|---|---|---|---|
+| eigenvalue of the slowest mode | 160 | 0.47 | -0.31 | 2 of 8 | 0.88 | 0.86 | 0.38 |
+| eigenvalue of the slowest mode | 640 | **0.86** | **+0.63** | **0 of 8** | **0.92** | **0.91** | **0.74** |
+| simulated rate | 160 | 0.65 | 0.49 | 0 | 0.79 | 0.77 | 0.10 |
+| simulated rate | 640 | 0.70 | 0.54 | 0 | 0.68 | 0.67 | -0.31 |
+
+(The 160 rows are the first 8 of the 16 seeds of section 20.) More data, not a bigger model, is what made the
+eigenvalue readout reliable: no seed flips its sign, the worst seed is at +0.63, and a better validation ELBO now
+means a better readout, so choosing seeds without labels works. The simulated-rate readout gains on average but not
+at the top. With enough data the readout the concept was written around, the eigenvalue along the posterior path,
+is the one to use; a rank average of the 3 seeds with the best validation ELBO gives 0.91.
+
+## 28. Virtual trial and adaptive scheduling with the v0.6 monitor (`exp02`, `exp07`)
+
+Both experiments now take a priors file (`python experiments/exp02_lead_time_and_hypothesis.py 40
+docs/results/eb_prior.json`); the default monitor uses the hand-set priors, the shipped one the v0.6 priors and alarm
+settings of section 24. Same patients and seeds as before.
+
+| Experiment | Monitor | Occlusions per day (stable) | Sensitivity | Median lead time | False-alarm stays |
+|---|---|---|---|---|---|
+| virtual trial, 40 + 40 | default priors (v0.6 code) | 24 | 100% | 11.5 h (IQR 8.1-18.2) | 0 of 40 |
+| virtual trial, 40 + 40 | shipped v0.6 priors | 24 | 100% | 15.3 h (IQR 10.7-22.3) | 3 of 40 |
+| adaptive scheduling, 20 + 20 | default priors, hourly | 24.3 | 100% | 10.0 h | 0 of 20 |
+| adaptive scheduling, 20 + 20 | default priors, adaptive | 9.0 (7.3) | 100% | 5.8 h | 0 of 20 |
+| adaptive scheduling, 20 + 20 | shipped v0.6 priors, hourly | 24.3 | 100% | 12.0 h | 2 of 20 |
+| adaptive scheduling, 20 + 20 | shipped v0.6 priors, adaptive | 11.8 (9.1) | 100% | 10.6 h | 1 of 20 |
+
+- The default monitor gives the same virtual trial as in v0.5 (the median log Bayes factor is still +22.4 under H_dyn
+  and -5.0 under H_level), so the new fit and the 3/6/10 schedule did not change it.
+- The learned priors buy lead time with false alarms: the learned within-patient spread of the CUSUM baseline is
+  tighter than the hand-set one, so the CUSUM fires earlier and more often.
+- Adaptive scheduling gains most from the new forecaster: with it the schedule keeps 10.6 h of lead time instead of
+  5.8 h, at 11.8 occlusions a day instead of 9.0. A sharper forecast tells the scheduler more precisely when the
+  next test is worth taking.

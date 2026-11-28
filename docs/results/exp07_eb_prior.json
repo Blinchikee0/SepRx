@@ -10,7 +10,7 @@
   "patient": 0
  },
  {
-  "probes": 20,
+  "probes": 21,
   "hours": 26.516666666666666,
   "alarm": 19.0,
   "shock": 27.016666666666666,
@@ -30,11 +30,11 @@
   "patient": 1
  },
  {
-  "probes": 29,
+  "probes": 28,
   "hours": 35.53333333333333,
-  "alarm": 22.0,
+  "alarm": 23.0,
   "shock": 36.03333333333333,
-  "lead": 14.033333333333331,
+  "lead": 13.033333333333331,
   "septic": true,
   "adaptive": true,
   "patient": 1
@@ -50,11 +50,11 @@
   "patient": 2
  },
  {
-  "probes": 19,
+  "probes": 20,
   "hours": 28.816666666666666,
-  "alarm": 19.0,
+  "alarm": 18.0,
   "shock": 29.316666666666666,
-  "lead": 10.316666666666666,
+  "lead": 11.316666666666666,
   "septic": true,
   "adaptive": true,
   "patient": 2
@@ -90,11 +90,11 @@
   "patient": 4
  },
  {
-  "probes": 19,
+  "probes": 20,
   "hours": 23.733333333333334,
-  "alarm": 17.0,
+  "alarm": 16.0,
   "shock": 24.233333333333334,
-  "lead": 7.233333333333334,
+  "lead": 8.233333333333334,
   "septic": true,
   "adaptive": true,
   "patient": 4
@@ -130,11 +130,11 @@
   "patient": 6
  },
  {
-  "probes": 40,
+  "probes": 41,
   "hours": 51.75,
-  "alarm": 28.0,
+  "alarm": 27.0,
   "shock": 52.25,
-  "lead": 24.25,
+  "lead": 25.25,
   "septic": true,
   "adaptive": true,
   "patient": 6
@@ -150,7 +150,7 @@
   "patient": 7
  },
  {
-  "probes": 19,
+  "probes": 20,
   "hours": 30.383333333333333,
   "alarm": 24.0,
   "shock": 30.883333333333333,
@@ -210,7 +210,7 @@
   "patient": 10
  },
  {
-  "probes": 19,
+  "probes": 20,
   "hours": 27.05,
   "alarm": 17.0,
   "shock": 27.55,
@@ -252,9 +252,9 @@
  {
   "probes": 29,
   "hours": 40.916666666666664,
-  "alarm": 27.0,
+  "alarm": 26.0,
   "shock": 41.416666666666664,
-  "lead": 14.416666666666664,
+  "lead": 15.416666666666664,
   "septic": true,
   "adaptive": true,
   "patient": 12
@@ -270,11 +270,11 @@
   "patient": 13
  },
  {
-  "probes": 44,
+  "probes": 45,
   "hours": 62.53333333333333,
-  "alarm": 36.0,
+  "alarm": 35.0,
   "shock": 63.03333333333333,
-  "lead": 27.03333333333333,
+  "lead": 28.03333333333333,
   "septic": true,
   "adaptive": true,
   "patient": 13
@@ -290,11 +290,11 @@
   "patient": 14
  },
  {
-  "probes": 43,
+  "probes": 42,
   "hours": 53.266666666666666,
-  "alarm": 30.0,
+  "alarm": 31.0,
   "shock": 53.766666666666666,
-  "lead": 23.766666666666666,
+  "lead": 22.766666666666666,
   "septic": true,
   "adaptive": true,
   "patient": 14
@@ -310,7 +310,7 @@
   "patient": 15
  },
  {
-  "probes": 19,
+  "probes": 18,
   "hours": 22.183333333333334,
   "alarm": 16.0,
   "shock": 22.683333333333334,
@@ -330,7 +330,7 @@
   "patient": 16
  },
  {
-  "probes": 18,
+  "probes": 19,
   "hours": 26.55,
   "alarm": 20.0,
   "shock": 27.05,
@@ -350,11 +350,11 @@
   "patient": 17
  },
  {
-  "probes": 21,
+  "probes": 22,
   "hours": 30.55,
-  "alarm": 22.0,
+  "alarm": 21.0,
   "shock": 31.05,
-  "lead": 9.05,
+  "lead": 10.05,
   "septic": true,
   "adaptive": true,
   "patient": 17
@@ -372,9 +372,9 @@
  {
   "probes": 22,
   "hours": 26.083333333333332,
-  "alarm": 14.0,
+  "alarm": 16.0,
   "shock": 26.583333333333332,
-  "lead": 12.583333333333332,
+  "lead": 10.583333333333332,
   "septic": true,
   "adaptive": true,
   "patient": 18
@@ -390,7 +390,7 @@
   "patient": 19
  },
  {
-  "probes": 16,
+  "probes": 17,
   "hours": 22.766666666666666,
   "alarm": 15.0,
   "shock": 23.266666666666666,
@@ -410,7 +410,7 @@
   "patient": 0
  },
  {
-  "probes": 23,
+  "probes": 24,
   "hours": 72.0,
   "alarm": null,
   "shock": Infinity,
@@ -450,7 +450,7 @@
   "patient": 2
  },
  {
-  "probes": 24,
+  "probes": 25,
   "hours": 72.0,
   "alarm": null,
   "shock": Infinity,
@@ -470,7 +470,7 @@
   "patient": 3
  },
  {
-  "probes": 24,
+  "probes": 25,
   "hours": 72.0,
   "alarm": null,
   "shock": Infinity,
@@ -490,7 +490,7 @@
   "patient": 4
  },
  {
-  "probes": 25,
+  "probes": 24,
   "hours": 72.0,
   "alarm": null,
   "shock": Infinity,
@@ -510,7 +510,7 @@
   "patient": 5
  },
  {
-  "probes": 23,
+  "probes": 24,
   "hours": 72.0,
   "alarm": null,
   "shock": Infinity,
@@ -590,7 +590,7 @@
   "patient": 9
  },
  {
-  "probes": 26,
+  "probes": 25,
   "hours": 72.0,
   "alarm": null,
   "shock": Infinity,
@@ -610,7 +610,7 @@
   "patient": 10
  },
  {
-  "probes": 25,
+  "probes": 26,
   "hours": 72.0,
   "alarm": null,
   "shock": Infinity,
@@ -630,7 +630,7 @@
   "patient": 11
  },
  {
-  "probes": 27,
+  "probes": 29,
   "hours": 72.0,
   "alarm": null,
   "shock": Infinity,
@@ -650,9 +650,9 @@
   "patient": 12
  },
  {
-  "probes": 27,
+  "probes": 37,
   "hours": 72.0,
-  "alarm": null,
+  "alarm": 63.0,
   "shock": Infinity,
   "lead": null,
   "septic": false,
@@ -670,7 +670,7 @@
   "patient": 13
  },
  {
-  "probes": 23,
+  "probes": 24,
   "hours": 72.0,
   "alarm": null,
   "shock": Infinity,
@@ -690,7 +690,7 @@
   "patient": 14
  },
  {
-  "probes": 31,
+  "probes": 34,
   "hours": 72.0,
   "alarm": null,
   "shock": Infinity,
@@ -710,7 +710,7 @@
   "patient": 15
  },
  {
-  "probes": 30,
+  "probes": 32,
   "hours": 72.0,
   "alarm": null,
   "shock": Infinity,
@@ -730,7 +730,7 @@
   "patient": 16
  },
  {
-  "probes": 25,
+  "probes": 27,
   "hours": 72.0,
   "alarm": null,
   "shock": Infinity,
@@ -750,7 +750,7 @@
   "patient": 17
  },
  {
-  "probes": 26,
+  "probes": 27,
   "hours": 72.0,
   "alarm": null,
   "shock": Infinity,
@@ -770,7 +770,7 @@
   "patient": 18
  },
  {
-  "probes": 29,
+  "probes": 30,
   "hours": 72.0,
   "alarm": null,
   "shock": Infinity,

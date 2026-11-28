@@ -73,9 +73,9 @@ Other numbers from the simulator:
 
 | Result | Value | Where |
 |---|---|---|
-| Occlusions needed per day with Bayesian adaptive scheduling, without missing a patient | 9.0 instead of 24 | exp. 7 |
+| Occlusions needed per day with Bayesian adaptive scheduling, without missing a patient (lead time kept) | 9.0 instead of 24 (5.8 h); 11.8 with the v0.6 forecaster (10.6 h) | exp. 7 |
 | TNF sensor affinity needed for a 30 min assay | K_d of 10 pM or better | exp. 4 |
-| Recovery rate read out by a neural SDE without labels (ensemble of the 3 best of 16 seeds by validation ELBO; single seeds can still fail) | Spearman 0.77-0.86 | exp. 15, 15b |
+| Recovery rate read out by a neural SDE without labels: with 4 times the training data every seed works (worst +0.63), ensemble of the 3 best by validation ELBO | Spearman 0.91 (was 0.77-0.86, with single seeds failing) | exp. 15, 15b |
 | Error of k_rec over skin types I-VI crossed with 20 physiologies each (absolute StO2 is off by up to 4 points) | 3.0% from one test (type VI: 2.7%, was 7.8% before the fit fix), 0.64% with the personal prior | exp. 8, 23 |
 | Coverage of the 80% time-to-shock interval before / after conformal correction | 68.5% / 86.6% | exp. 9 |
 

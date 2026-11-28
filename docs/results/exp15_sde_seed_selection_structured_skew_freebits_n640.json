@@ -1,0 +1,100 @@
+{
+ "variant": "structured_skew_freebits",
+ "n_seeds": 8,
+ "n_train": 640,
+ "per_seed": [
+  {
+   "seed": 0,
+   "val_elbo": 204.08134078979492,
+   "spearman": {
+    "slowest_mode": 0.6342948717948718,
+    "observed_mode": 0.11918498168498168,
+    "simulated_rate": 0.5429029304029304
+   }
+  },
+  {
+   "seed": 1,
+   "val_elbo": 210.82709884643555,
+   "spearman": {
+    "slowest_mode": 0.9123168498168497,
+    "observed_mode": -0.45695970695970695,
+    "simulated_rate": 0.9283882783882783
+   }
+  },
+  {
+   "seed": 2,
+   "val_elbo": 216.92868041992188,
+   "spearman": {
+    "slowest_mode": 0.8973443223443223,
+    "observed_mode": 0.42765567765567764,
+    "simulated_rate": 0.7431776556776555
+   }
+  },
+  {
+   "seed": 3,
+   "val_elbo": 199.30956268310547,
+   "spearman": {
+    "slowest_mode": 0.8718406593406592,
+    "observed_mode": -0.24308608058608056,
+    "simulated_rate": 0.8676739926739926
+   }
+  },
+  {
+   "seed": 4,
+   "val_elbo": 227.40436172485352,
+   "spearman": {
+    "slowest_mode": 0.8881410256410256,
+    "observed_mode": -0.30228937728937727,
+    "simulated_rate": 0.5647435897435896
+   }
+  },
+  {
+   "seed": 5,
+   "val_elbo": 227.6522979736328,
+   "spearman": {
+    "slowest_mode": 0.9169871794871794,
+    "observed_mode": 0.2298992673992674,
+    "simulated_rate": 0.6784340659340659
+   }
+  },
+  {
+   "seed": 6,
+   "val_elbo": 201.86737823486328,
+   "spearman": {
+    "slowest_mode": 0.8633699633699633,
+    "observed_mode": -0.0047619047619047615,
+    "simulated_rate": 0.6864010989010988
+   }
+  },
+  {
+   "seed": 7,
+   "val_elbo": 212.5466766357422,
+   "spearman": {
+    "slowest_mode": 0.8773809523809523,
+    "observed_mode": -0.15160256410256406,
+    "simulated_rate": 0.5959249084249083
+   }
+  }
+ ],
+ "slowest_mode": {
+  "mean_over_seeds": 0.8577094780219778,
+  "min_over_seeds": 0.6342948717948718,
+  "best_val_elbo_seed": 0.9169871794871794,
+  "top3_val_elbo_rank_average": 0.9141489957888628,
+  "corr_val_elbo_vs_spearman": 0.7380952380952381
+ },
+ "observed_mode": {
+  "mean_over_seeds": -0.04774496336996337,
+  "min_over_seeds": -0.45695970695970695,
+  "best_val_elbo_seed": 0.2298992673992674,
+  "top3_val_elbo_rank_average": 0.17683492473778312,
+  "corr_val_elbo_vs_spearman": 0.261904761904762
+ },
+ "simulated_rate": {
+  "mean_over_seeds": 0.7009558150183149,
+  "min_over_seeds": 0.5429029304029304,
+  "best_val_elbo_seed": 0.6784340659340659,
+  "top3_val_elbo_rank_average": 0.6740850169149439,
+  "corr_val_elbo_vs_spearman": -0.30952380952380953
+ }
+}

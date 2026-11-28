@@ -1,9 +1,9 @@
 septic=True  #00 adaptive=False probes= 27/27h alarm=18.0 lead=9.016666666666666
 septic=True  #00 adaptive=True  probes= 14/27h alarm=22.0 lead=5.016666666666666
 septic=True  #01 adaptive=False probes= 36/36h alarm=25.0 lead=11.033333333333331
-septic=True  #01 adaptive=True  probes= 20/36h alarm=27.0 lead=9.033333333333331
+septic=True  #01 adaptive=True  probes= 20/36h alarm=26.0 lead=10.033333333333331
 septic=True  #02 adaptive=False probes= 29/29h alarm=18.0 lead=11.316666666666666
-septic=True  #02 adaptive=True  probes= 16/29h alarm=22.0 lead=7.316666666666666
+septic=True  #02 adaptive=True  probes= 17/29h alarm=22.0 lead=7.316666666666666
 septic=True  #03 adaptive=False probes= 30/29h alarm=23.0 lead=6.75
 septic=True  #03 adaptive=True  probes= 13/29h alarm=27.0 lead=2.75
 septic=True  #04 adaptive=False probes= 24/24h alarm=19.0 lead=5.233333333333334
@@ -11,7 +11,7 @@ septic=True  #04 adaptive=True  probes= 14/24h alarm=21.0 lead=3.233333333333334
 septic=True  #05 adaptive=False probes= 46/46h alarm=27.0 lead=19.25
 septic=True  #05 adaptive=True  probes= 24/46h alarm=36.0 lead=10.25
 septic=True  #06 adaptive=False probes= 52/52h alarm=34.0 lead=18.25
-septic=True  #06 adaptive=True  probes= 26/52h alarm=41.0 lead=11.25
+septic=True  #06 adaptive=True  probes= 25/52h alarm=41.0 lead=11.25
 septic=True  #07 adaptive=False probes= 31/30h alarm=21.0 lead=9.883333333333333
 septic=True  #07 adaptive=True  probes= 13/30h alarm=29.0 lead=1.8833333333333329
 septic=True  #08 adaptive=False probes= 26/26h alarm=22.0 lead=4.066666666666666
@@ -19,25 +19,25 @@ septic=True  #08 adaptive=True  probes= 13/26h alarm=23.0 lead=3.066666666666666
 septic=True  #09 adaptive=False probes= 47/47h alarm=29.0 lead=18.1
 septic=True  #09 adaptive=True  probes= 25/47h alarm=34.0 lead=13.100000000000001
 septic=True  #10 adaptive=False probes= 28/27h alarm=20.0 lead=7.550000000000001
-septic=True  #10 adaptive=True  probes= 19/27h alarm=19.0 lead=8.55
+septic=True  #10 adaptive=True  probes= 16/27h alarm=20.0 lead=7.550000000000001
 septic=True  #11 adaptive=False probes= 38/38h alarm=27.0 lead=11.383333333333333
 septic=True  #11 adaptive=True  probes= 17/38h alarm=34.0 lead=4.383333333333333
 septic=True  #12 adaptive=False probes= 41/41h alarm=27.0 lead=14.416666666666664
-septic=True  #12 adaptive=True  probes= 19/41h alarm=35.0 lead=6.416666666666664
+septic=True  #12 adaptive=True  probes= 18/41h alarm=36.0 lead=5.416666666666664
 septic=True  #13 adaptive=False probes= 63/63h alarm=32.0 lead=31.03333333333333
 septic=True  #13 adaptive=True  probes= 29/63h alarm=50.0 lead=13.033333333333331
 septic=True  #14 adaptive=False probes= 54/53h alarm=32.0 lead=21.766666666666666
-septic=True  #14 adaptive=True  probes= 31/53h alarm=38.0 lead=15.766666666666666
+septic=True  #14 adaptive=True  probes= 31/53h alarm=36.0 lead=17.766666666666666
 septic=True  #15 adaptive=False probes= 23/22h alarm=18.0 lead=4.683333333333334
 septic=True  #15 adaptive=True  probes= 14/22h alarm=19.0 lead=3.6833333333333336
 septic=True  #16 adaptive=False probes= 27/27h alarm=21.0 lead=6.050000000000001
-septic=True  #16 adaptive=True  probes= 13/27h alarm=23.0 lead=4.050000000000001
+septic=True  #16 adaptive=True  probes= 14/27h alarm=22.0 lead=5.050000000000001
 septic=True  #17 adaptive=False probes= 31/31h alarm=21.0 lead=10.05
-septic=True  #17 adaptive=True  probes= 15/31h alarm=26.0 lead=5.050000000000001
+septic=True  #17 adaptive=True  probes= 16/31h alarm=26.0 lead=5.050000000000001
 septic=True  #18 adaptive=False probes= 27/26h alarm=22.0 lead=4.583333333333332
 septic=True  #18 adaptive=True  probes= 17/26h alarm=19.0 lead=7.583333333333332
 septic=True  #19 adaptive=False probes= 23/23h alarm=17.0 lead=6.266666666666666
-septic=True  #19 adaptive=True  probes= 15/23h alarm=17.0 lead=6.266666666666666
+septic=True  #19 adaptive=True  probes= 14/23h alarm=17.0 lead=6.266666666666666
 septic=False #00 adaptive=False probes= 73/72h alarm=None lead=None
 septic=False #00 adaptive=True  probes= 22/72h alarm=None lead=None
 septic=False #01 adaptive=False probes= 73/72h alarm=None lead=None
@@ -49,7 +49,7 @@ septic=False #03 adaptive=True  probes= 21/72h alarm=None lead=None
 septic=False #04 adaptive=False probes= 73/72h alarm=None lead=None
 septic=False #04 adaptive=True  probes= 21/72h alarm=None lead=None
 septic=False #05 adaptive=False probes= 73/72h alarm=None lead=None
-septic=False #05 adaptive=True  probes= 24/72h alarm=None lead=None
+septic=False #05 adaptive=True  probes= 22/72h alarm=None lead=None
 septic=False #06 adaptive=False probes= 73/72h alarm=None lead=None
 septic=False #06 adaptive=True  probes= 21/72h alarm=None lead=None
 septic=False #07 adaptive=False probes= 73/72h alarm=None lead=None
@@ -87,11 +87,10 @@ septic=False #19 adaptive=True  probes= 22/72h alarm=None lead=None
   "false_alarm_stays": 0.0
  },
  "adaptive": {
-  "occlusions_per_day": 9.043516298107342,
-  "occlusions_per_day_stable": 7.283333333333333,
+  "occlusions_per_day": 8.987275525109162,
+  "occlusions_per_day_stable": 7.25,
   "sensitivity": 1.0,
-  "lead_median_h": 6.341666666666665,
+  "lead_median_h": 5.841666666666665,
   "false_alarm_stays": 0.0
  }
 }
-exp07 exit=0

@@ -32,9 +32,9 @@
  {
   "probes": 20,
   "hours": 35.53333333333333,
-  "alarm": 27.0,
+  "alarm": 26.0,
   "shock": 36.03333333333333,
-  "lead": 9.033333333333331,
+  "lead": 10.033333333333331,
   "septic": true,
   "adaptive": true,
   "patient": 1
@@ -50,7 +50,7 @@
   "patient": 2
  },
  {
-  "probes": 16,
+  "probes": 17,
   "hours": 28.816666666666666,
   "alarm": 22.0,
   "shock": 29.316666666666666,
@@ -130,7 +130,7 @@
   "patient": 6
  },
  {
-  "probes": 26,
+  "probes": 25,
   "hours": 51.75,
   "alarm": 41.0,
   "shock": 52.25,
@@ -210,11 +210,11 @@
   "patient": 10
  },
  {
-  "probes": 19,
+  "probes": 16,
   "hours": 27.05,
-  "alarm": 19.0,
+  "alarm": 20.0,
   "shock": 27.55,
-  "lead": 8.55,
+  "lead": 7.550000000000001,
   "septic": true,
   "adaptive": true,
   "patient": 10
@@ -250,11 +250,11 @@
   "patient": 12
  },
  {
-  "probes": 19,
+  "probes": 18,
   "hours": 40.916666666666664,
-  "alarm": 35.0,
+  "alarm": 36.0,
   "shock": 41.416666666666664,
-  "lead": 6.416666666666664,
+  "lead": 5.416666666666664,
   "septic": true,
   "adaptive": true,
   "patient": 12
@@ -292,9 +292,9 @@
  {
   "probes": 31,
   "hours": 53.266666666666666,
-  "alarm": 38.0,
+  "alarm": 36.0,
   "shock": 53.766666666666666,
-  "lead": 15.766666666666666,
+  "lead": 17.766666666666666,
   "septic": true,
   "adaptive": true,
   "patient": 14
@@ -330,11 +330,11 @@
   "patient": 16
  },
  {
-  "probes": 13,
+  "probes": 14,
   "hours": 26.55,
-  "alarm": 23.0,
+  "alarm": 22.0,
   "shock": 27.05,
-  "lead": 4.050000000000001,
+  "lead": 5.050000000000001,
   "septic": true,
   "adaptive": true,
   "patient": 16
@@ -350,7 +350,7 @@
   "patient": 17
  },
  {
-  "probes": 15,
+  "probes": 16,
   "hours": 30.55,
   "alarm": 26.0,
   "shock": 31.05,
@@ -390,7 +390,7 @@
   "patient": 19
  },
  {
-  "probes": 15,
+  "probes": 14,
   "hours": 22.766666666666666,
   "alarm": 17.0,
   "shock": 23.266666666666666,
@@ -510,7 +510,7 @@
   "patient": 5
  },
  {
-  "probes": 24,
+  "probes": 22,
   "hours": 72.0,
   "alarm": null,
   "shock": Infinity,

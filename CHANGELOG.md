@@ -50,12 +50,20 @@ VOT fit
   biased by more than 5% 5 to 2 of 120; with the personal prior 0.64% for every type. On the exp. 21 test patients the
   calibrated error fell from 4.3% to 0.67% (type VI 10.4% to 0.9%).
 
+Latent SDE
+- Four times the training data (640 sequences, same model, same validation and test sets): the eigenvalue readout
+  goes from 0.47 mean / -0.31 worst over 8 seeds to 0.86 / +0.63, no seed flips its sign, validation ELBO now tracks
+  readout quality (0.74), and the top 3 by ELBO give 0.91. The simulated-rate readout stays at 0.67-0.70 (exp. 15).
+
 Code
 - `VirtualPatient` is picklable (`LinearMu` instead of a closure), so cohorts run in parallel processes;
   `simulate_training_series(workers=...)`.
 - New experiments: exp. 21 (real-time pipeline, alarm settings on training patients), exp. 22 (forecaster on altered
   simulators), exp. 23 (skin type crossed with physiology); exp. 2 and 7 take a priors file; exp. 15 takes a training
   set size.
+- Virtual trial and adaptive scheduling rerun (docs/06, section 28): the default monitor reproduces the v0.5 trial
+  (100%, 11.5 h, no false alarms); with the shipped priors 100%, 15.3 h, 3 of 40 false-alarm stays. Adaptive
+  scheduling with the v0.6 forecaster keeps 10.6 h of lead time instead of 5.8 h, at 11.8 occlusions a day instead of 9.0.
 - 84 tests (was 70): tipping shapes, empirical Bayes recovering a plateau, the straight-decline share, the
   per-patient noise level, the repeat test, the alarm timeout, real-time alarm dating, the refresh schedule, the
   shipped priors file.

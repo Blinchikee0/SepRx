@@ -7,10 +7,10 @@
   "false_alarm_stays": 0.0
  },
  "adaptive": {
-  "occlusions_per_day": 9.043516298107342,
-  "occlusions_per_day_stable": 7.283333333333333,
+  "occlusions_per_day": 8.987275525109162,
+  "occlusions_per_day_stable": 7.25,
   "sensitivity": 1.0,
-  "lead_median_h": 6.341666666666665,
+  "lead_median_h": 5.841666666666665,
   "false_alarm_stays": 0.0
  }
 }

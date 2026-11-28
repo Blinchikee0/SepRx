@@ -105,8 +105,9 @@ adaptive scheduling as well about 320 mAh. Recommendation: a 500 mAh LiPo (50303
 
 ### 3.6. 24 occlusions a day is the main Phase 0 risk
 
-Bayesian adaptive scheduling (experiment 7, v0.5): 9.0 occlusions a day (7.3 in stable patients) instead of 24, with
-100% sensitivity and a median lead time of 6.3 h instead of 10.0 h. The trade-off can be tuned.
+Bayesian adaptive scheduling (experiment 7; v0.6 forecaster: 11.8 a day with a median lead time of 10.6 h, see
+docs/06, section 28). With the default priors: 9.0 occlusions a day (7.3 in stable patients) instead of 24, with
+100% sensitivity and a median lead time of 5.8 h instead of 10.0 h (6.3 h in v0.5). The trade-off can be tuned.
 
 ### 3.7. 30 min incubation with an aptamer TNF sensor is the riskiest part
 
