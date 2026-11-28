@@ -156,6 +156,64 @@ def calibration():
     plt.close(fig)
 
 
+def forecaster():
+    """Time-to-shock forecast of the v0.5 and v0.6 monitors in real time (exp. 21), and k_rec error by test."""
+    import pickle
+    e21 = load("exp21_realtime_pipeline.json")
+    cache = ROOT / "benchmarks" / ".cache" / "exp21_test_rows.pkl"
+    if not (e21 and cache.exists()):
+        return
+    curves = {"v0.5": [], "v0.6": []}
+    for septic, shock, rows in pickle.load(open(cache, "rb")):
+        if not septic:
+            continue
+        for tag in curves:
+            for th, _, _, med, *_ in rows[tag]:
+                if np.isfinite(med) and th >= 8 and shock - th <= 24:
+                    curves[tag].append((shock - th, med))
+    curves = {k: np.array(v) for k, v in curves.items()}
+    fig, (a, b) = plt.subplots(1, 2, figsize=(12, 4.3))
+    edges = np.arange(0, 25, 3)
+    for tag, col in (("v0.5", GREY), ("v0.6", BLUE)):
+        c = curves[tag]
+        mids, med, lo, hi = [], [], [], []
+        for l, h in zip(edges[:-1], edges[1:]):
+            m = (c[:, 0] > l) & (c[:, 0] <= h)
+            if m.sum() >= 5:
+                mids.append(0.5 * (l + h))
+                med.append(np.median(c[m, 1]))
+                lo.append(np.percentile(c[m, 1], 25))
+                hi.append(np.percentile(c[m, 1], 75))
+        err = np.median(np.abs(c[:, 1] - c[:, 0]))
+        a.plot(mids, med, "o-", color=col, label=f"{tag} priors (median error {err:.1f} h)")
+        a.fill_between(mids, lo, hi, color=col, alpha=0.2, lw=0)
+    a.plot([0, 24], [0, 24], color="k", lw=1, ls="--")
+    a.text(17.5, 19.5, "perfect", fontsize=9, rotation=31)
+    a.set_xlabel("true time to shock (h)")
+    a.set_ylabel("forecast median time to shock (h)")
+    a.set_xlim(0, 24)
+    a.set_ylim(0, 40)
+    a.legend(frameon=False, fontsize=9, loc="upper left")
+    a.set_title("A. Time-to-shock forecast, 30 septic test patients", loc="left", fontsize=11)
+
+    names = [("v0.6_population_prior", "population prior only", GREY),
+             ("v0.6_schedule_10", "personal prior after 10 tests (v0.5)", ORANGE),
+             ("v0.6", "personal prior at 3, 6 and 10 tests (v0.6)", BLUE)]
+    for key, lab, col in names:
+        r = e21["krec_rmse_by_test"].get(key, {}).get("rmse")
+        if r:
+            x = np.arange(1, len(r) + 1)
+            b.plot(x, 100 * np.array([v if v is not None else np.nan for v in r]), "o-", ms=3.5, color=col, label=lab)
+    b.set_xlabel("test number (hourly)")
+    b.set_ylabel("RMSE of k_rec shown in real time, %")
+    b.set_ylim(0, None)
+    b.legend(frameon=False, fontsize=9)
+    b.set_title("B. Recovery-rate error as the patient's own tests come in", loc="left", fontsize=11)
+    fig.tight_layout()
+    fig.savefig(FIG / "forecaster_v06.png", dpi=150)
+    plt.close(fig)
+
+
 def gallery():
     import seprx_cad as cad
     from build import shaded
@@ -177,5 +235,6 @@ if __name__ == "__main__":
     realdata()
     models()
     calibration()
+    forecaster()
     gallery()
     print("figures written")

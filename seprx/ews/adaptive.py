@@ -38,7 +38,7 @@ def expected_information_gain(fc: TippingForecaster, t_obs, k_obs, logk_se, t_no
                               rng: Optional[np.random.Generator] = None, k_ref=None) -> dict:
     rng = np.random.default_rng(0) if rng is None else rng
     post, w, mu, v = fc.predictive_components(t_obs, k_obs, logk_se, t_now, t_now, k_ref=k_ref)
-    in_event = np.r_[post.tc_grid <= t_now + horizon_h, False]
+    in_event = np.r_[post.comp_tc <= t_now + horizon_h, False]
     P = float(w[in_event].sum())
     comp = rng.choice(w.size, size=n_mc, p=w / w.sum())
     y = mu[comp] + np.sqrt(v[comp]) * rng.standard_normal(n_mc)

@@ -1,5 +1,58 @@
 # Changelog
 
+## 0.6.0: a forecast that knows where the square-root law holds, calibration from the third test, a fit fix for dark skin
+
+Forecast
+- The tipping model has two new shape parameters (docs/04, section 16.1): an onset-to-fold duration D, so the patient
+  can sit on a plateau before the drift starts, and a saturation scale S, so the square-root law holds near the fold
+  and flattens far from it. The pure law is the special case S = 0, D = infinity. (D, S) live on an 8 x 6 grid with
+  prior weights learned by empirical Bayes; the marginal likelihood stays closed form and the posterior is one
+  vectorised call. The v0.5 forecast was 8-13 h late whenever shock was more than 6 h away.
+- Scored in real time on the exp. 10/18 test patients with priors from the training patients (exp. 21): log-loss of
+  P(shock within 12 h) 0.157 to 0.081, Brier 0.046 to 0.024, AUROC 0.981 to 0.989, median time-to-shock error 8.0 h
+  to 2.0 h, 80% conformal interval 32.9 h to 12.9 h at the same coverage.
+- `TippingForecaster.p_tip_within_many` scores several values of p_no_tip from one likelihood pass, which keeps the
+  cross-validated empirical Bayes fast with 48 shapes.
+
+Monitor
+- Real time: a refit with the personal prior never moves an alarm into the past. An alarm already shown stays; one
+  found only on re-analysis is raised at the time of the refit (exp. 18 had scored refitted series, so forecasts at
+  hours 8-9 had seen a prior from tests 1-10; the effect on its numbers was below 0.001 in log-loss).
+- `personal_prior_after=(3, 6, 10)` is the new default: the personal prior is built after 3 valid tests and rebuilt at
+  6 and 10. In real time the error of k_rec is 1.0-1.3% at tests 3-5 and 0.7-0.9% from test 6 on, where it used to be
+  2-4% until test 10.
+- Optional repeat test before an alarm (`confirm_alarm=True`): the monitor asks for a test 15 min later; the CUSUM sees
+  the mean of the two, the forecaster both. On the training patients it cut false-alarm stays from 11 to 4 of 60 with
+  the v0.5 CUSUM budget; with the stricter v0.6 budget it did not help there, so it is off by default (on the test
+  patients it would have taken false alarms from 3 to 1 of 30).
+- Alarm settings chosen on the training patients only (longest lead time with at most 5% false-alarm stays):
+  P(shock in 12 h) >= 0.7 and a 5% CUSUM budget. Test patients: 100% sensitivity, median lead time 12.7 h, false
+  alarms in 3 of 30 stable stays (v0.5 settings: 15.8 h and 4 of 30; 18% of stable training stays).
+- The clinician screen shows the calibration status ("calibration: 4/10 tests ..."); `MonitorState` carries
+  `request_probe`, `note` and `calibration`.
+- Bug fixed: monitors built from one set of keyword arguments (for example `monitor_kwargs(path)` used twice) shared
+  one CUSUM object, so one patient's tests changed another's alarm. The monitor now copies the CUSUM it is given.
+- `docs/results/eb_prior.json` holds the v0.6 priors, the 3/6/10 schedule and the alarm settings (`monitor` block);
+  the v0.5 file is kept as `eb_prior_v05.json`.
+
+VOT fit
+- A second basin of the fit surface: for one stable patient with skin type VI the fit stopped at a short hyperaemia
+  and gave a k_rec 30-35% low on every test, with and without the personal prior. `fit_vot` now also starts from a
+  long hyperaemia and keeps the lower MAP cost (about 80 ms instead of 40). Single-test RMSE of log k_rec over 120
+  patients 5.3% to 2.7%, 99th percentile 22.6% to 10.4%, patients with a mean bias over 5% 8 to 1.
+- Skin type crossed with physiology (exp. 23, 20 people per type): single-test error on type VI 7.8% to 2.7%, people
+  biased by more than 5% 5 to 2 of 120; with the personal prior 0.64% for every type. On the exp. 21 test patients the
+  calibrated error fell from 4.3% to 0.67% (type VI 10.4% to 0.9%).
+
+Code
+- `VirtualPatient` is picklable (`LinearMu` instead of a closure), so cohorts run in parallel processes;
+  `simulate_training_series(workers=...)`.
+- New experiments: exp. 21 (real-time pipeline, alarm settings on training patients), exp. 22 (forecaster on altered
+  simulators), exp. 23 (skin type crossed with physiology); exp. 2 and 7 take a priors file; exp. 15 takes a training
+  set size.
+- 81 tests (was 70): tipping shapes, empirical Bayes recovering a plateau, the repeat test, the alarm timeout,
+  real-time alarm dating, the refresh schedule, the shipped priors file.
+
 ## 0.5.0: the personal prior everywhere, a better endotyper, firmware hardening
 
 Monitoring pipeline

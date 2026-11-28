@@ -371,3 +371,69 @@ then works, because a better fit now means a better readout.
 A third variant, the eigenvalue of the mode that moves the decoder output most ($|C v_i|\,|a_i|$ with
 $a=V^{-1}(z-z_{\text{ref}})$, `observed_eigenvalues`), was also tried. It had a consistent but negative correlation, so
 it picks the hyperaemia mode rather than the recovery, and it is not used.
+
+## 16. v0.6
+
+### 16.1. Tipping model with an onset plateau and a saturating square-root law (`seprx/ews/tipping.py`)
+
+With the v0.5 priors the median forecast time to shock was 11-13 h too late whenever the shock was 6-18 h away, and
+right only in the last 6 h. Two things in the model were wrong.
+
+1. The square-root law is asymptotic. For the two-variable system of section 1 the leading eigenvalue is
+   $\lambda_1 \approx -\det J/|\mathrm{tr}\,J|$ only close to the fold; far from it the slow vascular follower $y$
+   limits the rate, so $|\lambda_1|$ falls more slowly than $\sqrt{t_c-t}$. A pure square-root fit explains the
+   slow early decline by putting $t_c$ later than it is.
+2. Before the drift starts the patient is on a plateau, which no member of $a+b\sqrt{t_c-t}$ can follow.
+
+The regressor is now
+
+$$
+g(\tau)=\sqrt{\frac{x\,S}{x+S}},\qquad x=\min(\tau,D)_+,\qquad \tau=t_c-t,
+$$
+
+so that $g\to\sqrt{x}$ for $x\ll S$ (the fold regime) and $g\to\sqrt S$ for $x\gg S$ (rate-limited regime), and $g$ is
+flat for $t<t_c-D$ (the plateau, $D$ = time from drift onset to the fold). In other words $1/g^2=1/x+1/S$: the
+squared rate is limited by whichever of the two processes is slower. $S=0$ and $D=\infty$ give the original model,
+so the square-root hypothesis is nested in the new one and the Bayes factor of section 6 is unchanged.
+
+For fixed $(t_c,D,S)$ the model $r=a+b\,g$ is still linear in $(a,b)$, so the marginal likelihood of section 6 holds
+for every point of a grid: event time on a 15 min grid times $D\in\{8,12,18,27,40,60,90,\infty\}$ h times
+$S\in\{0,5,10,20,40,80\}$ h. The posterior over the event time sums over the 48 shapes with prior weights $w_{D,S}$:
+
+$$
+p(t_c\mid r)\ \propto\ \sum_{D,S} w_{D,S}\; p(r\mid t_c,D,S),
+$$
+
+all in one vectorised call. Empirical Bayes (section 13.2) gets one more step: at the pooled fold-to-shock delay,
+every septic training series picks the $(D,S)$ with the smallest weighted residual, and $w_{D,S}$ is the share of
+picks plus a pseudo-count of 0.5 per cell. The fitted weights sit at $D$ = 12-40 h and $S$ = 10-40 h; the pure law
+($S=0$) keeps 10% and "no plateau" only the pseudo-count. The between-test variability $\sigma_{\text{phys}}$
+re-estimated under the new shape drops from 0.078 to 0.053: about a third of what looked like physiological noise was
+misfit of the old shape.
+
+### 16.2. Scoring the monitor in real time (`experiments/exp21_realtime_pipeline.py`)
+
+A refit with the personal prior changes earlier fits. The device can show the refitted numbers only from the moment
+of the refit on, so in exp. 21 every forecast is the one the monitor returned when that test came in, and an alarm
+counts from the time it was shown. The monitor itself now works that way: a replay never moves an alarm into the past.
+An alarm that was already shown stays shown; one that appears only on re-analysis is raised at the time of the refit.
+
+### 16.3. Personal prior refreshed at 3, 6 and 10 tests
+
+`patient_prior` on $n$ tests is the posterior of the shared $(S_a,\log\tau_h)$ under the population prior, so it is
+usable from $n=3$: with few tests it is wide (its SD is the joint SE times 1.5) and it narrows as tests come in. The
+monitor now takes a schedule, `personal_prior_after=(3, 6, 10)`: at each step it rebuilds the prior from all tests so
+far, refits and replays them; after the last step the prior is frozen, so a slow drift of the patient is not absorbed
+into it.
+
+### 16.4. A repeat test before an alarm
+
+The test-to-test variability of $\log\tau_{rec}$ is about 6.5%, and the CUSUM is calibrated for a 20% chance of one false
+alarm in a 7-day stay. Most false alarms are one test that happens to be high, which is something an active probe can
+check: when the alarm condition is first met, the monitor asks for a repeat test 15 min later and decides on it.
+The CUSUM is rolled back to the state before the triggering test and updated with the mean of the two values of
+$\log\tau$; the forecaster gets both tests as separate observations. Under the null the mean has variance
+$(s_w^2/2+v)/(s_w^2+v)<1$ in the CUSUM's units, so the run-length calibration of section 7 becomes conservative,
+while a real shift $\delta$ keeps its full size in the mean. If the repeat test fails quality control the next valid
+test decides, and if none arrives within an hour the alarm is raised anyway. The cost is one extra occlusion per
+candidate alarm and 15 min of lead time.

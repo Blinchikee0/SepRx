@@ -7,7 +7,10 @@ up to 72 h with hourly VOT.  For every patient we record
   * log Bayes factor sqrt-tipping vs linear-decline, under both hypotheses (power of the
     key scientific test the report proposes for Phase 3).
 
-Run:  python experiments/exp02_lead_time_and_hypothesis.py [n_per_arm]
+Run:  python experiments/exp02_lead_time_and_hypothesis.py [n_per_arm] [priors.json]
+
+With a priors file (docs/results/eb_prior.json) the monitor uses those priors and alarm settings, including the
+repeat test before an alarm, and the results go to exp02_<file stem>*.json.
 """
 from __future__ import annotations
 
@@ -25,17 +28,24 @@ from seprx.pipeline.closed_loop import SepRxMonitor  # noqa: E402
 OUT = pathlib.Path(__file__).resolve().parents[1] / "docs"
 
 
-def follow(pt, max_h=72.0):
-    mon = SepRxMonitor(check_consistency=False)
+def follow(pt, max_h=72.0, priors=None):
+    if priors:
+        from seprx.ews.empirical_bayes import monitor_kwargs
+        mon = SepRxMonitor(check_consistency=False, **monitor_kwargs(priors))
+    else:
+        mon = SepRxMonitor(check_consistency=False)
     shock = pt.shock_time
     t_end = min(max_h, shock - 0.5) if np.isfinite(shock) else max_h
     for th in np.arange(0.0, t_end + 1e-9, 1.0):
-        mon.ingest(float(th), pt.vot_record(float(th)))
+        st = mon.ingest(float(th), pt.vot_record(float(th)))
+        if st.request_probe and th + 0.25 < t_end:
+            mon.ingest(float(th) + 0.25, pt.vot_record(float(th) + 0.25))
     lbf = bayes_factor_sqrt_vs_linear(np.array(mon.T), np.array(mon.K), np.array(mon.S)) if len(mon.T) > 8 else np.nan
     return mon, shock, t_end, lbf
 
 
-def main(n=40, seed=11):
+def main(n=40, seed=11, priors=None):
+    tag = "" if not priors else "_" + pathlib.Path(priors).stem
     rng = np.random.default_rng(seed)
     rows = []
     for hyp in ("dynamic", "level"):
@@ -44,13 +54,13 @@ def main(n=40, seed=11):
                 continue
             for i in range(n):
                 pt = random_patient(rng, septic=septic, hypothesis=hyp)
-                mon, shock, t_end, lbf = follow(pt)
+                mon, shock, t_end, lbf = follow(pt, priors=priors)
                 at = mon.alarm_time
                 rows.append({"hyp": hyp, "septic": septic, "shock": shock, "alarm": at, "hours": t_end,
                              "lead": (shock - at) if (at is not None and np.isfinite(shock)) else None,
                              "logBF": lbf, "valid_frac": len(mon.T) / max(len(mon.history), 1)})
                 print(f"{hyp:7s} septic={septic!s:5s} #{i:02d} shock={shock:6.1f} alarm={at} logBF={lbf:+.1f}")
-    json.dump(rows, open(OUT / "results" / "exp02.json", "w"), indent=1, default=float)
+    json.dump(rows, open(OUT / "results" / f"exp02{tag}.json", "w"), indent=1, default=float)
 
     def summary(sel):
         return [r for r in rows if sel(r)]
@@ -77,7 +87,7 @@ def main(n=40, seed=11):
         "false_positive_logBF>1_under_level": float(np.mean(bf_l > 1)),
         "valid_test_fraction": float(np.mean([r["valid_frac"] for r in rows])),
     }
-    json.dump(res, open(OUT / "results" / "exp02_summary.json", "w"), indent=1)
+    json.dump(res, open(OUT / "results" / f"exp02{tag}_summary.json", "w"), indent=1)
     print(json.dumps(res, indent=1))
 
     import matplotlib
@@ -94,8 +104,8 @@ def main(n=40, seed=11):
     ax[1].set(xlabel="log Bayes factor  sqrt-law vs linear", title="Phase-3 hypothesis test (virtual)")
     ax[1].legend(fontsize=8)
     fig.tight_layout()
-    fig.savefig(OUT / "figures" / "exp02_lead_time_hypothesis.png", dpi=130)
+    fig.savefig(OUT / "figures" / f"exp02_lead_time_hypothesis{tag}.png", dpi=130)
 
 
 if __name__ == "__main__":
-    main(int(sys.argv[1]) if len(sys.argv) > 1 else 40)
+    main(int(sys.argv[1]) if len(sys.argv) > 1 else 40, priors=sys.argv[2] if len(sys.argv) > 2 else None)

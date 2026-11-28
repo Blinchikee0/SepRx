@@ -113,10 +113,14 @@ class VOTFitPrior:
 
 DEFAULT_PRIOR = VOTFitPrior()
 
+# extra starting points (log tau_h, factor on h, shrink of S_a - s_base or None) tried when multistart is on
+EXTRA_STARTS = ((float(np.log(60.0)), 2.0, None),)
+
 
 def fit_vot(rec: VOTRecord, s_art_fixed: Optional[float] = None,
-            prior: Optional[VOTFitPrior] = DEFAULT_PRIOR, multistart: bool = False,
+            prior: Optional[VOTFitPrior] = DEFAULT_PRIOR, multistart: bool = True,
             se: str = "laplace", n_boot: int = 30) -> VOTFit:
+    """Fit one VOT record. multistart also starts from a long hyperaemia (EXTRA_STARTS) and keeps the lower cost."""
     out = VOTFit()
     feats = model_free_features(rec)
     out.features = feats
@@ -141,13 +145,16 @@ def fit_vot(rec: VOTRecord, s_art_fixed: Optional[float] = None,
         return vot_curve(t, _unpack(x), rec.t_occ, rec.t_rel) - s
 
     starts = [x0]
-    if multistart and s_art_fixed is None:      # exploratory, worse in exp. 13
-        for sa in (sb0 + 0.10, sb0 + 0.18, 0.92):
-            sa = float(np.clip(sa, 0.86, 0.999))
-            q = m0 / max(sa - sb0, 0.03)
-            hh = max(k0 / q - 1.0, 0.2)
-            starts.append(np.clip(np.array([np.log(m0), np.log(q), np.log(hh), np.log(30.0), sa]),
-                                  LOWER + 1e-6, UPPER - 1e-6))
+    if multistart:
+        # second basin of the fit surface: a long hyperaemia with a larger reserve. It wins when the observed StO2
+        # scale is compressed (dark skin), where the default start converges to a 30% low k_rec (exp. 23)
+        for log_tau_h, h_factor, sa in EXTRA_STARTS:
+            xs = x0.copy()
+            xs[2] += np.log(h_factor)
+            xs[3] = log_tau_h
+            if sa is not None and s_art_fixed is None:
+                xs[4] = sb0 + sa * (xs[4] - sb0)
+            starts.append(np.clip(xs, lo + 1e-7, hi - 1e-7))
 
     def solve(fun, starts_):
         best = None
@@ -235,7 +242,7 @@ def _noise_scale(rec: VOTRecord, t, s):
 
 
 def patient_prior(records: List[VOTRecord], base: VOTFitPrior = DEFAULT_PRIOR,
-                  min_sd: tuple = (0.003, 0.07), inflate: float = 1.5) -> VOTFitPrior:
+                  min_sd: tuple = (0.003, 0.07), inflate: float = 1.5, multistart: bool = True) -> VOTFitPrior:
     """Personal prior for S_a and tau_h from a joint fit of the patient's own tests.
 
     S_a and tau_h are shared across the records, m, q0 and h are free per record. With ten or so
@@ -245,7 +252,7 @@ def patient_prior(records: List[VOTRecord], base: VOTFitPrior = DEFAULT_PRIOR,
     """
     fits, data = [], []
     for rec in records:
-        f = fit_vot(rec, prior=base)
+        f = fit_vot(rec, prior=base, multistart=multistart)
         if not f.ok:
             continue
         valid = np.isfinite(rec.sto2) & (~np.asarray(rec.motion, bool) if rec.motion is not None else True)

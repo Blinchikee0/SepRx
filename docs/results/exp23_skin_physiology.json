@@ -1,0 +1,198 @@
+{
+ "v0.5_population": {
+  "1": {
+   "rmse": 0.02566590686667045,
+   "median_abs": 0.010485838050730629,
+   "worst_person_bias": 0.04924677413971978,
+   "people_with_bias_over_5pct": 0,
+   "n_people": 20
+  },
+  "2": {
+   "rmse": 0.02651864885042564,
+   "median_abs": 0.009595845533018014,
+   "worst_person_bias": 0.045468753214281864,
+   "people_with_bias_over_5pct": 0,
+   "n_people": 20
+  },
+  "3": {
+   "rmse": 0.032322657216002935,
+   "median_abs": 0.01030728026264186,
+   "worst_person_bias": 0.054030740257161876,
+   "people_with_bias_over_5pct": 1,
+   "n_people": 20
+  },
+  "4": {
+   "rmse": 0.02653715669273303,
+   "median_abs": 0.009759185519539006,
+   "worst_person_bias": 0.02881744840630628,
+   "people_with_bias_over_5pct": 0,
+   "n_people": 20
+  },
+  "5": {
+   "rmse": 0.03195662849055186,
+   "median_abs": 0.011848704686086682,
+   "worst_person_bias": -0.042752173817611976,
+   "people_with_bias_over_5pct": 0,
+   "n_people": 20
+  },
+  "6": {
+   "rmse": 0.07785910993492448,
+   "median_abs": 0.01259886237737019,
+   "worst_person_bias": -0.23912848850098023,
+   "people_with_bias_over_5pct": 4,
+   "n_people": 20
+  },
+  "all": {
+   "rmse": 0.041219371399299785,
+   "median_abs": 0.01035371027842206,
+   "p99_abs": 0.1725623426256161
+  }
+ },
+ "v0.5_personal": {
+  "1": {
+   "rmse": 0.005755250514744153,
+   "median_abs": 0.005176689068082423,
+   "worst_person_bias": 0.008314000557787457,
+   "people_with_bias_over_5pct": 0,
+   "n_people": 20
+  },
+  "2": {
+   "rmse": 0.00681403886893449,
+   "median_abs": 0.0045453115305116275,
+   "worst_person_bias": 0.013640262868440556,
+   "people_with_bias_over_5pct": 0,
+   "n_people": 20
+  },
+  "3": {
+   "rmse": 0.005523498474825642,
+   "median_abs": 0.003916014163975497,
+   "worst_person_bias": 0.007449567362794619,
+   "people_with_bias_over_5pct": 0,
+   "n_people": 20
+  },
+  "4": {
+   "rmse": 0.005489039768243677,
+   "median_abs": 0.0036713840572537466,
+   "worst_person_bias": -0.008224808943589906,
+   "people_with_bias_over_5pct": 0,
+   "n_people": 20
+  },
+  "5": {
+   "rmse": 0.007913704017134504,
+   "median_abs": 0.005950204813424141,
+   "worst_person_bias": 0.013967252204408155,
+   "people_with_bias_over_5pct": 0,
+   "n_people": 20
+  },
+  "6": {
+   "rmse": 0.006575610482232589,
+   "median_abs": 0.0047136245908205865,
+   "worst_person_bias": 0.012931451102893498,
+   "people_with_bias_over_5pct": 0,
+   "n_people": 20
+  },
+  "all": {
+   "rmse": 0.006403878924246259,
+   "median_abs": 0.0045820454599334575,
+   "p99_abs": 0.015831602109586212
+  }
+ },
+ "v0.6_population": {
+  "1": {
+   "rmse": 0.03350738809630857,
+   "median_abs": 0.010885060614934224,
+   "worst_person_bias": 0.04929683419939426,
+   "people_with_bias_over_5pct": 0,
+   "n_people": 20
+  },
+  "2": {
+   "rmse": 0.02651909575156141,
+   "median_abs": 0.009595845533018014,
+   "worst_person_bias": 0.045468753214281864,
+   "people_with_bias_over_5pct": 0,
+   "n_people": 20
+  },
+  "3": {
+   "rmse": 0.03491524411069284,
+   "median_abs": 0.01030728026264186,
+   "worst_person_bias": 0.05400737549218098,
+   "people_with_bias_over_5pct": 1,
+   "n_people": 20
+  },
+  "4": {
+   "rmse": 0.028483833365659877,
+   "median_abs": 0.009759185519539006,
+   "worst_person_bias": 0.03610021574738538,
+   "people_with_bias_over_5pct": 0,
+   "n_people": 20
+  },
+  "5": {
+   "rmse": 0.029707159376977176,
+   "median_abs": 0.011848704686086682,
+   "worst_person_bias": -0.03229080284922253,
+   "people_with_bias_over_5pct": 0,
+   "n_people": 20
+  },
+  "6": {
+   "rmse": 0.02706475219130193,
+   "median_abs": 0.010202794251714333,
+   "worst_person_bias": -0.053523260146597446,
+   "people_with_bias_over_5pct": 1,
+   "n_people": 20
+  },
+  "all": {
+   "rmse": 0.03019775560218226,
+   "median_abs": 0.010163394208732683,
+   "p99_abs": 0.11466823927518134
+  }
+ },
+ "v0.6_personal": {
+  "1": {
+   "rmse": 0.005653736480338644,
+   "median_abs": 0.00455875585630785,
+   "worst_person_bias": 0.008489735473208746,
+   "people_with_bias_over_5pct": 0,
+   "n_people": 20
+  },
+  "2": {
+   "rmse": 0.006812757311077443,
+   "median_abs": 0.0045453115305116275,
+   "worst_person_bias": 0.013642388916881151,
+   "people_with_bias_over_5pct": 0,
+   "n_people": 20
+  },
+  "3": {
+   "rmse": 0.00576508228931231,
+   "median_abs": 0.004057238800015885,
+   "worst_person_bias": -0.00995286940207687,
+   "people_with_bias_over_5pct": 0,
+   "n_people": 20
+  },
+  "4": {
+   "rmse": 0.005453926936688927,
+   "median_abs": 0.003556074834939858,
+   "worst_person_bias": -0.00813569618345447,
+   "people_with_bias_over_5pct": 0,
+   "n_people": 20
+  },
+  "5": {
+   "rmse": 0.007892668929768396,
+   "median_abs": 0.005918901234760482,
+   "worst_person_bias": 0.01395909826133946,
+   "people_with_bias_over_5pct": 0,
+   "n_people": 20
+  },
+  "6": {
+   "rmse": 0.006581013492734054,
+   "median_abs": 0.004715394751696866,
+   "worst_person_bias": 0.012880526718703876,
+   "people_with_bias_over_5pct": 0,
+   "n_people": 20
+  },
+  "all": {
+   "rmse": 0.0064156560151517085,
+   "median_abs": 0.004573334132645986,
+   "p99_abs": 0.015831766698601472
+  }
+ }
+}

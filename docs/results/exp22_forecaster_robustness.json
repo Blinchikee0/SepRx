@@ -1,0 +1,32 @@
+{
+ "default": {
+  "n_septic": 30,
+  "n_stable": 30,
+  "v0.5": {
+   "brier": 0.04266639318796309,
+   "logloss": 0.1423847265184381,
+   "auroc": 0.9856976591299774,
+   "ttt_median_abs_err_h": 7.283333333333333,
+   "ttt_interval_coverage_raw": 0.30781758957654726,
+   "ttt_cqr_coverage": 0.8187766200384496,
+   "ttt_cqr_median_width_h": 26.058333333333337,
+   "ttt_cqr_margin_h": 5.216666666666667,
+   "sensitivity": 1.0,
+   "lead_median_h": 13.549999999999999,
+   "false_alarms_per_day": 0.07777777777777778
+  },
+  "v0.6": {
+   "brier": 0.02543463215918938,
+   "logloss": 0.08889095574947095,
+   "auroc": 0.9847736314894986,
+   "ttt_median_abs_err_h": 2.4499999999999993,
+   "ttt_interval_coverage_raw": 0.6921824104234527,
+   "ttt_cqr_coverage": 0.8091004684064621,
+   "ttt_cqr_median_width_h": 11.541666666666668,
+   "ttt_cqr_margin_h": 0.7083333333333339,
+   "sensitivity": 1.0,
+   "lead_median_h": 13.549999999999999,
+   "false_alarms_per_day": 0.07777777777777778
+  }
+ }
+}

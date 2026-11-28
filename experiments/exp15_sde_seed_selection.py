@@ -5,7 +5,10 @@ Model selection uses only the validation ELBO, never k_rec labels. Reports the S
 correlation of the readout with the true k_rec for every seed, for the best seed by validation
 ELBO, and for the rank average of the top three.
 
-    python experiments/exp15_sde_seed_selection.py [n_seeds] [variant]
+    python experiments/exp15_sde_seed_selection.py [n_seeds] [variant] [n_train]
+
+With n_train above 160 the extra training sequences come from a separate generator, so the validation
+and test sets stay the same as in the default run.
 """
 from __future__ import annotations
 
@@ -54,20 +57,25 @@ def val_elbo(model, Y, U, n_samples=8, reps=4):
 
 
 def main(n_seeds=8, variant="free_freebits", n_train=160, n_val=32, n_test=64, epochs=150):
-    rng = np.random.default_rng(0)
-    Y, U, K = make_data(n_train + n_val + n_test, rng)
-    tr, va, te = slice(0, n_train), slice(n_train, n_train + n_val), slice(n_train + n_val, None)
+    base = 160
+    Y, U, K = make_data(base + n_val + n_test, np.random.default_rng(0))
+    va, te = slice(base, base + n_val), slice(base + n_val, None)
+    Ytr, Utr = Y[:base], U[:base]
+    if n_train > base:
+        Ye, Ue, _ = make_data(n_train - base, np.random.default_rng(1))
+        Ytr, Utr = np.concatenate([Ytr, Ye]), np.concatenate([Utr, Ue])
+    tag = "" if n_train == base else f"_n{n_train}"
     runs = []
     for seed in range(n_seeds):
         torch.manual_seed(seed)
         m = LatentSDE(LatentSDEConfig(obs_dim=1, u_dim=1, z_dim=2, w_dim=2, ctx_dim=16, hidden=48, dt=0.2,
                                       **VARIANTS[variant]))
         t0 = time.time()
-        ck = CACHE / f"exp15_{variant}_seed{seed}_e{epochs}.pt"
+        ck = CACHE / f"exp15_{variant}_seed{seed}_e{epochs}{tag}.pt"
         if ck.exists():
             m.load_state_dict(torch.load(ck))
         else:
-            train_latent_sde(m, Y[tr], U[tr], epochs=epochs, batch=32, lr=3e-3, kl_anneal=40, seed=seed)
+            train_latent_sde(m, Ytr, Utr, epochs=epochs, batch=32, lr=3e-3, kl_anneal=40, seed=seed)
             CACHE.mkdir(parents=True, exist_ok=True)
             torch.save(m.state_dict(), ck)
         torch.manual_seed(1000 + seed)
@@ -79,7 +87,7 @@ def main(n_seeds=8, variant="free_freebits", n_train=160, n_val=32, n_test=64, e
               + f"  {time.time() - t0:.0f}s", flush=True)
 
     order = np.argsort([-r["val_elbo"] for r in runs])
-    res = {"variant": variant, "n_seeds": n_seeds,
+    res = {"variant": variant, "n_seeds": n_seeds, "n_train": n_train,
            "per_seed": [{k: r[k] for k in ("seed", "val_elbo", "spearman")} for r in runs]}
     for key in runs[0]["spearman"]:
         rhos = np.array([r["spearman"][key] for r in runs])
@@ -88,10 +96,10 @@ def main(n_seeds=8, variant="free_freebits", n_train=160, n_val=32, n_test=64, e
                     "best_val_elbo_seed": float(runs[order[0]]["spearman"][key]),
                     "top3_val_elbo_rank_average": float(spearmanr(top3, K[te]).statistic),
                     "corr_val_elbo_vs_spearman": float(spearmanr([r["val_elbo"] for r in runs], rhos).statistic)}
-    json.dump(res, open(OUT / f"exp15_sde_seed_selection_{variant}.json", "w"), indent=1)
+    json.dump(res, open(OUT / f"exp15_sde_seed_selection_{variant}{tag}.json", "w"), indent=1)
     print(json.dumps({k: v for k, v in res.items() if k != "per_seed"}, indent=1))
 
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    main(int(a[0]) if a else 8, a[1] if len(a) > 1 else "free_freebits")
+    main(int(a[0]) if a else 8, a[1] if len(a) > 1 else "free_freebits", int(a[2]) if len(a) > 2 else 160)

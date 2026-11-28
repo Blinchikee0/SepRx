@@ -22,7 +22,9 @@ def run_demo(seed: int = 3, hypothesis: str = "dynamic", stable: bool = False, o
         mon = SepRxMonitor()
     t_end = min(max_h, shock - 0.5) if np.isfinite(shock) else max_h
     for th in np.arange(0.0, t_end + 1e-9, 1.0):
-        mon.ingest(float(th), pt.vot_record(float(th)))
+        st = mon.ingest(float(th), pt.vot_record(float(th)))
+        if st.request_probe and th + 0.25 < t_end:          # repeat test before an alarm is raised
+            mon.ingest(float(th) + 0.25, pt.vot_record(float(th) + 0.25))
     rep = None
     if mon.alarm_time is not None:
         chip = ImmunoChipAnalyzer().train_synthetic(n=1200, seed=seed)
@@ -87,7 +89,7 @@ def main(argv=None):
     d.add_argument("--stable", action="store_true", help="non-progressing patient (false-alarm check)")
     d.add_argument("--out", default=None)
     d.add_argument("--priors", default=None,
-                   help="empirical-Bayes priors JSON (docs/results/eb_prior.json, written by experiment 18)")
+                   help="empirical-Bayes priors JSON (docs/results/eb_prior.json, written by experiment 21)")
     a = ap.parse_args(argv)
     try:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")

@@ -26,8 +26,8 @@ This is not a medical device. Nothing here has been tested on patients. Read the
 ![Demo of the monitoring loop](docs/figures/demo_screen.png)
 
 A simulated patient drifting towards shock. The recovery time (left) starts to climb, the forecaster (middle) raises
-the probability of tipping, and the alarm fires at hour 16, 12 hours before shock. The blood test (right) gives MALS
-with probability 0.74, and the 90% conformal set holds only MALS. Had it held both MALS and immunoparalysis, the
+the probability of tipping, and the alarm fires at hour 17, 11 hours before shock. The blood test (right) gives MALS
+with probability 0.92, and the 90% conformal set holds only MALS. Had it held both MALS and immunoparalysis, the
 screen would say "DISCORDANT, do not use for drug choice". Reproduce it with
 `python -m seprx demo --out demo.png --priors docs/results/eb_prior.json`.
 
@@ -76,9 +76,26 @@ Other numbers from the simulator:
 | Occlusions needed per day with Bayesian adaptive scheduling, without missing a patient | 9.0 instead of 24 | exp. 7 |
 | TNF sensor affinity needed for a 30 min assay | K_d of 10 pM or better | exp. 4 |
 | Recovery rate read out by a neural SDE without labels (ensemble of the 3 best of 16 seeds by validation ELBO; single seeds can still fail) | Spearman 0.77-0.86 | exp. 15, 15b |
-| Bias of k_rec across skin types I-VI (absolute StO2 is off by up to 4 points) | 2% or less, test-to-test error 0.3-0.8% with the personal prior | exp. 8 |
-| Whole pipeline v0.4 vs v0.3: log-loss of P(shock within 12 h), median alarm lead time | 0.175 to 0.156, 13.1 h to 14.1 h | exp. 18 |
+| Error of k_rec over skin types I-VI crossed with 20 physiologies each (absolute StO2 is off by up to 4 points) | 3.0% from one test (type VI: 2.7%, was 7.8% before the fit fix), 0.64% with the personal prior | exp. 8, 23 |
 | Coverage of the 80% time-to-shock interval before / after conformal correction | 68.5% / 86.6% | exp. 9 |
+
+### Forecasting the time to shock (v0.6)
+
+![Forecaster v0.6](docs/figures/forecaster_v06.png)
+
+- **A.** The v0.5 forecast was 8-13 h late whenever shock was more than 6 h away. The square-root law it relied on
+  holds only close to the tipping point; further away the slow vascular response limits the recovery rate, and before
+  sepsis starts the patient sits on a plateau. The v0.6 model has both, with their sizes learned from training
+  patients. Scored in real time on 60 test patients: median time-to-shock error 8.0 h to 2.0 h, 80% conformal
+  interval 33 h to 13 h, log-loss of P(shock within 12 h) 0.157 to 0.081, AUROC 0.981 to 0.989.
+- **B.** The personal profile now starts at the third test and is refreshed at the 6th and 10th, so the recovery
+  rate is accurate to about 1% from the third hour instead of the tenth.
+- The alarm settings were chosen on training patients only: 100% of septic test patients alarmed, a median 12.7 h
+  before shock, with false alarms in 3 of 30 stable stays (v0.5 settings: 4 of 30 and 18% of training stays). An
+  optional repeat test 15 min after the first alarm signal brought it to 1 of 30 at 12.1 h.
+- While checking these numbers I found one patient with very dark skin whose recovery rate came out 30% low on every
+  test: the fit stopped in a second, wrong minimum. The fit now also starts from a second point and keeps the better
+  answer, which brings the darkest skin type from 7.8% to 2.7% error on single tests.
 
 ### Honest uncertainty
 
@@ -89,9 +106,10 @@ Other numbers from the simulator:
   logistic regression on ferritin and TNF, bring it to 0.9% and ±0.01. The simple classifier on ferritin and TNF is
   still the best, and it is the one the reader uses.
 - **B.** With a fixed population prior the recovery-rate fit was biased along a likelihood ridge, and its 95%
-  interval covered the true value only 80-86% of the time. The patch measures the same person many times, so v0.4
-  fits the patient's first ten tests jointly and uses the result as a personal prior. On new virtual patients the
-  error drops from 3.6% to 0.7% and the 95% interval covers 95% of the time.
+  interval covered the true value only 80-86% of the time. The patch measures the same person many times, so the
+  monitor fits the patient's own tests jointly (from the third test on, refreshed at the 6th and 10th) and uses the
+  result as a personal prior. On new virtual patients the error drops from 3.6% to 0.7% and the 95% interval covers
+  95% of the time.
 
 ## Hardware
 
@@ -125,8 +143,9 @@ python -m seprx demo --out demo.png
 python hardware/cad/build.py
 ```
 
-- 70 tests cover the physics, the estimators (against closed forms and Monte Carlo), causality of the real-data
-  features, the conformal guarantees, the calibration code, the personal prior, the bench log parser and the demo.
+- 81 tests cover the physics, the estimators (against closed forms and Monte Carlo), causality of the real-data
+  features, the conformal guarantees, the calibration code, the personal prior, the tipping model shapes, the
+  real-time alarm logic, the bench log parser and the demo.
 - GitHub Actions runs lint, the tests on Python 3.10 and 3.12, the CAD build, the firmware simulator and a compile
   check of the Arduino code on every push.
 - Every number above comes from a script in `experiments/` with a fixed seed. Raw outputs are in `docs/results/`.

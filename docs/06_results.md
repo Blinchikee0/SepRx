@@ -137,9 +137,9 @@ remaining 1-2% is a fixed offset per person, not per skin type. (Model with homo
 
 ![demo](figures/demo_screen.png)
 
-A patient drifting towards the fold, v0.4 monitor with the priors from section 21
-(`--priors docs/results/eb_prior.json`): alarm at hour 16, shock at hour 28 (12 h lead time; 9 h with the default
-priors). The endotype is MALS (0.74) and the 90% conformal set contains only MALS. When the set contains both MALS and
+A patient drifting towards the fold, v0.6 monitor with the shipped priors (section 24,
+`--priors docs/results/eb_prior.json`): alarm at hour 17, shock at hour 28 (11 h lead time). The screen also shows the
+calibration status. The endotype is MALS (0.92) and the 90% conformal set contains only MALS. When the set contains both MALS and
 immunoparalysis the screen says "DISCORDANT, do not use for drug choice" instead (tested in
 `test_report_flags_mals_plus_immunoparalysis_as_discordant`).
 
@@ -462,8 +462,8 @@ Probabilities are better calibrated and better ranked, the timing error is half 
 hour earlier. The price is one more false alarm in 30 stable stays (4 instead of 3, 13% of stays, still inside the 20%
 budget), because the learned within-patient spread of the baseline got tighter (s_w 0.072 to 0.066) and the CUSUM is
 correspondingly more sensitive. The v0.3 row reproduces section 14 exactly, which confirms the comparison is like for
-like. `SepRxMonitor` now uses the personal prior by default, and `docs/results/eb_prior.json` holds the v0.4 priors
-(`python -m seprx demo --priors docs/results/eb_prior.json`).
+like. `SepRxMonitor` now uses the personal prior by default. (v0.6: the priors file now holds the v0.6 priors and
+alarm settings of section 24; the v0.5 file is kept as `docs/results/eb_prior_v05.json`.)
 
 ## 22. PhysioNet: four attempts to go past 0.46, and why they did not
 
@@ -489,3 +489,106 @@ among the best entries.
 So 0.46 within a hospital is where this data and this family of models stop. Getting more would need different
 information, not a different model: for example the continuous waveforms in MIMIC-IV, or, as this project argues, an
 active measurement.
+
+# v0.6: forecast shape, real-time scoring, calibration from the third test, the second basin of the fit
+
+## 23. Where the time-to-shock forecast went wrong, and the new tipping model (`exp21_realtime_pipeline.py`)
+
+With the v0.5 priors the median forecast time to shock was late by a roughly constant amount:
+
+| True time to shock | Median signed error of the v0.5 forecast |
+|---|---|
+| 0-6 h | +0.4 h |
+| 6-12 h | +11.0 h |
+| 12-18 h | +12.7 h |
+| 18-24 h | +8.9 h |
+
+The cause was the shape of the model, not the noise (docs/04, section 16.1): the square-root law holds only close to the
+fold, and the patient is on a plateau before the drift starts. The new model adds an onset-to-fold duration D and a
+saturation scale S, learned by empirical Bayes from the same training cohort. The fitted shape weights put D at 12-40
+h and S at 10-40 h; the pure law keeps 10%.
+
+![Forecaster v0.6](figures/forecaster_v06.png)
+
+Everything below is scored in real time (section 24) on the test cohort of exp. 10/18 (30 septic + 30 stable), with
+priors and alarm settings fitted or chosen on the training cohort only:
+
+| Monitor | Log-loss P(shock in 12 h) | Brier | AUROC | Median time-to-shock error (signed) | 80% CQR width / coverage | Sensitivity | Median lead time | False-alarm stays | Tests per day |
+|---|---|---|---|---|---|---|---|---|---|
+| v0.5 priors and settings | 0.157 | 0.046 | 0.981 | 8.0 h (+8.0 h) | 32.9 h / 0.81 | 100% | 15.8 h | 4 of 30 | 23.8 |
+| v0.6 priors, v0.5 alarm settings | 0.082 | 0.024 | 0.989 | 2.0 h (+0.9 h) | 12.9 h / 0.79 | 100% | 15.8 h | 4 of 30 | 23.8 |
+| **v0.6** (priors, schedule 3/6/10, alarm settings from training) | **0.081** | **0.024** | **0.989** | **2.0 h (+0.9 h)** | **12.9 h / 0.80** | 100% | 12.7 h | 3 of 30 | 23.8 |
+| v0.6 with the repeat test before an alarm | 0.080 | 0.023 | 0.989 | 1.9 h (+0.9 h) | 13.1 h / 0.80 | 100% | 12.1 h | 1 of 30 | 24.2 |
+
+- The forecast is now right to about 2 h over the last day before shock, instead of 8 h late, and the conformal
+  interval is 2.5 times narrower at the same coverage. With the CQR margin taken from the training cohort instead of
+  cross-conformal on the test cohort, the 80% interval covers 0.77.
+- The between-test variability the model attributes to physiology falls from 0.078 to 0.053; the rest was misfit.
+- The v0.6 alarm settings trade lead time for false alarms (next section). The v0.5 settings with the new forecaster
+  keep the 15.8 h lead time and the 4 false-alarm stays.
+
+## 24. The monitor in real time: alarms, calibration schedule, repeat test (`exp21_realtime_pipeline.py`)
+
+Earlier pipeline experiments scored series that had already been refitted with the personal prior, so the forecasts at
+hours 8 and 9 had used a prior built from tests 1-10. The monitor and the scoring now work strictly in real time
+(docs/04, section 16.2): every number is what the monitor showed when that test came in. On the v0.5 setup the
+real-time scoring changes the log-loss by less than 0.001, so the old numbers were not flattered by it.
+
+Alarm settings were chosen on the training cohort (60 + 60 patients, 18 combinations): the longest median lead time
+with at most 5% false-alarm stays and at least 95% sensitivity. Part of the grid:
+
+| P(shock in 12 h) threshold | CUSUM budget (7 days) | Repeat test | Sensitivity | Median lead time | False-alarm stays (of 60) |
+|---|---|---|---|---|---|
+| 0.5 | 0.2 | no (v0.5) | 100% | 14.3 h | 11 |
+| 0.5 | 0.2 | yes | 100% | 13.7 h | 4 |
+| 0.7 | 0.05 | **no (picked)** | 100% | 13.4 h | 3 |
+| 0.7 | 0.05 | yes | 100% | 13.0 h | 3 |
+
+- The v0.5 settings raised a false alarm in 18% of stable training stays: the CUSUM budget allows 20% per 7-day stay.
+- The repeat test cuts false alarms where they come from single high tests: with the lenient budget, 11 to 4 of 60
+  stays for 0.6 h of lead time and half an extra occlusion a day. With the strict budget the CUSUM already ignores
+  most single tests, so on the training cohort the repeat test only cost lead time and the rule did not pick it. On the
+  test cohort it would have helped (3 to 1 of 30). It stays an option (`confirm_alarm=True`), off by default, because
+  choosing it on the test cohort would be tuning on the test set.
+- Calibration schedule: the k_rec shown in real time, by test number (test cohort, all tests that passed QC):
+
+| Personal prior | RMSE, tests 1-2 | Tests 3-5 | Tests 6-9 | Tests 10-12 | Median error, tests 3-9 |
+|---|---|---|---|---|---|
+| none | 2.8%, 1.8% | 2.4-3.8% | 1.9-3.2% | 3.1-3.4% | 0.9-1.3% |
+| after 10 tests (v0.5) | 2.8%, 1.8% | 2.4-3.8% | 1.9-3.2% | 2.4%, 0.8%, 0.9% | 0.9-1.3% |
+| at 3, 6 and 10 tests (v0.6) | 2.8%, 1.8% | 1.0-1.3% | 0.7-0.9% | 0.7% | 0.5-0.7% |
+| from 3 tests only, frozen | 2.8%, 1.8% | 1.0-1.3% | 1.0-1.2% | 1.0-1.1% | 0.6-0.8% |
+
+  The personal profile now works from the third hour instead of the tenth. Refreshing it at 6 and 10 tests matters:
+  a prior frozen after 3 tests stays at about 1%. The rise after test 22 in the figure is the same for every prior:
+  those are septic patients within 3 h of shock, where the hyperaemia is gone and a few fits miss (RMSE 5.4% within
+  3 h of shock against 1.0% earlier, median 0.5% in both). The effect on the forecast is small (log-loss 0.082 to 0.081)
+  because the 5% test-to-test physiological variability, not the 1-3% measurement error, dominates the forecaster's
+  noise.
+
+## 25. A second basin in the VOT fit, and skin type crossed with physiology (`exp23_skin_physiology.py`)
+
+The real-time error by test number had a heavy tail: RMSE 4% against a median of 0.5%. It came from one stable patient
+of skin type VI whose k_rec was 30-35% low on every test, with and without the personal prior. The fit had stopped in a
+second basin of the cost surface (short hyperaemia, high S_a). Started from a long hyperaemia, the same data gave a
+lower cost and the true rate (0.0808 against a true 0.0807, instead of 0.0597). On darker skin the observed StO2 scale
+is compressed (slope 0.90 here), which is what moves the arterial ceiling and opens that basin.
+
+`fit_vot` now tries that second start as well and keeps the lower MAP cost (twice the time, about 80 ms). This is not
+the multi-start that section 13 rejected: that one moved S_a under plain least squares; this one moves tau_h and h under
+the MAP objective, where the lower cost is the better answer.
+
+Experiment 8 used one person per skin type. Experiment 23 crosses the six types with 20 people each (random
+physiology, stable, no motion, 10 tests for the personal prior, 6 later tests scored):
+
+| Fit | RMSE, all types | RMSE, type VI | People with mean bias over 5% | Worst person, type VI | 99th percentile of the error |
+|---|---|---|---|---|---|
+| one start, population prior (v0.5) | 4.1% | 7.8% | 5 of 120 (4 of them type VI) | -24% | 17.3% |
+| two starts, population prior (v0.6) | 3.0% | 2.7% | 2 of 120 | -5.4% | 11.5% |
+| one start, personal prior (v0.5) | 0.64% | 0.66% | 0 | +1.3% | 1.6% |
+| two starts, personal prior (v0.6) | 0.64% | 0.66% | 0 | +1.3% | 1.6% |
+
+In this cohort the personal prior already removed the bias, but not in every case: the type VI patient of the exp. 21
+test cohort stayed at -32% with the v0.5 personal prior and is at 0.9% with v0.6. On the 60 test patients of exp. 21
+the RMSE of k_rec after calibration fell from 4.3% to 0.67% (type VI: 10.4% to 0.9%), and in real time it is
+0.7-0.9% from the sixth test on.

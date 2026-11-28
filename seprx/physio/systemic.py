@@ -98,11 +98,20 @@ class SystemicModel:
         return t, Z
 
 
+@dataclass(frozen=True)
+class LinearMu:
+    """mu(t) = mu0 for t < onset, then decreases linearly with `rate_per_h` (picklable, unlike a closure)."""
+    mu0: float
+    rate_per_h: float
+    onset_h: float = 0.0
+
+    def __call__(self, t: float) -> float:
+        return self.mu0 - self.rate_per_h * max(0.0, t - self.onset_h)
+
+
 def linear_mu(mu0: float, rate_per_h: float, onset_h: float = 0.0) -> Callable[[float], float]:
     """mu(t) = mu0 for t < onset, then decreases linearly with `rate_per_h`."""
-    def f(t: float) -> float:
-        return mu0 - rate_per_h * max(0.0, t - onset_h)
-    return f
+    return LinearMu(float(mu0), float(rate_per_h), float(onset_h))
 
 
 def fold_time(mu0: float, rate_per_h: float, onset_h: float = 0.0) -> float:

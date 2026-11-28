@@ -50,13 +50,13 @@ sequenceDiagram
 | Raw signals | `firmware/bench_esp32` | cuff pressure at 100 Hz, NIRS frames at ~10 Hz (dark/760/850 x 2 detectors), motion, ECG | CSV over USB or BLE |
 | Optics | `seprx/physio/nirs.py` | SRS gives StO2, MBLL gives dHbO2/dHHb | StO2(t) |
 | QC | `seprx/signal/vot.py` | motion, complete occlusion, stable baseline, fit quality | pass/fail with reasons |
-| Model fit | `seprx/signal/vot.py` | exact ODE solution, MAP fit with a personal prior after the first 10 tests, Laplace or bootstrap SE | k_rec, SE, tau_rec, m, h, tau_h |
+| Model fit | `seprx/signal/vot.py` | exact ODE solution, MAP fit with a personal prior refreshed at 3, 6 and 10 tests, Laplace or bootstrap SE | k_rec, SE, tau_rec, m, h, tau_h |
 | Model check | `seprx/koopman`, `pipeline` | DMD on data vs DMD on bootstrap replicates of the fit | z score, "lower confidence" flag |
-| Alarm | `seprx/ews/cusum.py` | self-starting CUSUM with a false-alarm budget | alarm yes/no |
-| Forecast | `seprx/ews/tipping.py` | square-root law: P(shock within 6/12/24 h), time quantiles | probabilities, intervals |
+| Alarm | `seprx/ews/cusum.py`, `pipeline` | self-starting CUSUM with a false-alarm budget, or the forecast over its threshold; optional repeat test 15 min later before the alarm is raised | alarm yes/no, repeat test request |
+| Forecast | `seprx/ews/tipping.py` | square-root law near the fold, saturating far from it, plateau before onset: P(shock within 6/12/24 h), time quantiles | probabilities, intervals |
 | Scheduling | `seprx/ews/adaptive.py` | expected information gain, is the next occlusion worth it | yes/no with reason |
 | Endotype | `seprx/endotype`, `seprx/ml` | ferritin + TNF kinetics + cells | 3 probabilities + conformal set |
-| Screen | `seprx/pipeline/closed_loop.py` | summary | text or figure |
+| Screen | `seprx/pipeline/closed_loop.py` | summary, including the calibration status (population or personal profile) | text or figure |
 
 ## Three independent safety layers for the occlusion
 
