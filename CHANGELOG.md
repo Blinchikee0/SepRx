@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.6.1: fewer false alarms, an honest interval, a hedge between the two hypotheses
+
+Three weak points of 0.6.0, each with a rule written into exp. 24 before it ran (docs/06, section 29).
+- Stricter alarm rule chosen on the training patients (at most 2 of 60 false-alarm stays): threshold 0.5, CUSUM
+  budget 0.05. False-alarm stays 3 to 0 of 30 on the test cohort and 6 to 1 of 60 on a fresh cohort no version had
+  seen, sensitivity still 100%, about 1.5 h less lead time.
+- The time-to-shock interval takes its conformal margin from a separate calibration cohort (120 septic patients)
+  instead of the training patients: 80% interval coverage 0.74 to 0.82 (test), 0.67 to 0.74 (fresh), 0.37 to 0.75
+  (H_level).
+- The priors are fitted on a mixed cohort (two H_dyn septic patients for every H_level one), and the share of the
+  straight-decline shape is learned (29%). Under H_level the log-loss falls from 0.67 to 0.44 and the timing error
+  from 3.3 h to 2.8 h. The price is a less sharp forecast for H_dyn patients: timing error 2.4-2.7 h to 3.0-4.0 h,
+  interval about twice as wide.
+- `docs/results/eb_prior.json` holds 0.6.1; 0.6.0 is kept as `eb_prior_v060.json`.
+- On the seven altered simulators of exp. 22, 0.6.1 beats 0.5 in log-loss and timing on all seven (0.6.0 was worse
+  than 0.5 under H_level). Virtual trial with the shipped priors: 100% sensitivity, 13.5 h, 0 of 40 false-alarm
+  stays (0.6.0: 3 of 40); adaptive scheduling 11.4 occlusions a day, 9.5 h, no false alarms.
+- 85 tests: a mixed training cohort learns the share of the straight-decline shape.
+
 ## 0.6.0: a forecast that knows where the square-root law holds, calibration from the third test, a fit fix for dark skin
 
 Forecast

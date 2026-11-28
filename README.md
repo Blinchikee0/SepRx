@@ -73,28 +73,28 @@ Other numbers from the simulator:
 
 | Result | Value | Where |
 |---|---|---|
-| Occlusions needed per day with Bayesian adaptive scheduling, without missing a patient (lead time kept) | 9.0 instead of 24 (5.8 h); 11.8 with the v0.6 forecaster (10.6 h) | exp. 7 |
+| Occlusions needed per day with Bayesian adaptive scheduling, without missing a patient (lead time kept) | 9.0 instead of 24 (5.8 h); 11.4 with the v0.6.1 forecaster (9.5 h) | exp. 7 |
 | TNF sensor affinity needed for a 30 min assay | K_d of 10 pM or better | exp. 4 |
 | Recovery rate read out by a neural SDE without labels: with 4 times the training data every seed works (worst +0.63), ensemble of the 3 best by validation ELBO | Spearman 0.91 (was 0.77-0.86, with single seeds failing) | exp. 15, 15b |
 | Error of k_rec over skin types I-VI crossed with 20 physiologies each (absolute StO2 is off by up to 4 points) | 3.0% from one test (type VI: 2.7%, was 7.8% before the fit fix), 0.64% with the personal prior | exp. 8, 23 |
 | Coverage of the 80% time-to-shock interval before / after conformal correction | 68.5% / 86.6% | exp. 9 |
 
-### Forecasting the time to shock (v0.6)
+### Forecasting the time to shock (v0.6.1)
 
 ![Forecaster v0.6](docs/figures/forecaster_v06.png)
 
 - **A.** The v0.5 forecast was 8-13 h late whenever shock was more than 6 h away. The square-root law it relied on
   holds only close to the tipping point; further away the slow vascular response limits the recovery rate, and before
-  sepsis starts the patient sits on a plateau. The v0.6 model has both, with their sizes learned from training
-  patients. Scored in real time on 60 test patients: median time-to-shock error 8.0 h to 2.4 h, 80% conformal
-  interval 33 h to 14 h, log-loss of P(shock within 12 h) 0.157 to 0.088, AUROC 0.981 to 0.988. Two guards keep it
-  honest when the patients do not follow the model: a straight-decline shape keeps 20% of the prior, and each
-  patient's own test-to-test noise widens the forecast if it is larger than expected.
+  sepsis starts the patient sits on a plateau. The new model has both, with their sizes learned from training
+  patients, plus a straight decline for the case that the critical-slowing hypothesis is wrong. Scored in real time:
+  median time-to-shock error 8-10 h to 3-4 h, AUROC of P(shock within 12 h) 0.98 to 0.99. v0.6.0 was sharper
+  (2.4-2.7 h) on patients that follow the square-root law, but overconfident when they do not: v0.6.1 learns from a
+  mix of both kinds of patients and keeps its 80% interval honest under both (0.74-0.82 coverage, v0.6.0 0.37-0.74).
 - **B.** The personal profile now starts at the third test and is refreshed at the 6th and 10th, so the recovery
   rate is accurate to about 1% from the third hour instead of the tenth.
-- The alarm settings were chosen on training patients only: 100% of septic test patients alarmed, a median 12.7 h
-  before shock, with false alarms in 3 of 30 stable stays (v0.5 settings: 4 of 30 and 18% of training stays). An
-  optional repeat test 15 min after the first alarm signal brought it to 2 of 30 at 12.1 h.
+- Alarm settings chosen on training patients with a rule fixed in advance (at most 2 false alarms in 60 stable
+  stays): every septic patient alarmed, a median 9.5-11 h before shock, and false alarms in 0 of 30 and 1 of 60
+  stable stays on two test cohorts (v0.6.0: 3 of 30 and 6 of 60; v0.5: 4 of 30 and 11 of 60).
 - While checking these numbers I found one patient with very dark skin whose recovery rate came out 30% low on every
   test: the fit stopped in a second, wrong minimum. The fit now also starts from a second point and keeps the better
   answer, which brings the darkest skin type from 7.8% to 2.7% error on single tests.
@@ -145,7 +145,7 @@ python -m seprx demo --out demo.png
 python hardware/cad/build.py
 ```
 
-- 84 tests cover the physics, the estimators (against closed forms and Monte Carlo), causality of the real-data
+- 85 tests cover the physics, the estimators (against closed forms and Monte Carlo), causality of the real-data
   features, the conformal guarantees, the calibration code, the personal prior, the tipping model shapes, the
   real-time alarm logic, the bench log parser and the demo.
 - GitHub Actions runs lint, the tests on Python 3.10 and 3.12, the CAD build, the firmware simulator and a compile

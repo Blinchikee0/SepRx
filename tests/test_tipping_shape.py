@@ -105,3 +105,15 @@ def test_linear_mass_sets_the_prior_share_of_the_straight_decline():
     pr = fit_tipping_prior(train, tune_p=False, onset_h=onset, sat_h=sat, linear_mass=0.2)
     w = np.array(pr.shape_w).reshape(len(onset), len(sat))
     assert np.isclose(w[:, 2].sum(), 0.2) and np.isclose(w.sum(), 1.0)
+
+
+def test_mixed_training_cohort_learns_the_straight_decline_share():
+    rng = np.random.default_rng(5)
+    train = [_series(rng, float(rng.uniform(28, 40)), 18.0, 20.0) for _ in range(10)]
+    train += [_series(rng, float(rng.uniform(28, 40)), 27.0, -1.0) for _ in range(10)]
+    train += [TrainSeries(np.arange(72.0), 0.05 * (1 + 0.03 * rng.standard_normal(72)), np.full(72, 0.01),
+                          np.inf) for _ in range(8)]
+    onset, sat = (12.0, 18.0, 27.0, 1e4), (0.0, 20.0, -1.0)
+    pr = fit_tipping_prior(train, tune_p=False, onset_h=onset, sat_h=sat)
+    w = np.array(pr.shape_w).reshape(len(onset), len(sat))
+    assert 0.3 < w[:, 2].sum() < 0.7

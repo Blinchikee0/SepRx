@@ -66,8 +66,8 @@ def _wls_many(y, w, G):
 # (0 = pure square-root law, -1 = straight decline, the H_level shape)
 ONSET_GRID_H = (8.0, 12.0, 18.0, 27.0, 40.0, 60.0, 90.0, 1e4)
 SAT_GRID_H = (0.0, 5.0, 10.0, 20.0, 40.0, 80.0, -1.0)
-# prior mass kept on the straight-decline shapes: the training cohort comes from one hypothesis and cannot say which one
-# holds in patients (exp. 22 shows the trade-off for 0.1-0.3)
+# prior mass kept on the straight-decline shapes when the training cohort comes from one hypothesis only (v0.6.0;
+# exp. 22 shows the trade-off for 0.1-0.3). Since v0.6.1 the cohort mixes both hypotheses and the share is learned.
 LINEAR_MASS = 0.2
 # per-patient noise: the population sigma_phys counts as this many tests (TippingPrior.noise_n0)
 NOISE_N0 = 10.0

@@ -157,18 +157,25 @@ def calibration():
 
 
 def forecaster():
-    """Time-to-shock forecast of the v0.5 and v0.6 monitors in real time (exp. 21), and k_rec error by test."""
+    """Time-to-shock forecast of the v0.5 and current monitors in real time (exp. 24, else 21), k_rec error by test."""
     import pickle
     e21 = load("exp21_realtime_pipeline.json")
-    cache = ROOT / "benchmarks" / ".cache" / "exp21_test_rows.pkl"
-    if not (e21 and cache.exists()):
+    c24 = ROOT / "benchmarks" / ".cache" / "exp24_rows.pkl"
+    c21 = ROOT / "benchmarks" / ".cache" / "exp21_test_rows.pkl"
+    if c24.exists():
+        data, key = pickle.load(open(c24, "rb"))["test_seed21"], "v0.6.1"
+    elif c21.exists():
+        data, key = pickle.load(open(c21, "rb")), "v0.6"
+    else:
+        return
+    if not e21:
         return
     curves = {"v0.5": [], "v0.6": []}
-    for septic, shock, rows in pickle.load(open(cache, "rb")):
+    for septic, shock, rows in data:
         if not septic:
             continue
         for tag in curves:
-            for th, _, _, med, *_ in rows[tag]:
+            for th, _, _, med, *_ in rows["v0.5" if tag == "v0.5" else key]:
                 if np.isfinite(med) and th >= 8 and shock - th <= 24:
                     curves[tag].append((shock - th, med))
     curves = {k: np.array(v) for k, v in curves.items()}
@@ -185,7 +192,7 @@ def forecaster():
                 lo.append(np.percentile(c[m, 1], 25))
                 hi.append(np.percentile(c[m, 1], 75))
         err = np.median(np.abs(c[:, 1] - c[:, 0]))
-        a.plot(mids, med, "o-", color=col, label=f"{tag} priors (median error {err:.1f} h)")
+        a.plot(mids, med, "o-", color=col, label=f"{tag if tag == 'v0.5' else key} priors (median error {err:.1f} h)")
         a.fill_between(mids, lo, hi, color=col, alpha=0.2, lw=0)
     a.plot([0, 24], [0, 24], color="k", lw=1, ls="--")
     a.text(17.5, 19.5, "perfect", fontsize=9, rotation=31)

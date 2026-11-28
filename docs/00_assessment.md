@@ -49,8 +49,9 @@ Added in this repository (not in the report):
 11. A personal prior from the patient's own first tests, which makes the recovery-rate estimate five times more
     accurate and its intervals honest (v0.4-v0.5); since v0.6 it starts at the third test.
 12. A tipping model that knows where the square-root law holds: a plateau before the drift starts and saturation far
-    from the fold, with both sizes learned by empirical Bayes (v0.6). The time-to-shock forecast error falls from 8 h
-    to 2.4 h (experiment 21).
+    from the fold, with both sizes learned by empirical Bayes, and trained on a mix of patients from both hypotheses
+    (v0.6.1). The time-to-shock forecast error falls from 8-10 h to 3-4 h, and false alarms from 4 of 30 to 0 of 30
+    stable stays (experiments 21 and 24).
 7. A self-starting CUSUM with a false alarm budget calibrated by the Brook-Evans method.
 8. A model-data consistency check using a parametric bootstrap of DMD (guards against out-of-distribution data).
 9. Oscillometry on the same cuff (so "SBP + 30" needs no external BP monitor) and a QC check for incomplete occlusion.

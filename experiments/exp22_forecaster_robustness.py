@@ -12,7 +12,8 @@ Both prior sets were fitted on the default simulator (training seed 1001). Here 
     level_hypothesis   H_level: recovery rate falls linearly with severity, no square-root shape at all
 
 Tests are fitted as the monitor does (personal prior after 10 valid tests); the alarm rule is the v0.5 one for
-every prior set, so only the forecaster differs. Arms: v0.5 priors, v0.6 priors, v0.6 without its two guards
+every prior set, so only the forecaster differs. Arms: v0.5 priors, the shipped priors (v0.6.1 since exp. 24),
+the v0.6.0 priors, the shipped priors without their two guards
 (per-patient noise off, no prior mass on the straight decline), and on the default and H_level cohorts the v0.6
 priors with 10% and 30% of the mass on the straight decline instead of 20%.
 
@@ -103,12 +104,16 @@ def main(workers=8, n=30):
     tip5, base5 = load_priors(OUT / "eb_prior_v05.json")
     timing5 = TippingPrior(**json.load(open(OUT / "eb_prior_v05.json"))["timing_prior"])
     tip6, base6 = load_priors(OUT / "eb_prior.json")
+    v060 = OUT / "eb_prior_v060.json"
+    tip60, base60 = load_priors(v060) if v060.exists() else (None, None)
     no_guards = dataclasses.replace(with_linear_share(tip6, 0.0), noise_n0=0.0)
     for v in VARIANTS:
         _cohort_fits(v, n, workers)
     jobs = []
     for v in VARIANTS:
         arms = {"v0.5": (tip5, base5, timing5), "v0.6": (tip6, base6, None), "v0.6_no_guards": (no_guards, base6, None)}
+        if tip60 is not None:
+            arms["v0.6.0"] = (tip60, base60, None)
         if v in ("default", "level_hypothesis"):
             for share in (0.1, 0.3):
                 arms[f"v0.6_linear_share_{share}"] = (with_linear_share(tip6, share), base6, None)

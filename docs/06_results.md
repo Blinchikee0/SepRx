@@ -5,18 +5,18 @@ Every experiment can be reproduced with the scripts in `experiments/` (fixed see
 the logic and the methods, not clinical performance. The sections are in the order the work was done; the table below
 gives the current numbers.
 
-## Current numbers at a glance (v0.6)
+## Current numbers at a glance (v0.6.1)
 
 | What | Number | Section |
 |---|---|---|
 | Recovery-rate error / 95% interval coverage, personal prior (population prior: 2.6%, 3.6% before the v0.6 fit fix) | 0.7% / 0.95 | 18, 25 |
-| Virtual trial: sensitivity, median lead time, false alarms in 40 stable stays; default / shipped v0.6 priors | 100%, 11.5 h, 0 / 100%, 15.3 h, 3 | 2, 28 |
+| Virtual trial: sensitivity, median lead time, false alarms in 40 stable stays; default / shipped v0.6.1 priors | 100%, 11.5 h, 0 / 100%, 13.5 h, 0 | 2, 28, 29 |
 | Bayes factor, median log BF under H_dyn / H_level | +22.4 / -5.0 | 2 |
-| P(shock within 12 h), scored in real time: log-loss, AUROC | 0.088, 0.988 (v0.5: 0.157, 0.981) | 23 |
-| Median time-to-shock error, 80% conformal interval width | 2.4 h, 14 h (v0.5: 8.0 h, 33 h) | 23 |
-| Alarm on test patients, settings chosen on training patients: sensitivity, median lead time, false-alarm stays | 100%, 12.7 h, 3 of 30 (2 of 30 with the repeat test) | 24 |
+| P(shock within 12 h), scored in real time: log-loss, AUROC | 0.094, 0.989 (v0.6.0: 0.088, 0.988; v0.5: 0.157, 0.981) | 23, 29 |
+| Median time-to-shock error; 80% interval width and coverage on three cohorts | 3.0-4.0 h; 23-24 h, 0.74-0.82 (v0.6.0: 2.4-2.7 h, 12-13 h, 0.37-0.74; v0.5: 8-10 h, 33 h) | 23, 29 |
+| Alarm, settings chosen on training patients: sensitivity, median lead time, false-alarm stays (test / fresh cohort) | 100%, 10.9 / 9.5 h, 0 of 30 / 1 of 60 (v0.6.0: 3 of 30 / 6 of 60) | 24, 29 |
 | Recovery-rate error shown in real time, tests 3-5 / from test 6 | 1.0-1.3% / 0.7-0.9% (v0.5: 2-4% until test 10) | 24 |
-| Occlusions per day with adaptive scheduling, sensitivity, median lead time; default / shipped v0.6 priors | 9.0, 100%, 5.8 h / 11.8, 100%, 10.6 h (instead of 24 a day) | 7, 28 |
+| Occlusions per day with adaptive scheduling, sensitivity, median lead time; default / shipped v0.6.1 priors | 9.0, 100%, 5.8 h / 11.4, 100%, 9.5 h (instead of 24 a day) | 7, 28, 29 |
 | k_rec across skin types I-VI: bias for one person per type; single-test error on type VI over 20 physiologies | within 2%; 2.7% (v0.5 fit: 7.8%) | 8, 25 |
 | Endotype, ferritin + TNF classifier: balanced accuracy, AUROC, discordant sets | 0.926, 0.983, 0.2% | 5 |
 | TNF sensor needed for a 30 min assay | K_d of 10 pM or better | 4 |
@@ -675,3 +675,79 @@ settings of section 24. Same patients and seeds as before.
 - Adaptive scheduling gains most from the new forecaster: with it the schedule keeps 10.6 h of lead time instead of
   5.8 h, at 11.8 occlusions a day instead of 9.0. A sharper forecast tells the scheduler more precisely when the
   next test is worth taking.
+
+# v0.6.1: fixing three weak points of v0.6
+
+## 29. Mixed training cohort, a separate calibration cohort, a stricter alarm rule (`exp24_v061_fixes.py`)
+
+Three weak points of v0.6 had fixes that could be stated in advance, and the rules were written into the
+experiment before it ran:
+
+1. **Mixed training cohort.** The priors are fitted on 60 septic H_dyn, 30 septic H_level and 60 stable patients
+   (two to one for the working hypothesis). The straight-decline shape then gets its share from the data: 29%, against
+   the hand-set 20% of v0.6.0. Cross-validation picked wider priors (kappa 2.0 instead of 1.0).
+2. **A calibration cohort of its own** for the time-to-shock interval (80 H_dyn + 40 H_level septic patients,
+   2,545 scored hours). In v0.6.0 the conformal margin came from the patients the priors had been fitted to, which
+   makes it too small. New margin: 1.45 h.
+3. **A stricter alarm rule**: at most 2 false-alarm stays of the 60 stable training stays (3.3%), at least 95%
+   sensitivity, then the longest median lead time. Grid: threshold 0.5 / 0.7 / 0.9, CUSUM budget 0.05 / 0.02 /
+   0.01, repeat test off / on. Picked: threshold 0.5, budget 0.05, no repeat test (training: 100% sensitivity,
+   15.1 h lead time, 2 of 60 false-alarm stays).
+
+Evaluation in real time on three cohorts: the test cohort used since exp. 10 (seed 21), a fresh cohort that no
+version had seen (seed 31, 30 septic + 60 stable) and an H_level cohort (seed 41, 30 septic).
+
+| Cohort | Monitor | Log-loss | AUROC | Time-to-shock error (signed) | 80% interval: coverage / width with the shipped margin | Sensitivity | Median lead time | False-alarm stays |
+|---|---|---|---|---|---|---|---|---|
+| test, seed 21 | v0.5 | 0.157 | 0.981 | 8.0 h (+8.0) | - | 100% | 15.8 h | 4 of 30 |
+| test, seed 21 | v0.6.0 | 0.088 | 0.988 | 2.4 h (+1.3) | 0.74 / 12.0 h | 100% | 12.7 h | 3 of 30 |
+| test, seed 21 | **v0.6.1** | 0.094 | 0.989 | 3.0 h (+2.3) | **0.82** / 23.4 h | 100% | 10.9 h | **0 of 30** |
+| fresh, seed 31 | v0.5 | 0.110 | 0.976 | 10.3 h (+10.3) | - | 100% | 11.6 h | 11 of 60 |
+| fresh, seed 31 | v0.6.0 | 0.064 | 0.982 | 2.7 h (+2.5) | 0.67 / 13.1 h | 100% | 10.9 h | 6 of 60 |
+| fresh, seed 31 | **v0.6.1** | 0.068 | 0.984 | 4.0 h (+4.0) | **0.74** / 24.2 h | 100% | 9.5 h | **1 of 60** |
+| H_level, seed 41 | v0.5 | 0.610 | 0.917 | 8.5 h (-7.7) | - | 100% | 21.6 h | - |
+| H_level, seed 41 | v0.6.0 | 0.670 | 0.976 | 3.3 h (-2.4) | 0.37 / 6.0 h | 100% | 20.8 h | - |
+| H_level, seed 41 | **v0.6.1** | **0.444** | 0.973 | **2.8 h (-1.9)** | **0.75** / 9.8 h | 100% | 19.8 h | - |
+
+(The H_level cohort has septic patients only, so its log-loss is not comparable with the other two.)
+
+What each fix did:
+
+- **False alarms**, the clearest result: 3 to 0 of 30 on the test cohort and 6 to 1 of 60 on the fresh one, with every
+  septic patient still alarmed. The cost is about 1.5 h of lead time. The repeat test changed nothing here (same
+  false alarms, 0.3 h less lead time), so it stays off.
+- **The interval**: coverage rises from 0.37-0.74 to 0.74-0.82. Under H_level the v0.6.0 interval was badly
+  overconfident (37% instead of 80%). It is still a few points short of 80% on two cohorts: the conformal guarantee
+  holds for the mixed population the margin was computed on, not for each kind of patient separately, and the
+  forecast now leans late for H_dyn patients (+2 to +4 h) and early for H_level ones (-2 h).
+- **H_level**: log-loss 0.67 to 0.44 and the best timing of the three versions.
+- **The price**: the hedge between the two hypotheses makes the forecast for H_dyn patients less sharp. The timing
+  error goes from 2.4-2.7 h to 3.0-4.0 h and the interval from 12-13 h to 23-24 h. It is still two to three times
+  better than v0.5, but it is a real cost, paid for not knowing which mechanism patients follow. Phase 3 data will
+  settle it: if the Bayes factor favours H_dyn, the training mix can go back towards H_dyn and the sharper v0.6.0
+  forecast returns.
+
+`docs/results/eb_prior.json` now holds v0.6.1; v0.6.0 is kept as `eb_prior_v060.json`.
+
+The same v0.6.1 priors on the seven altered simulators of section 26 (exp. 22, v0.5 alarm rule for every arm) and in
+the reruns of section 28:
+
+| Simulator | Log-loss v0.5 / v0.6.0 / **v0.6.1** | Time-to-shock error v0.5 / v0.6.0 / **v0.6.1** |
+|---|---|---|
+| training configuration | 0.142 / 0.090 / **0.097** | 7.3 / 2.7 / **3.0 h** |
+| vascular follower 2x slower | 0.173 / 0.097 / **0.108** | 10.2 / 3.1 / **3.9 h** |
+| vascular follower 2x faster | 0.095 / 0.100 / **0.092** | 2.5 / 1.9 / **2.1 h** |
+| coupling c = 1.0 | 0.094 / 0.083 / **0.079** | 3.0 / 2.0 / **2.1 h** |
+| drift 2x faster | 0.256 / 0.215 / **0.224** | 12.2 / 5.4 / **6.9 h** |
+| test-to-test noise doubled | 0.155 / 0.140 / **0.143** | 5.3 / 3.3 / **4.3 h** |
+| H_level | 0.169 / 0.231 / **0.163** | 7.0 / 5.2 / **4.5 h** |
+
+v0.6.1 beats v0.5 in log-loss and in timing on all seven, including H_level, where v0.6.0 was worse than v0.5.
+Against v0.6.0 it trades about 0.01 of log-loss and 0.3-1.5 h of timing on the H_dyn variants for H_level.
+
+| Experiment | Monitor | Occlusions per day (stable) | Sensitivity | Median lead time | False-alarm stays |
+|---|---|---|---|---|---|
+| virtual trial, 40 + 40 | v0.6.0 priors | 24 | 100% | 15.3 h | 3 of 40 |
+| virtual trial, 40 + 40 | **v0.6.1 priors** | 24 | 100% | 13.5 h (IQR 9.3-20.2) | **0 of 40** |
+| adaptive scheduling, 20 + 20 | v0.6.1 priors, hourly | 24.3 | 100% | 11.5 h | 1 of 20 |
+| adaptive scheduling, 20 + 20 | v0.6.1 priors, adaptive | 11.4 (8.7) | 100% | 9.5 h | 0 of 20 |

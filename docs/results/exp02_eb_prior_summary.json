@@ -1,13 +1,13 @@
 {
  "n_per_arm": 40,
  "sensitivity_alarm_before_shock": 1.0,
- "lead_time_h_median": 15.266666666666666,
+ "lead_time_h_median": 13.491666666666664,
  "lead_time_h_IQR": [
-  10.729166666666668,
-  22.25
+  9.274999999999999,
+  20.166666666666668
  ],
- "false_alarm_stays_fraction": 0.075,
- "false_alarms_per_patient_day": 0.025,
+ "false_alarm_stays_fraction": 0.0,
+ "false_alarms_per_patient_day": 0.0,
  "logBF_dynamic_median": 22.39666696924201,
  "logBF_level_median": -5.000271475420909,
  "power_logBF>1_under_dynamic": 1.0,
