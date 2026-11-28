@@ -26,7 +26,7 @@ This is not a medical device. Nothing here has been tested on patients. Read the
 ![Demo of the monitoring loop](docs/figures/demo_screen.png)
 
 A simulated patient drifting towards shock. The recovery time (left) starts to climb, the forecaster (middle) raises
-the probability of tipping, and the alarm fires at hour 17, 11 hours before shock. The blood test (right) gives MALS
+the probability of tipping, and the alarm fires at hour 18, 10 hours before shock. The blood test (right) gives MALS
 with probability 0.92, and the 90% conformal set holds only MALS. Had it held both MALS and immunoparalysis, the
 screen would say "DISCORDANT, do not use for drug choice". Reproduce it with
 `python -m seprx demo --out demo.png --priors docs/results/eb_prior.json`.

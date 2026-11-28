@@ -142,7 +142,7 @@ remaining 1-2% is a fixed offset per person, not per skin type. (Model with homo
 ![demo](figures/demo_screen.png)
 
 A patient drifting towards the fold, v0.6 monitor with the shipped priors (section 24,
-`--priors docs/results/eb_prior.json`): alarm at hour 17, shock at hour 28 (11 h lead time). The screen also shows the
+`--priors docs/results/eb_prior.json`): alarm at hour 18, shock at hour 28 (10 h lead time). The screen also shows the
 calibration status. The endotype is MALS (0.92) and the 90% conformal set contains only MALS. When the set contains both MALS and
 immunoparalysis the screen says "DISCORDANT, do not use for drug choice" instead (tested in
 `test_report_flags_mals_plus_immunoparalysis_as_discordant`).
