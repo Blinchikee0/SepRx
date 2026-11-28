@@ -8,8 +8,8 @@ Cohorts: training seed 1001 (60 septic + 60 stable) and test seed 21 (30 + 30), 
 hourly records as exp10 and exp18. A repeat test, when the monitor asks for one, is taken 15 min after the
 hourly test and drawn with its own random stream, so the hourly records stay identical across arms.
 
-1. v0.6 priors: the shape-aware tipping model (onset plateau, saturating square-root law) fitted by empirical
-   Bayes on the training cohort.
+1. v0.6 priors: the shape-aware tipping model (onset plateau, saturating square-root law, a straight decline with
+   20% of the prior, per-patient noise level) fitted by empirical Bayes on the training cohort.
 2. Alarm settings (alarm_p, CUSUM false-alarm budget, repeat-test confirmation) chosen on the TRAINING cohort:
    the longest median lead time with at most 5 % false-alarm stays and sensitivity of at least 95 %.
 3. Test cohort, once: v0.5 priors and settings vs v0.6, and the calibration schedules (personal prior after
@@ -37,8 +37,8 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "experiments"))
 from seprx.conformal.regression import CQR  # noqa: E402
 from seprx.ews.cusum import BaselineCUSUM, BaselinePrior  # noqa: E402
-from seprx.ews.empirical_bayes import (ONSET_GRID_H, SAT_GRID_H, fit_baseline_prior, fit_tipping_prior,  # noqa: E402
-                                       load_priors, simulate_training_series)
+from seprx.ews.empirical_bayes import (LINEAR_MASS, NOISE_N0, ONSET_GRID_H, SAT_GRID_H,  # noqa: E402
+                                       fit_baseline_prior, fit_tipping_prior, load_priors, simulate_training_series)
 from seprx.ews.tipping import TippingForecaster, TippingPrior  # noqa: E402
 from seprx.physio.patient import random_patient  # noqa: E402
 
@@ -220,7 +220,8 @@ def main(workers=8, test_only=False):
         print(f"training series ready in {time.time() - t0:.0f}s", flush=True)
         t0 = time.time()
         base6 = fit_baseline_prior(train_series)
-        tip6, cv = fit_tipping_prior(train_series, return_cv=True, onset_h=ONSET_GRID_H, sat_h=SAT_GRID_H)
+        tip6, cv = fit_tipping_prior(train_series, base=TippingPrior(noise_n0=NOISE_N0), return_cv=True,
+                                     onset_h=ONSET_GRID_H, sat_h=SAT_GRID_H, linear_mass=LINEAR_MASS)
         print(f"v0.6 priors fitted in {time.time() - t0:.0f}s (p_no_tip {cv['best_p']}, kappa {cv['best_kappa']})",
               flush=True)
 

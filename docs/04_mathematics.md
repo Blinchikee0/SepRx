@@ -398,7 +398,8 @@ so the square-root hypothesis is nested in the new one and the Bayes factor of s
 
 For fixed $(t_c,D,S)$ the model $r=a+b\,g$ is still linear in $(a,b)$, so the marginal likelihood of section 6 holds
 for every point of a grid: event time on a 15 min grid times $D\in\{8,12,18,27,40,60,90,\infty\}$ h times
-$S\in\{0,5,10,20,40,80\}$ h. The posterior over the event time sums over the 48 shapes with prior weights $w_{D,S}$:
+$S\in\{0,5,10,20,40,80\}$ h, plus the straight decline of section 16.1a. The posterior over the event time sums over
+the 56 shapes with prior weights $w_{D,S}$:
 
 $$
 p(t_c\mid r)\ \propto\ \sum_{D,S} w_{D,S}\; p(r\mid t_c,D,S),
@@ -407,9 +408,29 @@ $$
 all in one vectorised call. Empirical Bayes (section 13.2) gets one more step: at the pooled fold-to-shock delay,
 every septic training series picks the $(D,S)$ with the smallest weighted residual, and $w_{D,S}$ is the share of
 picks plus a pseudo-count of 0.5 per cell. The fitted weights sit at $D$ = 12-40 h and $S$ = 10-40 h; the pure law
-($S=0$) keeps 10% and "no plateau" only the pseudo-count. The between-test variability $\sigma_{\text{phys}}$
+($S=0$) keeps 8%, "no plateau" only the pseudo-count, and the straight decline of section 16.1a a fixed 20%. The between-test variability $\sigma_{\text{phys}}$
 re-estimated under the new shape drops from 0.078 to 0.053: about a third of what looked like physiological noise was
 misfit of the old shape.
+
+### 16.1a. Two guards against a wrong model
+
+Fitted to patients from one simulator, the shape model was overconfident when the data came from somewhere else
+(exp. 22): with twice the test-to-test noise its log-loss rose from 0.155 to 0.201, and under H_level (no square root at
+all) from 0.17 to 0.58. Two additions fix most of that:
+
+1. A straight decline as one more shape, $g=x/\sqrt{D}$ with $x=\min(	au,D)_+$, scaled to the same plateau $\sqrt D$
+   so that one prior on $b$ fits every shape. The training cohort comes from H_dyn and never picks it, so it is given a
+   fixed 20% of the prior mass: that is the share the forecaster keeps for the alternative hypothesis, a judgment
+   call shown with its trade-off in docs/06, section 26.
+2. A per-patient noise level. With second differences $d_i=r_{i+1}-2r_i+r_{i-1}$, which remove a local linear trend,
+   and the median, so that the steep hours just before a fold do not count as noise,
+
+   $$\hat s^2=rac{\mathrm{median}(d_i^2)}{0.4549\cdot 6}-\overline{v_{	ext{meas}}},\qquad
+   \sigma^2_{	ext{patient}}=rac{n_0\,\sigma_{	ext{phys}}^2+m\,\hat s^2}{n_0+m},$$
+
+   where $m$ is the number of second differences and $n_0=10$: the population value counts as ten tests. For white
+   noise $\mathrm{Var}(d)=6s^2$ and the median of a squared standard normal is 0.4549. A patient as noisy as the
+   training cohort keeps $\sigma_{	ext{phys}}$; a noisier one gets a wider likelihood and less confident forecasts.
 
 ### 16.2. Scoring the monitor in real time (`experiments/exp21_realtime_pipeline.py`)
 
@@ -428,12 +449,13 @@ into it.
 
 ### 16.4. A repeat test before an alarm
 
-The test-to-test variability of $\log\tau_{rec}$ is about 6.5%, and the CUSUM is calibrated for a 20% chance of one false
-alarm in a 7-day stay. Most false alarms are one test that happens to be high, which is something an active probe can
-check: when the alarm condition is first met, the monitor asks for a repeat test 15 min later and decides on it.
+The test-to-test variability of $\log\tau_{rec}$ is about 6.5%, and the default CUSUM is calibrated for a 20% chance of
+one false alarm in a 7-day stay (the shipped v0.6 settings use 5%). Many false alarms are one test that happens to be
+high, which is something an active probe can check: when the alarm condition is first met, the monitor asks for a
+repeat test 15 min later and decides on it.
 The CUSUM is rolled back to the state before the triggering test and updated with the mean of the two values of
 $\log\tau$; the forecaster gets both tests as separate observations. Under the null the mean has variance
 $(s_w^2/2+v)/(s_w^2+v)<1$ in the CUSUM's units, so the run-length calibration of section 7 becomes conservative,
 while a real shift $\delta$ keeps its full size in the mean. If the repeat test fails quality control the next valid
 test decides, and if none arrives within an hour the alarm is raised anyway. The cost is one extra occlusion per
-candidate alarm and 15 min of lead time.
+candidate alarm and 15 min of lead time. Results, and why it is off by default: docs/06, section 24.

@@ -8,8 +8,8 @@
  ],
  "false_alarm_stays_fraction": 0.0,
  "false_alarms_per_patient_day": 0.0,
- "logBF_dynamic_median": 22.397527572327526,
- "logBF_level_median": -5.000448288929629,
+ "logBF_dynamic_median": 22.39666696924201,
+ "logBF_level_median": -5.000271475420909,
  "power_logBF>1_under_dynamic": 1.0,
  "false_positive_logBF>1_under_level": 0.175,
  "valid_test_fraction": 0.933357558354855

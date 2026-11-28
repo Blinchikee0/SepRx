@@ -8,9 +8,15 @@ Forecast
   and flattens far from it. The pure law is the special case S = 0, D = infinity. (D, S) live on an 8 x 6 grid with
   prior weights learned by empirical Bayes; the marginal likelihood stays closed form and the posterior is one
   vectorised call. The v0.5 forecast was 8-13 h late whenever shock was more than 6 h away.
+- Two guards against a wrong model (docs/04, section 16.1a): a straight decline (the H_level shape) keeps a fixed 20%
+  of the prior, and the between-test noise is shrunk towards each patient's own spread (second differences, median,
+  population value worth 10 tests). Without them the new model was overconfident on altered simulators (exp. 22):
+  with twice the noise its log-loss was 0.202 (v0.5: 0.155), under H_level 0.627 (v0.5: 0.169); with them 0.140 and
+  0.231. Of the five other simulators v0.6 beats v0.5 on four and is 0.005 behind on one; its timing error is lower in
+  all seven.
 - Scored in real time on the exp. 10/18 test patients with priors from the training patients (exp. 21): log-loss of
-  P(shock within 12 h) 0.157 to 0.081, Brier 0.046 to 0.024, AUROC 0.981 to 0.989, median time-to-shock error 8.0 h
-  to 2.0 h, 80% conformal interval 32.9 h to 12.9 h at the same coverage.
+  P(shock within 12 h) 0.157 to 0.088, Brier 0.046 to 0.025, AUROC 0.981 to 0.988, median time-to-shock error 8.0 h
+  to 2.4 h, 80% conformal interval 32.9 h to 14.2 h at the same coverage (without the guards 0.081 and 2.0 h).
 - `TippingForecaster.p_tip_within_many` scores several values of p_no_tip from one likelihood pass, which keeps the
   cross-validated empirical Bayes fast with 48 shapes.
 
@@ -24,7 +30,7 @@ Monitor
 - Optional repeat test before an alarm (`confirm_alarm=True`): the monitor asks for a test 15 min later; the CUSUM sees
   the mean of the two, the forecaster both. On the training patients it cut false-alarm stays from 11 to 4 of 60 with
   the v0.5 CUSUM budget; with the stricter v0.6 budget it did not help there, so it is off by default (on the test
-  patients it would have taken false alarms from 3 to 1 of 30).
+  patients it would have taken false alarms from 3 to 2 of 30).
 - Alarm settings chosen on the training patients only (longest lead time with at most 5% false-alarm stays):
   P(shock in 12 h) >= 0.7 and a 5% CUSUM budget. Test patients: 100% sensitivity, median lead time 12.7 h, false
   alarms in 3 of 30 stable stays (v0.5 settings: 15.8 h and 4 of 30; 18% of stable training stays).
@@ -50,8 +56,9 @@ Code
 - New experiments: exp. 21 (real-time pipeline, alarm settings on training patients), exp. 22 (forecaster on altered
   simulators), exp. 23 (skin type crossed with physiology); exp. 2 and 7 take a priors file; exp. 15 takes a training
   set size.
-- 81 tests (was 70): tipping shapes, empirical Bayes recovering a plateau, the repeat test, the alarm timeout,
-  real-time alarm dating, the refresh schedule, the shipped priors file.
+- 84 tests (was 70): tipping shapes, empirical Bayes recovering a plateau, the straight-decline share, the
+  per-patient noise level, the repeat test, the alarm timeout, real-time alarm dating, the refresh schedule, the
+  shipped priors file.
 
 ## 0.5.0: the personal prior everywhere, a better endotyper, firmware hardening
 

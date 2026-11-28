@@ -12,7 +12,9 @@ Both prior sets were fitted on the default simulator (training seed 1001). Here 
     level_hypothesis   H_level: recovery rate falls linearly with severity, no square-root shape at all
 
 Tests are fitted as the monitor does (personal prior after 10 valid tests); the alarm rule is the v0.5 one for
-both prior sets, so only the forecaster differs.
+every prior set, so only the forecaster differs. Arms: v0.5 priors, v0.6 priors, v0.6 without its two guards
+(per-patient noise off, no prior mass on the straight decline), and on the default and H_level cohorts the v0.6
+priors with 10% and 30% of the mass on the straight decline instead of 20%.
 
     python experiments/exp22_forecaster_robustness.py [n_workers]
 """
@@ -21,8 +23,8 @@ from __future__ import annotations
 import dataclasses
 import json
 import pathlib
+import pickle
 import sys
-import time
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
@@ -37,6 +39,7 @@ from seprx.physio.patient import random_patient  # noqa: E402
 from seprx.physio.systemic import SystemicModel  # noqa: E402
 
 OUT = ROOT / "docs" / "results"
+CACHE = ROOT / "benchmarks" / ".cache"
 VARIANTS = {"default": {}, "slow_follower": {"systemic": SystemicModel(gamma=0.4)},
             "fast_follower": {"systemic": SystemicModel(gamma=1.6)},
             "strong_coupling": {"systemic": SystemicModel(c=1.0)}, "fast_drift": {"drift_x": 2.0},
@@ -67,21 +70,58 @@ def _fit_patient(args):
     return septic, shock, t_end, list(zip(hours.tolist(), fits))
 
 
+def with_linear_share(tp: TippingPrior, share: float) -> TippingPrior:
+    """The same prior with the straight-decline shapes rescaled to `share` of the prior mass."""
+    w = np.array(tp.shape_w).reshape(len(tp.onset_h), len(tp.sat_h))
+    lin = np.array(tp.sat_h) < 0
+    w[:, lin] *= max(share, 1e-12) / w[:, lin].sum()
+    w[:, ~lin] *= (1.0 - share) / w[:, ~lin].sum()
+    return dataclasses.replace(tp, shape_w=tuple(w.ravel().tolist()))
+
+
+def _cohort_fits(v, n, workers):
+    f = CACHE / f"exp22_{v}_{n}.pkl"
+    if f.exists():
+        return pickle.load(open(f, "rb"))
+    with ProcessPoolExecutor(workers) as ex:
+        fitted = list(ex.map(_fit_patient, cohort(n, v), chunksize=1))
+    CACHE.mkdir(parents=True, exist_ok=True)
+    pickle.dump(fitted, open(f, "wb"))
+    return fitted
+
+
+def _evaluate(args):
+    v, n, arms = args
+    fitted = pickle.load(open(CACHE / f"exp22_{v}_{n}.pkl", "rb"))
+    out = {"n_septic": sum(c[0] for c in fitted), "n_stable": sum(not c[0] for c in fitted)}
+    for name, (tip, base, timing) in arms.items():
+        out[name] = evaluate(fitted, tip, base, timing=timing)
+    return v, out
+
+
 def main(workers=8, n=30):
     tip5, base5 = load_priors(OUT / "eb_prior_v05.json")
     timing5 = TippingPrior(**json.load(open(OUT / "eb_prior_v05.json"))["timing_prior"])
     tip6, base6 = load_priors(OUT / "eb_prior.json")
-    res = {}
+    no_guards = dataclasses.replace(with_linear_share(tip6, 0.0), noise_n0=0.0)
     for v in VARIANTS:
-        t0 = time.time()
-        with ProcessPoolExecutor(workers) as ex:
-            fitted = list(ex.map(_fit_patient, cohort(n, v), chunksize=1))
-        res[v] = {"n_septic": sum(c[0] for c in fitted), "n_stable": sum(not c[0] for c in fitted),
-                  "v0.5": evaluate(fitted, tip5, base5, timing=timing5), "v0.6": evaluate(fitted, tip6, base6)}
-        print(v, f"{time.time() - t0:.0f}s", json.dumps({k: {m: round(x, 3) for m, x in res[v][k].items()
-                                                              if isinstance(x, float)}
-                                                          for k in ("v0.5", "v0.6")}), flush=True)
-        json.dump(res, open(OUT / "exp22_forecaster_robustness.json", "w"), indent=1, default=float)
+        _cohort_fits(v, n, workers)
+    jobs = []
+    for v in VARIANTS:
+        arms = {"v0.5": (tip5, base5, timing5), "v0.6": (tip6, base6, None), "v0.6_no_guards": (no_guards, base6, None)}
+        if v in ("default", "level_hypothesis"):
+            for share in (0.1, 0.3):
+                arms[f"v0.6_linear_share_{share}"] = (with_linear_share(tip6, share), base6, None)
+        jobs.append((v, n, arms))
+    res = {}
+    with ProcessPoolExecutor(min(workers, len(jobs))) as ex:
+        for v, out in ex.map(_evaluate, jobs):
+            res[v] = out
+            print(v, json.dumps({k: {m: round(x, 3) for m, x in r.items() if m in ("logloss", "auroc",
+                                                                                 "ttt_median_abs_err_h")}
+                                 for k, r in out.items() if isinstance(r, dict)}), flush=True)
+    json.dump({v: res[v] for v in VARIANTS}, open(OUT / "exp22_forecaster_robustness.json", "w"), indent=1,
+              default=float)
 
 
 if __name__ == "__main__":

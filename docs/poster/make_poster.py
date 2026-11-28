@@ -111,8 +111,8 @@ def main():
     text(a, 0.03, 0.86,
          "- Real ICU data (PhysioNet 2019, 40,336 patients): passive slowing down\n"
          "  trends do not predict sepsis (AUROC 0.52). An active probe is needed.\n"
-         "- Personal prior from the patient's own first 10 tests: recovery-rate\n"
-         "  error 3.6% -> 0.7%, 95% intervals cover 95%.\n"
+         "- Time-to-shock forecast (v0.6): median error 8 h -> 2.4 h, interval 33 h -> 14 h.\n"
+         "- Personal prior from the 3rd test: recovery-rate error 3.6% -> 0.7%.\n"
          f"- Adaptive occlusions (Bayesian design): {ad.get('occlusions_per_day', float('nan')):.1f}/day"
          f" instead of {hr.get('occlusions_per_day', float('nan')):.0f}/day.\n"
          f"- Calibrated intervals: Bayes 80% covers {100 * e9.get('raw_bayes_coverage', float('nan')):.0f}%,"

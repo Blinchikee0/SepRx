@@ -47,7 +47,10 @@ Added in this repository (not in the report):
 5. A Bayesian tipping forecast built on the square-root law, and a Bayes factor as the Phase 3 endpoint.
 6. Bayesian adaptive scheduling of occlusions (optimal experimental design): 63% fewer occlusions.
 11. A personal prior from the patient's own first tests, which makes the recovery-rate estimate five times more
-    accurate and its intervals honest (v0.4-v0.5).
+    accurate and its intervals honest (v0.4-v0.5); since v0.6 it starts at the third test.
+12. A tipping model that knows where the square-root law holds: a plateau before the drift starts and saturation far
+    from the fold, with both sizes learned by empirical Bayes (v0.6). The time-to-shock forecast error falls from 8 h
+    to 2.4 h (experiment 21).
 7. A self-starting CUSUM with a false alarm budget calibrated by the Brook-Evans method.
 8. A model-data consistency check using a parametric bootstrap of DMD (guards against out-of-distribution data).
 9. Oscillometry on the same cuff (so "SBP + 30" needs no external BP monitor) and a QC check for incomplete occlusion.
@@ -132,6 +135,10 @@ that readout.
 > and as septic shock approaches it decreases as $k(t)=a+b\sqrt{(t_c-t)_+}$.
 >
 > H_level: it is "just a good severity biomarker" that declines without a singularity (roughly linearly).
+
+The square-root form is the asymptotic one, valid close to the fold. For forecasting, v0.6 uses a family that contains
+it and also allows a plateau before the drift and saturation far from the fold (docs/04, section 16.1); the Bayes
+factor below still tests the pure law against a linear decline, so the falsifiable statement is unchanged.
 
 The Bayes factor between the two families has a closed form (`seprx.ews.tipping.bayes_factor_sqrt_vs_linear`).
 Virtual Phase 3 (experiment 2, 40 patients per arm, v0.5 monitor): median log BF +22.4 under H_dyn and -5.0 under H_level. With a

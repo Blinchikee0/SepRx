@@ -86,13 +86,15 @@ Other numbers from the simulator:
 - **A.** The v0.5 forecast was 8-13 h late whenever shock was more than 6 h away. The square-root law it relied on
   holds only close to the tipping point; further away the slow vascular response limits the recovery rate, and before
   sepsis starts the patient sits on a plateau. The v0.6 model has both, with their sizes learned from training
-  patients. Scored in real time on 60 test patients: median time-to-shock error 8.0 h to 2.0 h, 80% conformal
-  interval 33 h to 13 h, log-loss of P(shock within 12 h) 0.157 to 0.081, AUROC 0.981 to 0.989.
+  patients. Scored in real time on 60 test patients: median time-to-shock error 8.0 h to 2.4 h, 80% conformal
+  interval 33 h to 14 h, log-loss of P(shock within 12 h) 0.157 to 0.088, AUROC 0.981 to 0.988. Two guards keep it
+  honest when the patients do not follow the model: a straight-decline shape keeps 20% of the prior, and each
+  patient's own test-to-test noise widens the forecast if it is larger than expected.
 - **B.** The personal profile now starts at the third test and is refreshed at the 6th and 10th, so the recovery
   rate is accurate to about 1% from the third hour instead of the tenth.
 - The alarm settings were chosen on training patients only: 100% of septic test patients alarmed, a median 12.7 h
   before shock, with false alarms in 3 of 30 stable stays (v0.5 settings: 4 of 30 and 18% of training stays). An
-  optional repeat test 15 min after the first alarm signal brought it to 1 of 30 at 12.1 h.
+  optional repeat test 15 min after the first alarm signal brought it to 2 of 30 at 12.1 h.
 - While checking these numbers I found one patient with very dark skin whose recovery rate came out 30% low on every
   test: the fit stopped in a second, wrong minimum. The fit now also starts from a second point and keeps the better
   answer, which brings the darkest skin type from 7.8% to 2.7% error on single tests.
@@ -108,8 +110,8 @@ Other numbers from the simulator:
 - **B.** With a fixed population prior the recovery-rate fit was biased along a likelihood ridge, and its 95%
   interval covered the true value only 80-86% of the time. The patch measures the same person many times, so the
   monitor fits the patient's own tests jointly (from the third test on, refreshed at the 6th and 10th) and uses the
-  result as a personal prior. On new virtual patients the error drops from 3.6% to 0.7% and the 95% interval covers
-  95% of the time.
+  result as a personal prior. On new virtual patients the error drops from 2.6% (3.6% before the v0.6 fit fix) to
+  0.7%, and the 95% interval covers 95% of the time.
 
 ## Hardware
 
@@ -143,7 +145,7 @@ python -m seprx demo --out demo.png
 python hardware/cad/build.py
 ```
 
-- 81 tests cover the physics, the estimators (against closed forms and Monte Carlo), causality of the real-data
+- 84 tests cover the physics, the estimators (against closed forms and Monte Carlo), causality of the real-data
   features, the conformal guarantees, the calibration code, the personal prior, the tipping model shapes, the
   real-time alarm logic, the bench log parser and the demo.
 - GitHub Actions runs lint, the tests on Python 3.10 and 3.12, the CAD build, the firmware simulator and a compile

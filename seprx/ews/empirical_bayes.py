@@ -18,7 +18,7 @@ cohort with known outcomes (Phase-1/3 data in reality; the simulator here):
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from typing import List, Sequence
+from typing import List, Optional, Sequence
 
 import numpy as np
 
@@ -62,18 +62,26 @@ def _wls_many(y, w, G):
     return sse, a, b, sgg / det, sw / det
 
 
-# shape grid used by the v0.6 priors: onset-to-fold duration D (1e4 h = no plateau) and saturation S (0 = pure law)
+# shape grid used by the v0.6 priors: onset-to-fold duration D (1e4 h = no plateau) and saturation S
+# (0 = pure square-root law, -1 = straight decline, the H_level shape)
 ONSET_GRID_H = (8.0, 12.0, 18.0, 27.0, 40.0, 60.0, 90.0, 1e4)
-SAT_GRID_H = (0.0, 5.0, 10.0, 20.0, 40.0, 80.0)
+SAT_GRID_H = (0.0, 5.0, 10.0, 20.0, 40.0, 80.0, -1.0)
+# prior mass kept on the straight-decline shapes: the training cohort comes from one hypothesis and cannot say which one
+# holds in patients (exp. 22 shows the trade-off for 0.1-0.3)
+LINEAR_MASS = 0.2
+# per-patient noise: the population sigma_phys counts as this many tests (TippingPrior.noise_n0)
+NOISE_N0 = 10.0
 
 
 def _structural_fit(series: Sequence[TrainSeries], base: TippingPrior, n_base: int, shifts: np.ndarray,
                     floor: float = 1e-4, lin_b_sd_floor: float = 0.003, onset_h: Sequence[float] = (),
-                    sat_h: Sequence[float] = (), smooth: float = 0.5) -> TippingPrior:
+                    sat_h: Sequence[float] = (), smooth: float = 0.5, linear_mass: Optional[float] = None
+                    ) -> TippingPrior:
     """Steps 1-4: delay, (a, b) moments, sigma_phys, linear no-tip model (no tuning).
 
     With a shape grid (onset_h, sat_h) every septic series also picks its best (D, S) pair; the prior
-    weights of the pairs are the pick counts plus `smooth`.
+    weights of the pairs are the pick counts plus `smooth`. linear_mass, if given, rescales the weights so that
+    the straight-decline shapes (S < 0) hold that share of the prior.
     """
     sep = [s for s in series if np.isfinite(s.event) and s.t.size >= n_base + 4]
     sta = [s for s in series if not np.isfinite(s.event) and s.t.size >= n_base + 4]
@@ -109,8 +117,12 @@ def _structural_fit(series: Sequence[TrainSeries], base: TippingPrior, n_base: i
     pr = replace(base, a_mean=float(a.mean()), a_sd=float(np.sqrt(va)), b_mean=float(b.mean()),
                  b_sd=float(np.sqrt(vb)), sigma_phys=float(np.sqrt(sp2)), shift_h=delta)
     if len(pairs) > 1:
-        counts = np.bincount(picks, minlength=len(pairs)) + smooth
-        pr = replace(pr, onset_h=tuple(onset_h), sat_h=tuple(sat_h), shape_w=tuple((counts / counts.sum()).tolist()))
+        w = (np.bincount(picks, minlength=len(pairs)) + smooth).astype(float)
+        lin = np.array([s_ < 0 for _, s_ in pairs])
+        if linear_mass is not None and lin.any() and (~lin).any():
+            w[lin] *= linear_mass / w[lin].sum()
+            w[~lin] *= (1.0 - linear_mass) / w[~lin].sum()
+        pr = replace(pr, onset_h=tuple(onset_h), sat_h=tuple(sat_h), shape_w=tuple((w / w.sum()).tolist()))
     if sta:
         lc, lcov = [], []
         for s in sta:
@@ -139,7 +151,7 @@ def fit_tipping_prior(series: Sequence[TrainSeries], base: TippingPrior = Tippin
                       p_grid: Sequence[float] = (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8),
                       kappa_grid: Sequence[float] = (1.0, 1.5, 2.0, 3.0, 5.0), cv_folds: int = 3,
                       tune_p: bool = True, return_cv: bool = False, onset_h: Sequence[float] = (),
-                      sat_h: Sequence[float] = ()):
+                      sat_h: Sequence[float] = (), linear_mass: Optional[float] = None):
     """Empirical-Bayes prior.  (p_no_tip, kappa) are chosen by K-fold CROSS-VALIDATED log score:
     the structural part is refitted on K-1 folds and scored on the held-out fold, so the tuning
     is never evaluated on the data that produced the estimates (in-sample tuning over-fits:
@@ -147,7 +159,7 @@ def fit_tipping_prior(series: Sequence[TrainSeries], base: TippingPrior = Tippin
 
     onset_h and sat_h switch on the shape grid of the tipping model (see seprx.ews.tipping);
     ONSET_GRID_H and SAT_GRID_H are the grids used for the shipped priors."""
-    shape = {"onset_h": onset_h, "sat_h": sat_h}
+    shape = {"onset_h": onset_h, "sat_h": sat_h, "linear_mass": linear_mass}
     pr_all = _structural_fit(series, base, n_base, shifts, **shape)
     if not tune_p:
         return (pr_all, {}) if return_cv else pr_all

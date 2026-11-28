@@ -68,3 +68,40 @@ def test_empirical_bayes_learns_the_plateau_and_times_the_event():
             errs[name].append(abs(q - (34.0 - 25.0)))
     assert np.median(errs["shape"]) < 2.0
     assert np.median(errs["shape"]) < np.median(errs["plain"])
+
+
+def test_linear_shape_has_the_same_plateau_as_the_square_root_shapes():
+    tau = np.array([0.0, 4.0, 9.0, 16.0, 40.0])
+    lin = shape_regressor(tau, onset_h=16.0, sat_h=-1.0)
+    sq = shape_regressor(tau, onset_h=16.0)
+    assert np.allclose(lin[[0, 3, 4]], sq[[0, 3, 4]])          # 0 at the fold, sqrt(D) on the plateau
+    assert np.allclose(lin[1:4], tau[1:4] / 4.0)                  # straight in between
+
+
+def test_patient_noise_follows_the_patient_and_ignores_a_trend():
+    rng = np.random.default_rng(4)
+    t = np.arange(30.0)
+    se = np.full(t.size, 0.005)
+    pr = TippingPrior(sigma_phys=0.05, noise_n0=10.0)
+    fc = TippingForecaster(pr)
+    quiet = 0.05 * (1 + 0.05 * rng.standard_normal(t.size))
+    loud = 0.05 * (1 + 0.15 * rng.standard_normal(t.size))
+    falling = 0.05 * (1 - 0.02 * t + 0.05 * rng.standard_normal(t.size))
+    v = {name: fc.posterior(t, k, se, 29.0).noise_var for name, k in
+         (("quiet", quiet), ("loud", loud), ("falling", falling))}
+    assert 0.5 * 0.05 ** 2 < v["quiet"] < 2.0 * 0.05 ** 2
+    assert v["loud"] > 3.0 * 0.05 ** 2
+    assert v["falling"] < 2.0 * 0.05 ** 2
+    off = TippingForecaster(TippingPrior(sigma_phys=0.05)).posterior(t, loud, se, 29.0)
+    assert np.isclose(off.noise_var, 0.05 ** 2)
+
+
+def test_linear_mass_sets_the_prior_share_of_the_straight_decline():
+    rng = np.random.default_rng(2)
+    train = [_series(rng, float(rng.uniform(28, 40)), 18.0, 20.0) for _ in range(12)]
+    train += [TrainSeries(np.arange(72.0), 0.05 * (1 + 0.03 * rng.standard_normal(72)), np.full(72, 0.01),
+                          np.inf) for _ in range(8)]
+    onset, sat = (12.0, 18.0, 1e4), (0.0, 20.0, -1.0)
+    pr = fit_tipping_prior(train, tune_p=False, onset_h=onset, sat_h=sat, linear_mass=0.2)
+    w = np.array(pr.shape_w).reshape(len(onset), len(sat))
+    assert np.isclose(w[:, 2].sum(), 0.2) and np.isclose(w.sum(), 1.0)

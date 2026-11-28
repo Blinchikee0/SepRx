@@ -5,17 +5,19 @@ Every experiment can be reproduced with the scripts in `experiments/` (fixed see
 the logic and the methods, not clinical performance. The sections are in the order the work was done; the table below
 gives the current numbers.
 
-## Current numbers at a glance (v0.5)
+## Current numbers at a glance (v0.6)
 
 | What | Number | Section |
 |---|---|---|
-| Recovery-rate error / 95% interval coverage, personal prior | 0.7% / 0.95 | 18 |
+| Recovery-rate error / 95% interval coverage, personal prior (population prior: 2.6%, 3.6% before the v0.6 fit fix) | 0.7% / 0.95 | 18, 25 |
 | Virtual trial: sensitivity, median lead time, false alarms in 40 stable stays | 100%, 11.5 h, 0 | 2 |
 | Bayes factor, median log BF under H_dyn / H_level | +22.4 / -5.0 | 2 |
-| P(shock within 12 h): log-loss, AUROC | 0.156, 0.981 | 21 |
-| Median time-to-shock error, 80% conformal interval width | 8.0 h, 33 h | 21 |
+| P(shock within 12 h), scored in real time: log-loss, AUROC | 0.088, 0.988 (v0.5: 0.157, 0.981) | 23 |
+| Median time-to-shock error, 80% conformal interval width | 2.4 h, 14 h (v0.5: 8.0 h, 33 h) | 23 |
+| Alarm on test patients, settings chosen on training patients: sensitivity, median lead time, false-alarm stays | 100%, 12.7 h, 3 of 30 (2 of 30 with the repeat test) | 24 |
+| Recovery-rate error shown in real time, tests 3-5 / from test 6 | 1.0-1.3% / 0.7-0.9% (v0.5: 2-4% until test 10) | 24 |
 | Occlusions per day with adaptive scheduling (sensitivity) | 9.0 instead of 24 (100%) | 7 |
-| k_rec bias across skin types I-VI | within 2% | 8 |
+| k_rec across skin types I-VI: bias for one person per type; single-test error on type VI over 20 physiologies | within 2%; 2.7% (v0.5 fit: 7.8%) | 8, 25 |
 | Endotype, ferritin + TNF classifier: balanced accuracy, AUROC, discordant sets | 0.926, 0.983, 0.2% | 5 |
 | TNF sensor needed for a 30 min assay | K_d of 10 pM or better | 4 |
 | Neural SDE readout of k_rec without labels (Spearman, top 3 of 16 seeds by validation ELBO) | 0.77-0.86 | 20 |
@@ -356,8 +358,11 @@ physiology and skin type, some of them septic and drifting, 10 later tests each.
 |---|---|---|---|---|
 | population prior (as before) | 3.6% | -0.1% | 0.60 | 0.86 |
 | personal prior from the first 10 tests | 0.7% | +0.3% | 0.70 | 0.95 |
+| v0.6 rerun (second start in the fit, section 25): population prior | 2.6% | +0.4% | 0.61 | 0.88 |
+| v0.6 rerun: personal prior | 0.7% | +0.3% | 0.70 | 0.95 |
 
-The error drops five-fold and the intervals reach their nominal coverage.
+The error drops five-fold and the intervals reach their nominal coverage. With the v0.6 fit the population-prior
+error is lower (2.6%), and the personal prior gives the same 0.7%.
 
 Does it help the whole monitor? Experiment 14 runs the same virtual trial as section 2 (40 + 40 + 40 patients, the
 same records for both monitors). `SepRxMonitor(personal_prior_after=10)` refits the first ten valid tests with the
@@ -506,7 +511,7 @@ With the v0.5 priors the median forecast time to shock was late by a roughly con
 The cause was the shape of the model, not the noise (docs/04, section 16.1): the square-root law holds only close to the
 fold, and the patient is on a plateau before the drift starts. The new model adds an onset-to-fold duration D and a
 saturation scale S, learned by empirical Bayes from the same training cohort. The fitted shape weights put D at 12-40
-h and S at 10-40 h; the pure law keeps 10%.
+h and S at 10-40 h; the pure law keeps 8% and the straight decline a fixed 20% (section 26).
 
 ![Forecaster v0.6](figures/forecaster_v06.png)
 
@@ -516,13 +521,17 @@ priors and alarm settings fitted or chosen on the training cohort only:
 | Monitor | Log-loss P(shock in 12 h) | Brier | AUROC | Median time-to-shock error (signed) | 80% CQR width / coverage | Sensitivity | Median lead time | False-alarm stays | Tests per day |
 |---|---|---|---|---|---|---|---|---|---|
 | v0.5 priors and settings | 0.157 | 0.046 | 0.981 | 8.0 h (+8.0 h) | 32.9 h / 0.81 | 100% | 15.8 h | 4 of 30 | 23.8 |
-| v0.6 priors, v0.5 alarm settings | 0.082 | 0.024 | 0.989 | 2.0 h (+0.9 h) | 12.9 h / 0.79 | 100% | 15.8 h | 4 of 30 | 23.8 |
-| **v0.6** (priors, schedule 3/6/10, alarm settings from training) | **0.081** | **0.024** | **0.989** | **2.0 h (+0.9 h)** | **12.9 h / 0.80** | 100% | 12.7 h | 3 of 30 | 23.8 |
-| v0.6 with the repeat test before an alarm | 0.080 | 0.023 | 0.989 | 1.9 h (+0.9 h) | 13.1 h / 0.80 | 100% | 12.1 h | 1 of 30 | 24.2 |
+| v0.6 priors, v0.5 alarm settings | 0.088 | 0.026 | 0.988 | 2.4 h (+1.3 h) | 14.2 h / 0.81 | 100% | 15.8 h | 4 of 30 | 23.8 |
+| **v0.6** (priors, schedule 3/6/10, alarm settings from training) | **0.088** | **0.025** | **0.988** | **2.4 h (+1.3 h)** | **14.2 h / 0.81** | 100% | 12.7 h | 3 of 30 | 23.8 |
+| v0.6 with the repeat test before an alarm | 0.087 | 0.025 | 0.988 | 2.3 h (+1.3 h) | 14.0 h / 0.81 | 100% | 12.1 h | 2 of 30 | 24.2 |
+| v0.6 without its two guards (section 26) | 0.081 | 0.024 | 0.989 | 2.0 h (+0.9 h) | 12.9 h / 0.80 | 100% | 12.7 h | 3 of 30 | 23.8 |
 
-- The forecast is now right to about 2 h over the last day before shock, instead of 8 h late, and the conformal
-  interval is 2.5 times narrower at the same coverage. With the CQR margin taken from the training cohort instead of
-  cross-conformal on the test cohort, the 80% interval covers 0.77.
+- The forecast is now right to about 2.4 h over the last day before shock, instead of 8 h late, and the conformal
+  interval is 2.3 times narrower at the same coverage. With the CQR margin taken from the training cohort instead of
+  cross-conformal on the test cohort, the 80% interval covers only 0.74: a margin estimated on 30 patients is noisy,
+  and it should be re-estimated on local data, as the monitor's documentation already says.
+- The guards of section 26 (a straight-decline shape and a per-patient noise level) cost a little on data from the
+  training simulator (log-loss 0.081 to 0.088, timing error 2.0 h to 2.4 h) and protect against a wrong model.
 - The between-test variability the model attributes to physiology falls from 0.078 to 0.053; the rest was misfit.
 - The v0.6 alarm settings trade lead time for false alarms (next section). The v0.5 settings with the new forecaster
   keep the 15.8 h lead time and the 4 false-alarm stays.
@@ -548,7 +557,7 @@ with at most 5% false-alarm stays and at least 95% sensitivity. Part of the grid
 - The repeat test cuts false alarms where they come from single high tests: with the lenient budget, 11 to 4 of 60
   stays for 0.6 h of lead time and half an extra occlusion a day. With the strict budget the CUSUM already ignores
   most single tests, so on the training cohort the repeat test only cost lead time and the rule did not pick it. On the
-  test cohort it would have helped (3 to 1 of 30). It stays an option (`confirm_alarm=True`), off by default, because
+  test cohort it would have helped (3 to 2 of 30). It stays an option (`confirm_alarm=True`), off by default, because
   choosing it on the test cohort would be tuning on the test set.
 - Calibration schedule: the k_rec shown in real time, by test number (test cohort, all tests that passed QC):
 
@@ -562,9 +571,9 @@ with at most 5% false-alarm stays and at least 95% sensitivity. Part of the grid
   The personal profile now works from the third hour instead of the tenth. Refreshing it at 6 and 10 tests matters:
   a prior frozen after 3 tests stays at about 1%. The rise after test 22 in the figure is the same for every prior:
   those are septic patients within 3 h of shock, where the hyperaemia is gone and a few fits miss (RMSE 5.4% within
-  3 h of shock against 1.0% earlier, median 0.5% in both). The effect on the forecast is small (log-loss 0.082 to 0.081)
-  because the 5% test-to-test physiological variability, not the 1-3% measurement error, dominates the forecaster's
-  noise.
+  3 h of shock against 1.0% earlier, median 0.5% in both). The effect on the forecast is small (log-loss 0.088 with
+  either schedule, 0.096 with no personal prior) because the 5% test-to-test physiological variability, not the 1-3%
+  measurement error, dominates the forecaster's noise.
 
 ## 25. A second basin in the VOT fit, and skin type crossed with physiology (`exp23_skin_physiology.py`)
 
@@ -592,3 +601,34 @@ In this cohort the personal prior already removed the bias, but not in every cas
 test cohort stayed at -32% with the v0.5 personal prior and is at 0.9% with v0.6. On the 60 test patients of exp. 21
 the RMSE of k_rec after calibration fell from 4.3% to 0.67% (type VI: 10.4% to 0.9%), and in real time it is
 0.7-0.9% from the sixth test on.
+
+## 26. Is the v0.6 forecaster only good on its own simulator? (`exp22_forecaster_robustness.py`)
+
+The shape model was learned from patients of one simulator, the same one that scores it. Experiment 22 gives both
+prior sets fresh patients (seed 22, 30 + 30 per variant) from simulators that differ in ways the new shapes could have
+latched onto, with the v0.5 alarm rule for every arm so that only the forecaster differs:
+
+| Simulator | Log-loss v0.5 | v0.6 without guards | **v0.6** | AUROC v0.5 / v0.6 | Time-to-shock error v0.5 / v0.6 | 80% interval v0.5 / v0.6 |
+|---|---|---|---|---|---|---|
+| training configuration | 0.142 | 0.089 | **0.090** | 0.986 / 0.985 | 7.3 / 2.7 h | 26.1 / 11.8 h |
+| vascular follower 2x slower | 0.173 | 0.096 | **0.097** | 0.982 / 0.984 | 10.2 / 3.1 h | 33.6 / 16.0 h |
+| vascular follower 2x faster | 0.095 | 0.103 | 0.100 | 0.992 / 0.988 | 2.5 / 1.9 h | 12.7 / 10.0 h |
+| coupling c = 1.0 | 0.094 | 0.086 | **0.083** | 0.993 / 0.992 | 3.0 / 2.0 h | 15.2 / 10.0 h |
+| drift 2x faster | 0.256 | 0.220 | **0.215** | 0.917 / 0.903 | 12.2 / 5.4 h | 38.1 / 28.8 h |
+| test-to-test noise doubled | 0.155 | 0.202 | **0.140** | 0.955 / 0.960 | 5.3 / 3.3 h | 25.4 / 17.6 h |
+| H_level (no square root at all) | **0.169** | 0.627 | 0.231 | 0.986 / 0.990 | 7.0 / 5.2 h | 13.5 / 13.3 h |
+
+- The timing error is lower with v0.6 in all seven, often by a factor of 2-3, and the intervals are narrower.
+- Without the guards the new model was overconfident in the two cases where the data break its assumptions: twice
+  the noise and a different mechanism. The per-patient noise level fixes the first (0.202 to 0.140, now better than
+  v0.5). The straight-decline shape brings H_level from 0.627 to 0.231; that is still worse than v0.5 in log-loss,
+  though better in ranking and timing.
+- How much prior to keep on the straight decline is a judgment call between the two hypotheses:
+
+| Share of the prior on the straight decline | 0.045 (training picks only) | 0.1 | **0.2 (shipped)** | 0.3 |
+|---|---|---|---|---|
+| Log-loss, training configuration | 0.088 | 0.089 | 0.090 | 0.092 |
+| Log-loss, H_level | 0.297 | 0.263 | 0.231 | 0.210 |
+
+  The first column comes from the development run with the same priors; the others are rows of exp. 22. 0.2 costs
+  0.001 on the training configuration. The right value is whatever the Phase 3 Bayes factor says about patients.

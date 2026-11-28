@@ -1,0 +1,16 @@
+{
+ "hourly": {
+  "occlusions_per_day": 24.32975839901266,
+  "occlusions_per_day_stable": 24.333333333333332,
+  "sensitivity": 1.0,
+  "lead_median_h": 11.958333333333332,
+  "false_alarm_stays": 0.1
+ },
+ "adaptive": {
+  "occlusions_per_day": 11.484365846228354,
+  "occlusions_per_day_stable": 8.633333333333333,
+  "sensitivity": 1.0,
+  "lead_median_h": 10.433333333333334,
+  "false_alarm_stays": 0.0
+ }
+}

@@ -71,6 +71,7 @@ class TippingPrior:
     onset_h: tuple = ()           # grid of onset-to-fold durations D (h); empty: no plateau
     sat_h: tuple = ()             # grid of saturation scales S (h); empty: pure square-root law
     shape_w: tuple = ()           # prior weight of each (D, S) pair, D-major; empty: uniform
+    noise_n0: float = 0.0         # > 0: per-patient noise level, sigma_phys worth noise_n0 tests (see _prep)
 
     def __post_init__(self):
         for name in ("onset_h", "sat_h", "shape_w"):
@@ -86,9 +87,15 @@ class TippingPrior:
 
 
 def shape_regressor(tau, onset_h: float = np.inf, sat_h: float = 0.0) -> np.ndarray:
-    """g(tau) of the tipping model r = a + b g;  tau = fold time - t in hours (see module docstring)."""
+    """g(tau) of the tipping model r = a + b g;  tau = fold time - t in hours (see module docstring).
+
+    sat_h < 0 selects a straight decline to the floor (the H_level shape), scaled so that its plateau is sqrt(D)
+    like the square-root shapes, which keeps one prior on b meaningful for all of them.
+    """
     x = np.clip(np.minimum(np.asarray(tau, float), onset_h), 0.0, None)
-    if sat_h <= 0:
+    if sat_h < 0:
+        return x / np.sqrt(onset_h if np.isfinite(onset_h) else 1e4)
+    if sat_h == 0:
         return np.sqrt(x)
     return np.sqrt(x * sat_h / (x + sat_h))
 
@@ -109,6 +116,7 @@ class TippingPosterior:
     ab_cov: Optional[np.ndarray] = None      # (C J, 2, 2) posterior covariance of (a, b) per shape and node
     comp_w: Optional[np.ndarray] = None      # (C, J) posterior mass per shape and event time
     shapes: tuple = ()                       # the C (D, S) pairs
+    noise_var: float = np.nan                # between-test variance used for this patient
 
     @property
     def comp_tc(self) -> np.ndarray:
@@ -185,12 +193,29 @@ class TippingForecaster:
     def normalise(self, k: np.ndarray) -> float:
         return float(np.mean(k[: self.n_baseline])) if k.size else np.nan
 
+    def patient_noise_var(self, y: np.ndarray, vm: np.ndarray) -> float:
+        """Between-test variance for this patient: sigma_phys^2 shrunk towards the patient's own spread.
+
+        The spread comes from second differences (they remove a local linear trend), through the median so that the
+        steep last hours before a fold do not count as noise; for white noise Var(d2) = 6 s^2 and the median of a
+        squared standard normal is 0.4549. sigma_phys^2 counts as noise_n0 tests (conjugate-style average).
+        """
+        pr = self.prior
+        s2 = pr.sigma_phys ** 2
+        if pr.noise_n0 <= 0 or y.size < 8:
+            return s2
+        d2 = y[2:] - 2 * y[1:-1] + y[:-2]
+        own = max(float(np.median(d2 ** 2)) / 0.4549 / 6.0 - float(np.mean(vm)), 0.0)
+        m = d2.size
+        return (pr.noise_n0 * s2 + m * own) / (pr.noise_n0 + m)
+
     def _prep(self, t_obs, k_obs, logk_se, k_ref):
         t_obs, k_obs, logk_se = (np.asarray(a, float) for a in (t_obs, k_obs, logk_se))
         k_ref = self.normalise(k_obs) if k_ref is None else k_ref
         y = k_obs / k_ref
-        v = (y * logk_se) ** 2 + self.prior.sigma_phys**2
-        return t_obs, y, v, k_ref
+        vm = (y * logk_se) ** 2
+        noise = self.patient_noise_var(y, vm)
+        return t_obs, y, vm + noise, k_ref, noise
 
     def _grid(self, t_now: float) -> np.ndarray:
         pr = self.prior
@@ -204,7 +229,7 @@ class TippingForecaster:
 
     def _likelihoods(self, t_obs, k_obs, logk_se, t_now, k_ref=None):
         pr = self.prior
-        t_obs, y, v, k_ref = self._prep(t_obs, k_obs, logk_se, k_ref)
+        t_obs, y, v, k_ref, noise = self._prep(t_obs, k_obs, logk_se, k_ref)
         grid = self._grid(t_now)
         pairs, logw = pr.shapes()
         ll, means, covs = batch_marginal(y, v, self._regressors(grid, t_obs),
@@ -212,12 +237,12 @@ class TippingForecaster:
         ll = ll.reshape(len(pairs), grid.size) + logw[:, None]
         ll_lin, mean_lin, cov_lin = batch_marginal(y, v, (t_obs - t_now)[None, :],
                                                    (pr.lin_a_mean, pr.lin_b_mean), (pr.lin_a_sd, pr.lin_b_sd))
-        return grid, pairs, ll, means, covs, float(ll_lin[0]), mean_lin[0], cov_lin[0], k_ref
+        return grid, pairs, ll, means, covs, float(ll_lin[0]), mean_lin[0], cov_lin[0], k_ref, noise
 
     def posterior(self, t_obs: np.ndarray, k_obs: np.ndarray, logk_se: np.ndarray, t_now: float,
                   k_ref: Optional[float] = None) -> TippingPosterior:
         pr = self.prior
-        grid, pairs, ll, means, covs, ll_lin, mean_lin, cov_lin, k_ref = self._likelihoods(
+        grid, pairs, ll, means, covs, ll_lin, mean_lin, cov_lin, k_ref, noise = self._likelihoods(
             t_obs, k_obs, logk_se, t_now, k_ref)
         logp = np.r_[ll.ravel() + np.log((1 - pr.p_no_tip) / grid.size), ll_lin + np.log(pr.p_no_tip)]
         logp -= logp.max()
@@ -227,11 +252,11 @@ class TippingForecaster:
         return TippingPosterior(t_now=t_now, tc_grid=grid, w_grid=comp.sum(0), p_no_tip=float(p[-1]),
                                 ab_mean={"sqrt_map": means[int(np.argmax(ll.ravel()))], "linear": mean_lin,
                                          "sqrt_all": means, "linear_cov": cov_lin},
-                                k_ref=k_ref, ab_cov=covs, comp_w=comp, shapes=tuple(pairs))
+                                k_ref=k_ref, ab_cov=covs, comp_w=comp, shapes=tuple(pairs), noise_var=noise)
 
     def p_tip_within_many(self, t_obs, k_obs, logk_se, t_now: float, H: float, p_no_tip) -> np.ndarray:
         """P(event within H) for several values of p_no_tip from one likelihood evaluation."""
-        grid, _, ll, *_, ll_lin, _, _, _ = self._likelihoods(t_obs, k_obs, logk_se, t_now)
+        grid, _, ll, _, _, ll_lin, *_ = self._likelihoods(t_obs, k_obs, logk_se, t_now)
         ll = ll - np.log(grid.size)
         within = _lse(ll[:, grid <= t_now + H].ravel()) if np.any(grid <= t_now + H) else -np.inf
         tip = _lse(ll.ravel())
@@ -250,12 +275,13 @@ class TippingForecaster:
         post = self.posterior(t_obs, k_obs, logk_se, t_now, k_ref)
         g = self._regressors(post.tc_grid, [t_new])[:, 0]
         m, S = post.ab_mean["sqrt_all"], post.ab_cov
+        noise = post.noise_var if np.isfinite(post.noise_var) else pr.sigma_phys ** 2
         mus = m[:, 0] + m[:, 1] * g
-        vs = S[:, 0, 0] + 2 * g * S[:, 0, 1] + g * g * S[:, 1, 1] + se_new**2 + pr.sigma_phys**2
+        vs = S[:, 0, 0] + 2 * g * S[:, 0, 1] + g * g * S[:, 1, 1] + se_new**2 + noise
         gl = t_new - t_now
         ml, Sl = post.ab_mean["linear"], post.ab_mean["linear_cov"]
         mus = np.r_[mus, ml[0] + ml[1] * gl]
-        vs = np.r_[vs, Sl[0, 0] + 2 * gl * Sl[0, 1] + gl * gl * Sl[1, 1] + se_new**2 + pr.sigma_phys**2]
+        vs = np.r_[vs, Sl[0, 0] + 2 * gl * Sl[0, 1] + gl * gl * Sl[1, 1] + se_new**2 + noise]
         w = np.r_[post.comp_w.ravel(), post.p_no_tip]
         return post, w, mus, vs
 
