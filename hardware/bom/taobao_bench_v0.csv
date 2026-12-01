@@ -1,0 +1,33 @@
+group,ref,item,taobao_search,qty_to_buy,approx_cny_total,check_before_buying
+Control,U1,ESP32-S3 board,ESP32-S3-DevKitC-1 N8R8,1,50,N8R8 version (8 MB flash + 8 MB PSRAM); USB-C
+Control,U2,Cuff pressure sensor I2C,Adafruit MPRLS 气压传感器 模块,1,150,must be MPRLS0025PA00001A on a breakout board; 0-25 psi absolute
+Control,U3,Safety pressure sensor,XGZP6847A 40KPG 压力传感器,2,40,40 kPa gauge with 0.5-4.5 V output; second one is a spare
+Optics,U6,24-bit ADC module,ADS1256 24位 AD模块,1,55,SPI module with 2.5 V reference; not the ADS1115
+Optics,U7,Photodetector,OPT101P 原装 DIP-8,3,100,genuine TI in DIP-8; third one is a spare
+Optics,D1,LED 760 nm,760nm LED 灯珠 近红外,3,40,peak 760 nm (not 740 or 780); 20-40 mW
+Optics,D2,LED 850 nm,850nm 红外发射管 5mm,5,5,850 nm emitter
+Optics,R,OPT101 feedback parts,10M 电阻 + 10pF 瓷片电容,1,5,10 MOhm resistors and 10 pF ceramic capacitors
+Safety,U4,Comparator,LM393 DIP-8,5,5,
+Safety,U5,CMOS timer,TLC555 DIP-8,3,10,"TLC555 (CMOS), not NE555"
+Safety,C,Timer capacitor,100uF 低漏电 电解电容,3,5,low-leakage electrolytic
+Safety,S1,Emergency STOP,急停开关 22mm 两常闭 2NC,1,15,latching mushroom head with TWO normally closed contacts
+Safety,BZ,Buzzer and LEDs,5V 有源蜂鸣器 + 5mm LED,1,8,active buzzer
+Drivers,Q1-Q7,Logic-level MOSFET,IRLZ44N 场效应管,8,15,TO-220 is easier on perfboard than SOT-23
+Drivers,Q5,NPN transistor,2N3904 三极管,10,3,
+Drivers,D3-D4,Schottky diode,1N5819 二极管,10,3,
+Drivers,U,Op-amp for LED current sinks,LM358 DIP-8,3,3,
+Pneumatics,M1,Mini air pump,血压计 微型气泵 3V,2,20,3-6 V; at least 300 mmHg; second one is a spare
+Pneumatics,V1,Normally open valve,血压计 常开电磁阀 3V 泄气阀,2,15,MUST be NORMALLY OPEN (常开): check with a multimeter and air before use
+Pneumatics,V2,Mechanical relief valve,微型 安全阀 泄压阀 40kPa 气动,1,25,opens at about 300 mmHg (40 kPa)
+Pneumatics,C1,Cuff,血压计袖带 儿童 单管,1,25,"small or child size, single tube, bladder about 5 x 15 cm"
+Pneumatics,T1,Tubing and fittings,硅胶管 内径3mm + 三通 宝塔接头 3mm,1,15,1 m of tube and a few T connectors
+Pneumatics,REF,Reference manometer,机械血压计 压力表 0-300mmHg,1,50,aneroid gauge with a bulb; used to calibrate the sensors
+Sensors,U8,Accelerometer,LIS3DH 模块,1,10,I2C
+Sensors,U9,ECG (optional),AD8232 心电模块 + 心电电极片,1,35,with 3-lead cable and electrodes
+Sensors,U10,Temperature (optional),TMP117 模块,2,40,I2C
+Build,PCB,Perfboard and wiring,洞洞板 7x5 + 排针 + 杜邦线,1,20,
+Build,R,Resistor and capacitor kits,电阻包 1% + 电容包,1,25,kits include 910k and 330 Ohm
+Build,MISC,Screws and inserts,M3 热熔螺母 + M3 螺丝套装,1,15,
+Build,MISC,Strap,弹力魔术贴 20mm,1,8,elastic hook-and-loop strap for the optode holder
+Build,MISC,Light shielding,黑色硅胶 RTV,1,10,black silicone around the optics
+Build,ENC,Printed parts,PETG 黑色 耗材 1.75mm (or 3D打印服务),1,60,only if you do not have filament; otherwise use a print service with the STL files
