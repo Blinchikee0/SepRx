@@ -105,8 +105,8 @@ T = {
         "qr_text": "Видео о проекте",
         "qr_empty": "место для QR-кода<br>видео на YouTube",
         "cont_h": "Контакты",
-        "cont": ["НИШ г. Актобе", "Руководитель: Ұзақбаев Нұрлыбай"],
-        "email": "e-mail: ____________________",
+        "cont": ["НИШ г. Актобе", "Руководитель: Ұзақбаев Нұрлыбай, учитель информатики",
+                 "Авторы: ученики 10 и 11 классов"],
         "foot": "KazRoboProject-2026 &nbsp;|&nbsp; Федерация KazRobotics &nbsp;|&nbsp; SepRx",
     },
     "kk": {
@@ -170,8 +170,8 @@ T = {
         "qr_text": "Жоба туралы видео",
         "qr_empty": "QR-кодқа арналған орын<br>YouTube-тағы видео",
         "cont_h": "Байланыс",
-        "cont": ["Ақтөбе қ. НЗМ", "Жетекші: Ұзақбаев Нұрлыбай"],
-        "email": "e-mail: ____________________",
+        "cont": ["Ақтөбе қ. НЗМ", "Жетекші: Ұзақбаев Нұрлыбай, информатика пәнінің мұғалімі",
+                 "Авторлары: 10 және 11-сынып оқушылары"],
         "foot": "KazRoboProject-2026 &nbsp;|&nbsp; KazRobotics федерациясы &nbsp;|&nbsp; SepRx",
     },
 }
@@ -303,7 +303,7 @@ def page(t, qr_src):
     qr_inner = (f'<div class="qr real"><img src="{qr_src}"></div>' if qr_src
                 else f'<div class="qr">{t["qr_empty"]}</div>')
     qr = f'<div class="qrbox">{qr_inner}<p>{t["qr_text"]}</p></div>'
-    cont = dots(t["cont"] + [t["email"]])
+    cont = dots(t["cont"] + ([t["email"]] if t.get("email") else []))
     cards = [
         card("rose", "alert", t["problem_h"], problem, "1 / 1 / 2 / 2"),
         card("blue", "box", t["proto_h"], proto, "1 / 2 / 2 / 3"),
