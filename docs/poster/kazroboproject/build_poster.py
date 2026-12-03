@@ -48,7 +48,7 @@ T = {
         "lang": "ru",
         "title": "Ранний прогноз септического шока и определение иммунного эндотипа с помощью активного "
                  "мониторинга устойчивости",
-        "meta": "SEPSIS-λ &nbsp;|&nbsp; Номинация: Дебют &nbsp;|&nbsp; Возрастная группа: 15-18 лет",
+        "meta": "<span class=\"pill\">SepRx</span> &nbsp;|&nbsp; Номинация: Дебют &nbsp;|&nbsp; Возрастная группа: 15-18 лет",
         "authors": "<b>Авторы:</b> Меңдіхан Абылайхан, Сырлыбай Алиби &nbsp;|&nbsp; НИШ г. Актобе &nbsp;|&nbsp; "
                    "<b>Руководитель:</b> Ұзақбаев Нұрлыбай",
         "problem_h": "Проблема и актуальность",
@@ -107,13 +107,13 @@ T = {
         "cont_h": "Контакты",
         "cont": ["НИШ г. Актобе", "Руководитель: Ұзақбаев Нұрлыбай"],
         "email": "e-mail: ____________________",
-        "foot": "KazRoboProject-2026 &nbsp;|&nbsp; Федерация KazRobotics &nbsp;|&nbsp; SEPSIS-λ",
+        "foot": "KazRoboProject-2026 &nbsp;|&nbsp; Федерация KazRobotics &nbsp;|&nbsp; SepRx",
     },
     "kk": {
         "lang": "kk",
         "title": "Белсенді тұрақтылық мониторингі арқылы септикалық шокты ерте болжау және иммундық эндотипті "
                  "анықтау",
-        "meta": "SEPSIS-λ &nbsp;|&nbsp; Номинация: Дебют &nbsp;|&nbsp; Жас тобы: 15-18 жас",
+        "meta": "<span class=\"pill\">SepRx</span> &nbsp;|&nbsp; Номинация: Дебют &nbsp;|&nbsp; Жас тобы: 15-18 жас",
         "authors": "<b>Авторлары:</b> Меңдіхан Абылайхан, Сырлыбай Алиби &nbsp;|&nbsp; Ақтөбе қ. НЗМ "
                    "&nbsp;|&nbsp; <b>Жетекші:</b> Ұзақбаев Нұрлыбай",
         "problem_h": "Мәселе және өзектілігі",
@@ -172,7 +172,7 @@ T = {
         "cont_h": "Байланыс",
         "cont": ["Ақтөбе қ. НЗМ", "Жетекші: Ұзақбаев Нұрлыбай"],
         "email": "e-mail: ____________________",
-        "foot": "KazRoboProject-2026 &nbsp;|&nbsp; KazRobotics федерациясы &nbsp;|&nbsp; SEPSIS-λ",
+        "foot": "KazRoboProject-2026 &nbsp;|&nbsp; KazRobotics федерациясы &nbsp;|&nbsp; SepRx",
     },
 }
 
@@ -193,6 +193,7 @@ body { font-family: "Segoe UI", sans-serif; color: #1E293B; background: #F4F7FB;
        padding: 1mm 9mm; border-radius: 20mm; letter-spacing: .5pt; }
 h1 { font-size: 40pt; line-height: 1.12; font-weight: 800; }
 .meta { font-size: 25pt; color: #CFE1F4; }
+.pill { background: #19B5BF; color: #08303A; font-weight: 800; padding: 0 5mm; border-radius: 10mm; }
 .authors { grid-column: 1 / 4; margin-top: 5mm; padding-top: 4mm; border-top: .6mm solid rgba(255,255,255,.28);
            font-size: 24pt; text-align: center; color: #E8F0FA; }
 .grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8mm;
@@ -317,7 +318,7 @@ def page(t, qr_src):
         card("blue", "qr", t["qr_h"], qr, "5 / 2 / 6 / 3"),
         card("teal", "mail", t["cont_h"], cont, "5 / 3 / 6 / 4"),
     ]
-    return f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><title>SEPSIS-λ</title>
+    return f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><title>SepRx</title>
 <style>{CSS}</style></head><body><div class="page">
 <header class="hdr">
  <div class="logo"><img src="assets/logo_kazrobotics.png" alt="KazRobotics"></div>
