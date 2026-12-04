@@ -80,14 +80,14 @@ def cycle_chart(lang):
     fig, ax = plt.subplots(figsize=(7.4, 4.1))
     ax.axvspan(60, 120, color="#FDE2E7", lw=0)
     ax.plot(tt, s, color=NAVY, lw=3.2)
-    ax.text(30, 50.5, t["rest"], ha="center", va="bottom", color=GREY, fontsize=18)
-    ax.text(90, 50.5, t["occl"], ha="center", va="bottom", color=ROSE, fontsize=18, weight="bold")
-    ax.text(180, 50.5, t["rec"], ha="center", va="bottom", color=TEAL, fontsize=18)
+    ax.text(30, 42.5, t["rest"], ha="center", va="bottom", color=GREY, fontsize=18)
+    ax.text(90, 42.5, t["occl"], ha="center", va="bottom", color=ROSE, fontsize=18, weight="bold")
+    ax.text(180, 42.5, t["rec"], ha="center", va="bottom", color=TEAL, fontsize=18)
     ax.annotate(t["slope"], xy=(92, 64.5), xytext=(3, 62.5), fontsize=15, color="#334155",
                 arrowprops=dict(arrowstyle="-|>", color="#334155", lw=1.4))
     ax.annotate(t["krec"], xy=(128, 73.5), xytext=(160, 79.5), fontsize=17, color=TEAL, weight="bold",
                 arrowprops=dict(arrowstyle="-|>", color=TEAL, lw=1.6))
-    ax.set(xlim=(0, 240), ylim=(49, 86), xlabel=t["cycle_x"], ylabel=t["cycle_y"], xticks=[0, 60, 120, 180, 240])
+    ax.set(xlim=(0, 240), ylim=(41, 86), xlabel=t["cycle_x"], ylabel=t["cycle_y"], xticks=[0, 60, 120, 180, 240])
     fig.tight_layout()
     fig.savefig(GEN / f"cycle_{lang}.svg", transparent=True)
     plt.close(fig)

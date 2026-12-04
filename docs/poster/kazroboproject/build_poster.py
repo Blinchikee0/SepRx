@@ -2,7 +2,7 @@
 
 Run make_assets.py first, then from the repository root:
     python docs/poster/kazroboproject/build_poster.py [--video URL] [--email ADDRESS]
-With --video the QR card gets a real QR code; without it the card shows an empty frame.
+The QR card links to the project video; pass --video to change the link.
 """
 from __future__ import annotations
 
@@ -252,11 +252,12 @@ ul.checks svg { flex: none; width: 9mm; height: 9mm; margin-top: 1mm; fill: none
 .kpi span { font-size: 19pt; line-height: 1.15; color: #334155; }
 .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; flex: 1; min-height: 0; }
 .qrbox { flex: 1; display: flex; gap: 5mm; align-items: center; min-height: 0; }
-.qr { flex: none; width: 52mm; height: 52mm; background: #fff; border-radius: 3mm; display: flex;
+.qr { flex: none; width: 64mm; height: 64mm; background: #fff; border-radius: 3mm; display: flex;
       align-items: center; justify-content: center; text-align: center; font-size: 15pt; color: #64748B;
       border: .8mm dashed #94A3B8; padding: 3mm; }
 .qr img { width: 100%; height: 100%; }
 .qr.real { border: none; }
+.qrbox .link { display: block; margin-top: 3mm; font-size: 24pt; color: #1F3A63; font-weight: 600; }
 .foot { text-align: center; font-size: 17pt; color: #64748B; }
 """
 
@@ -280,7 +281,7 @@ def checks(items):
     return '<ul class="checks">' + "".join(f"<li>{icon('check')}<span>{x}</span></li>" for x in items) + "</ul>"
 
 
-def page(t, qr_src):
+def page(t, qr_src, qr_link=None):
     lang = t["lang"]
     g = lambda n: f"assets/gen/{n}"  # noqa: E731
     problem = ("".join(f"<p>{p}</p>" for p in t["problem"])
@@ -302,7 +303,8 @@ def page(t, qr_src):
            + f'<div class="fig"><img src="{g(f"vp_{lang}.svg")}"><div class="cap">{t["vp_cap"]}</div></div></div>')
     qr_inner = (f'<div class="qr real"><img src="{qr_src}"></div>' if qr_src
                 else f'<div class="qr">{t["qr_empty"]}</div>')
-    qr = f'<div class="qrbox">{qr_inner}<p>{t["qr_text"]}</p></div>'
+    link = f'<span class="link">{qr_link}</span>' if qr_link else ""
+    qr = f'<div class="qrbox">{qr_inner}<p>{t["qr_text"]}{link}</p></div>'
     cont = dots(t["cont"] + ([t["email"]] if t.get("email") else []))
     cards = [
         card("rose", "alert", t["problem_h"], problem, "1 / 1 / 2 / 2"),
@@ -331,6 +333,9 @@ def page(t, qr_src):
 </div></body></html>"""
 
 
+VIDEO = "https://youtu.be/iDA5amLn6zI"
+
+
 def make_qr(url):
     import qrcode
     import qrcode.image.svg
@@ -343,7 +348,7 @@ def make_qr(url):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--video", default=None, help="YouTube link for the QR code")
+    ap.add_argument("--video", default=VIDEO, help="YouTube link for the QR code")
     ap.add_argument("--email", default=None, help="contact e-mail shown on the poster")
     a = ap.parse_args()
     OUT.mkdir(exist_ok=True)
@@ -353,7 +358,7 @@ def main():
         if a.email:
             t["email"] = "e-mail: " + html.escape(a.email)
         src = HERE / f"poster_{lang}.html"
-        src.write_text(page(t, qr_src), encoding="utf-8")
+        src.write_text(page(t, qr_src, a.video.replace('https://', '') if a.video else None), encoding="utf-8")
         pdf = OUT / f"SepRx_poster_KazRoboProject_{lang}.pdf"
         png = OUT / f"SepRx_poster_KazRoboProject_{lang}.png"
         common = [str(EDGE), "--headless=new", "--disable-gpu", "--no-first-run", "--allow-file-access-from-files",
