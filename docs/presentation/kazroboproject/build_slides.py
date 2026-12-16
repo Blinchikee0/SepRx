@@ -13,7 +13,7 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 POSTER = HERE.parents[1] / "poster" / "kazroboproject"
 sys.path.insert(0, str(POSTER))
-from build_poster import EDGE, ICONS, T as P, TONES, VIDEO, make_qr  # noqa: E402
+from build_poster import EDGE, T as P, VIDEO, make_qr  # noqa: E402
 
 OUT = HERE / "out"
 GITHUB = "https://github.com/Blinchikee0/SepRx"
@@ -22,213 +22,234 @@ W, H = 1600, 900
 
 S = {
     "ru": {
-        "nom": "Номинация: Дебют &nbsp;|&nbsp; Возрастная группа: 15-18 лет",
+        "sub": "Инженерный проект команды НИШ г. Актобе",
+        "nom": "Номинация «Дебют», 15-18 лет",
         "who": [("Авторы", "Меңдіхан Абылайхан, 10 класс<br>Сырлыбай Алиби, 11 класс"),
-                ("Руководитель", "Ұзақбаев Нұрлыбай, учитель информатики"),
-                ("Школа", "НИШ г. Актобе")],
-        "prob_more": ["Сепсис: организм в ответ на инфекцию повреждает собственные органы.",
-                      "Самая опасная форма, септический шок, развивается за несколько часов.",
-                      "Давление, пульс и лактат заметно меняются уже тогда, когда органы отказывают."],
-        "an_h": "Аналоги и наше отличие",
+                ("Руководитель", "Ұзақбаев Нұрлыбай,<br>учитель информатики")],
+        "prob": "Сепсис: организм в ответ на инфекцию повреждает собственные органы. Септический шок развивается "
+                "за несколько часов, а давление, пульс и лактат заметно меняются, когда органы уже отказывают.",
+        "an_h": "Аналоги и чем мы отличаемся",
         "an": [("qSOFA, NEWS2", "баллы по давлению, дыханию, сознанию", "срабатывают, когда ухудшение уже началось"),
                ("Epic Sepsis Model, TREWS", "машинное обучение по записям в карте",
                 "у Epic при внешней проверке AUROC около 0,63"),
-               ("Sepsis ImmunoScore (Prenosis)", "анализ крови, одобрен FDA в 2024 году",
+               ("Sepsis ImmunoScore", "анализ крови, одобрен FDA в 2024 году",
                 "нужна лаборатория, нет непрерывного наблюдения"),
-               ("IntelliSep (Cytovale)", "деформируемость лейкоцитов", "один анализ, без прогноза"),
-               ("InSpectra StO₂", "ручной разовый тест с пережатием", "у нас тест автоматический, раз в час")],
+               ("IntelliSep", "деформируемость лейкоцитов", "один анализ, без прогноза"),
+               ("InSpectra StO₂", "ручной разовый тест с пережатием", "тест делают вручную и один раз")],
         "an_cols": ("Аналог", "Как работает", "Ограничение"),
-        "an_note": "<b>SepRx:</b> автоматический повторяющийся тест, прогноз по тренду и анализ иммунного ответа "
-                   "в одном приборе.",
+        "an_us": ("SepRx", "автоматический тест раз в час, прогноз по тренду, анализ иммунного ответа"),
+        "parts_h": "Детали прибора",
+        "parts": ["корпус стенда", "крышка корпуса", "держатель оптики", "камера манжеты",
+                  "основание пластыря", "крышка пластыря", "картридж ImmunoChip", "считыватель картриджа"],
+        "parts_note": "Все детали спроектированы нами в коде и готовы к печати на 3D-принтере.",
         "res2_h": "Виртуальный пациент",
-        "res2": ["Время восстановления после пережатия начинает расти задолго до шока.",
+        "res2": ["Время восстановления после пережатия растёт задолго до шока.",
                  "Тревога сработала на 19-м часу, шок наступил на 28-м.",
-                 "Запас 9 часов, чтобы врачи начали лечение."],
+                 "У врачей есть 9 часов, чтобы начать лечение."],
         "next_h": "Выводы и дальнейшие шаги",
         "next_l": "Выводы", "next_r": "Дальше",
         "end_h": "Спасибо за внимание!",
-        "end_video": "Видео о проекте", "end_code": "Код проекта на GitHub",
+        "end_video": "Видео о проекте", "end_code": "Код и документация",
         "end_q": "Готовы ответить на вопросы",
+        "comp_h": ("Компонент", "Зачем"),
+        "comp": [("ESP32-S3", "управление, цикл 100 Гц"), ("ADS1256 + 2 × OPT101", "оптика, 24 бит"),
+                 ("светодиоды 760 и 850 нм", "кислород в мышце"), ("MPRLS, XGZP6847A", "давление в манжете"),
+                 ("насос и клапан", "накачка и сброс"), ("TLC555 + LM393", "защита без программы")],
     },
     "kk": {
-        "nom": "Номинация: Дебют &nbsp;|&nbsp; Жас тобы: 15-18 жас",
-        "who": [("Авторлары", "Меңдіхан Абылайхан, 10-сынып<br>Сырлыбай Алиби, 11-сынып"),
-                ("Жетекші", "Ұзақбаев Нұрлыбай, информатика пәнінің мұғалімі"),
-                ("Мектеп", "Ақтөбе қ. НЗМ")],
-        "prob_more": ["Сепсис: инфекцияға жауап ретінде ағза өз мүшелерін зақымдайды.",
-                      "Ең қауіпті түрі, септикалық шок, бірнеше сағатта дамиды.",
-                      "Қысым, пульс және лактат ағзалар істен шыға бастағанда ғана айқын өзгереді."],
+        "sub": "Ақтөбе қ. НЗМ командасының инженерлік жобасы",
+        "nom": "«Дебют» номинациясы, 15-18 жас",
+        "who": [("Авторлары", "Меңдіхан Абылайхан, 10&#8209;сынып<br>Сырлыбай Алиби, 11&#8209;сынып"),
+                ("Жетекші", "Ұзақбаев Нұрлыбай,<br>информатика пәнінің мұғалімі")],
+        "prob": "Сепсис: инфекцияға жауап ретінде ағза өз мүшелерін зақымдайды. Септикалық шок бірнеше сағатта "
+                "дамиды, ал қысым, пульс және лактат ағзалар істен шыға бастағанда ғана айқын өзгереді.",
         "an_h": "Аналогтар және біздің айырмашылық",
         "an": [("qSOFA, NEWS2", "қысым, тыныс, сана бойынша ұпайлар", "нашарлау басталғанда ғана әрекет етеді"),
                ("Epic Sepsis Model, TREWS", "картадағы жазбалар бойынша машиналық оқыту",
                 "Epic сыртқы тексеруде AUROC шамамен 0,63"),
-               ("Sepsis ImmunoScore (Prenosis)", "қан талдауы, 2024 жылы FDA мақұлдаған",
+               ("Sepsis ImmunoScore", "қан талдауы, 2024 жылы FDA мақұлдаған",
                 "зертхана керек, үздіксіз бақылау жоқ"),
-               ("IntelliSep (Cytovale)", "лейкоциттердің деформациялануы", "бір талдау, болжамсыз"),
-               ("InSpectra StO₂", "қолмен жасалатын бір реттік қысу сынағы", "бізде сынақ автоматты, сағатына бір рет")],
+               ("IntelliSep", "лейкоциттердің деформациялануы", "бір талдау, болжамсыз"),
+               ("InSpectra StO₂", "қолмен жасалатын қысу сынағы", "сынақ қолмен және бір рет жасалады")],
         "an_cols": ("Аналог", "Қалай жұмыс істейді", "Шектеуі"),
-        "an_note": "<b>SepRx:</b> автоматты қайталанатын сынақ, тренд бойынша болжам және иммундық жауапты талдау "
-                   "бір құрылғыда.",
+        "an_us": ("SepRx", "сағатына бір рет автоматты сынақ, тренд бойынша болжам, иммундық жауапты талдау"),
+        "parts_h": "Құрылғы бөлшектері",
+        "parts": ["стенд корпусы", "корпус қақпағы", "оптика ұстағышы", "манжета камерасы",
+                  "пластырь негізі", "пластырь қақпағы", "ImmunoChip картриджі", "картридж оқу құрылғысы"],
+        "parts_note": "Барлық бөлшекті өзіміз кодпен жобаладық, олар 3D-принтерде басуға дайын.",
         "res2_h": "Виртуалды пациент",
-        "res2": ["Қысудан кейін қалпына келу уақыты шоктан көп бұрын өсе бастайды.",
+        "res2": ["Қысудан кейін қалпына келу уақыты шоктан көп бұрын өседі.",
                  "Дабыл 19-сағатта іске қосылды, шок 28-сағатта басталды.",
-                 "Дәрігерлер емдеуді бастауы үшін 9 сағат қор бар."],
+                 "Дәрігерлерде емдеуді бастауға 9 сағат бар."],
         "next_h": "Қорытынды және келесі қадамдар",
         "next_l": "Қорытынды", "next_r": "Келесі қадамдар",
         "end_h": "Назарларыңызға рахмет!",
-        "end_video": "Жоба туралы видео", "end_code": "Жоба коды GitHub-та",
+        "end_video": "Жоба туралы видео", "end_code": "Код және құжаттама",
         "end_q": "Сұрақтарға жауап беруге дайынбыз",
+        "comp_h": ("Компонент", "Не үшін"),
+        "comp": [("ESP32-S3", "басқару, 100 Гц цикл"), ("ADS1256 + 2 × OPT101", "оптика, 24 бит"),
+                 ("760 және 850 нм диодтар", "бұлшықеттегі оттегі"), ("MPRLS, XGZP6847A", "манжетадағы қысым"),
+                 ("сорғы және клапан", "үрлеу және босату"), ("TLC555 + LM393", "бағдарламасыз қорғаныс")],
     },
 }
 
+NAVY, TEAL, ROSE = "#14213D", "#0E8C96", "#C2415D"
 CSS = f"""
 @page {{ size: {W}px {H}px; margin: 0; }}
 * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-body {{ font-family: 'Segoe UI', sans-serif; color: #1F2937; -webkit-print-color-adjust: exact; print-color-adjust: exact; }}
-.slide {{ width: {W}px; height: {H}px; position: relative; overflow: hidden; background: #F6F8FB;
-          page-break-after: always; padding: 56px 72px 64px; display: flex; flex-direction: column; }}
+body {{ font-family: 'Segoe UI', sans-serif; color: #1F2937; -webkit-print-color-adjust: exact;
+        print-color-adjust: exact; }}
+.slide {{ width: {W}px; height: {H}px; position: relative; overflow: hidden; background: #fff;
+          page-break-after: always; padding: 70px 90px 90px; display: flex; flex-direction: column; }}
 .slide:last-child {{ page-break-after: auto; }}
-.top {{ display: flex; align-items: center; gap: 20px; margin-bottom: 34px; }}
-.ic {{ width: 64px; height: 64px; border-radius: 50%; background: var(--c); display: flex; align-items: center;
-       justify-content: center; flex: none; }}
-.ic svg {{ width: 36px; height: 36px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round;
-           stroke-linejoin: round; }}
-h2 {{ font-size: 46px; font-weight: 800; color: var(--c); line-height: 1.1; }}
-.logo {{ position: absolute; right: 56px; top: 44px; height: 70px; }}
-.foot {{ position: absolute; left: 72px; right: 72px; bottom: 22px; display: flex; justify-content: space-between;
-         font-size: 18px; color: #64748B; }}
-.body {{ flex: 1; display: flex; gap: 40px; min-height: 0; }}
-.col {{ flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 26px; min-width: 0; }}
-.card {{ background: #fff; border-radius: 18px; padding: 26px 30px; box-shadow: 0 2px 10px rgba(15,23,42,.07); }}
-p, li {{ font-size: 33px; line-height: 1.35; }}
-ul.dots {{ list-style: none; display: flex; flex-direction: column; gap: 22px; }}
-ul.dots li {{ padding-left: 30px; position: relative; }}
-ul.dots li::before {{ content: ""; position: absolute; left: 4px; top: 18px; width: 11px; height: 11px;
-                      border-radius: 50%; background: var(--c); }}
-.stat {{ display: flex; align-items: center; gap: 26px; }}
-.stat b {{ font-size: 88px; font-weight: 800; color: var(--c); line-height: 1; white-space: nowrap; min-width: 210px; }}
-.stat span {{ font-size: 30px; line-height: 1.3; }}
-ol.steps {{ list-style: none; counter-reset: s; display: flex; flex-direction: column; gap: 24px; font-size: 33px; }}
-ol.steps li {{ counter-increment: s; display: flex; gap: 18px; align-items: flex-start; }}
-ol.steps li::before {{ content: counter(s); flex: none; width: 46px; height: 46px; border-radius: 50%;
-                       background: var(--c); color: #fff; font-weight: 700; font-size: 24px; display: flex;
-                       align-items: center; justify-content: center; margin-top: -2px; }}
-.fig {{ background: #fff; border-radius: 18px; padding: 18px; display: flex; flex-direction: column;
-        align-items: center; justify-content: center; box-shadow: 0 2px 10px rgba(15,23,42,.07); min-height: 0; }}
+h2 {{ font-size: 50px; font-weight: 700; color: {NAVY}; line-height: 1.1; margin-bottom: 44px;
+      letter-spacing: -.5px; }}
+.foot {{ position: absolute; left: 90px; right: 90px; bottom: 30px; display: flex; align-items: center;
+         gap: 16px; font-size: 18px; color: #94A3B8; }}
+.foot img {{ height: 36px; }}
+.foot .n {{ margin-left: auto; font-weight: 600; color: #64748B; }}
+.row {{ flex: 1; display: flex; gap: 70px; min-height: 0; }}
+.col {{ flex: 1; display: flex; flex-direction: column; justify-content: center; min-width: 0; }}
+p, li {{ font-size: 31px; line-height: 1.4; }}
+.lead {{ font-size: 36px; line-height: 1.4; color: #111827; }}
+.muted {{ color: #64748B; }}
+.lines {{ list-style: none; }}
+.lines li {{ padding: 18px 0; border-top: 1px solid #E5E7EB; }}
+.lines li:last-child {{ border-bottom: 1px solid #E5E7EB; }}
+.lines b {{ color: {NAVY}; }}
+.num {{ list-style: none; counter-reset: n; }}
+.num li {{ counter-increment: n; display: flex; gap: 26px; padding: 15px 0; border-top: 1px solid #E5E7EB; }}
+.num li:last-child {{ border-bottom: 1px solid #E5E7EB; }}
+.num li::before {{ content: counter(n, decimal-leading-zero); color: {TEAL}; font-weight: 700; width: 46px;
+                   flex: none; }}
+.big {{ font-size: 150px; font-weight: 700; color: {ROSE}; line-height: 1; letter-spacing: -3px; }}
+.bigcap {{ font-size: 28px; line-height: 1.35; color: #374151; margin-top: 14px; max-width: 520px; }}
+.fig {{ display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; }}
 .fig img {{ max-width: 100%; min-height: 0; flex: 1; object-fit: contain; }}
-.cap {{ font-size: 24px; color: #475569; text-align: center; margin-top: 8px; }}
-.note {{ background: var(--t); border-radius: 14px; padding: 22px 28px; font-size: 30px; line-height: 1.35; }}
-table {{ width: 100%; border-collapse: separate; border-spacing: 0 8px; }}
-th {{ text-align: left; font-size: 25px; color: #64748B; font-weight: 600; padding: 0 18px; }}
-td {{ background: #fff; font-size: 25px; padding: 12px 18px; line-height: 1.3; }}
-td:first-child {{ border-radius: 12px 0 0 12px; font-weight: 700; color: var(--c); width: 31%; }}
-td:last-child {{ border-radius: 0 12px 12px 0; }}
-.kpis {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin-bottom: 26px; }}
-.kpi {{ background: #fff; border-radius: 16px; padding: 20px 24px; box-shadow: 0 2px 10px rgba(15,23,42,.07); }}
-.kpi b {{ display: block; font-size: 56px; font-weight: 800; color: var(--c); white-space: nowrap; }}
-.kpi span {{ font-size: 25px; line-height: 1.3; color: #334155; }}
-.parts {{ display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }}
-.parts .fig img {{ height: 150px; flex: none; }}
-.title {{ background: #1F3A63; color: #fff; padding: 56px 80px; }}
-.title .logos {{ display: flex; justify-content: space-between; }}
-.title .logos div {{ background: #fff; border-radius: 16px; padding: 12px 22px; height: 116px; display: flex;
-                     align-items: center; }}
-.title .logos img {{ height: 92px; }}
-.title h1 {{ font-size: 60px; font-weight: 800; line-height: 1.2; margin: 60px 0 30px; max-width: 1000px; }}
-.title .hero {{ position: absolute; right: 60px; top: 230px; width: 440px; }}
-.pill {{ display: inline-block; background: #0E8C96; color: #fff; border-radius: 40px; padding: 4px 26px;
-         font-weight: 800; font-size: 34px; margin-right: 18px; }}
-.title .nom {{ font-size: 28px; color: #CBD5E1; display: flex; align-items: center; }}
-.title .who {{ margin-top: auto; display: grid; grid-template-columns: 1.1fr 1.2fr .8fr; gap: 30px;
-               border-top: 1px solid rgba(255,255,255,.25); padding-top: 28px; }}
-.title .who b {{ display: block; font-size: 20px; color: #94A3B8; font-weight: 600; text-transform: uppercase;
-                 letter-spacing: 1px; margin-bottom: 6px; }}
-.title .who span {{ font-size: 30px; line-height: 1.35; }}
-.end {{ background: #1F3A63; color: #fff; align-items: center; text-align: center; }}
-.end h2 {{ color: #fff; font-size: 64px; margin: 30px 0 44px; }}
-.links {{ display: flex; gap: 60px; justify-content: center; }}
-.links > div {{ background: #fff; color: #1F2937; border-radius: 20px; padding: 26px 34px; display: flex;
-                flex-direction: column; align-items: center; gap: 12px; width: 420px; }}
-.links img {{ width: 230px; height: 230px; }}
-.links b {{ font-size: 28px; }}
-.links span {{ font-size: 25px; color: #1F3A63; font-weight: 600; }}
-.end .q {{ font-size: 28px; color: #CBD5E1; margin-top: 40px; }}
+.cap {{ font-size: 22px; color: #64748B; margin-top: 10px; text-align: center; }}
+.panel {{ background: #F1F4F7; }}
+table {{ width: 100%; border-collapse: collapse; }}
+th {{ text-align: left; font-size: 22px; color: #64748B; font-weight: 600; padding: 0 20px 12px 0;
+      border-bottom: 2px solid {NAVY}; }}
+td {{ font-size: 26px; padding: 15px 20px 15px 0; border-bottom: 1px solid #E5E7EB; line-height: 1.3;
+      vertical-align: top; }}
+td:first-child {{ font-weight: 700; color: {NAVY}; width: 30%; }}
+table.comp td:first-child {{ width: 52%; }}
+tr.us td {{ background: #E7F4F5; color: #0B5F66; font-weight: 600; border-bottom: none; }}
+tr.us td:first-child {{ padding-left: 16px; color: {TEAL}; }}
+.kpis {{ display: grid; grid-template-columns: repeat(4, 1fr); margin-bottom: 30px; }}
+.kpi {{ padding: 0 28px; border-left: 1px solid #E5E7EB; }}
+.kpi:first-child {{ padding-left: 0; border-left: none; }}
+.kpi b {{ display: block; font-size: 58px; font-weight: 700; color: {TEAL}; white-space: nowrap;
+          letter-spacing: -1px; }}
+.kpi span {{ font-size: 23px; line-height: 1.3; color: #4B5563; }}
+.grid {{ display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr 1fr; gap: 10px 30px;
+         flex: 1; min-height: 0; }}
+.grid .fig img {{ max-height: 210px; }}
+.grid .cap {{ color: #374151; font-size: 23px; }}
+.title {{ padding: 0; flex-direction: row; }}
+.title .l {{ flex: 1.25; padding: 70px 80px 60px 90px; display: flex; flex-direction: column; }}
+.title .r {{ flex: 1; position: relative; }}
+.title .logos {{ display: flex; gap: 34px; align-items: center; }}
+.title .logos img {{ height: 84px; }}
+.title h1 {{ font-size: 50px; font-weight: 700; color: {NAVY}; line-height: 1.18; margin: 70px 0 26px;
+             letter-spacing: -.5px; }}
+.title .brand {{ font-size: 30px; color: {TEAL}; font-weight: 700; }}
+.title .brand span {{ color: #64748B; font-weight: 400; }}
+.title .who {{ margin-top: auto; display: flex; gap: 50px; }}
+.title .who div:first-child {{ white-space: nowrap; }}
+.title .who b {{ display: block; font-size: 19px; color: #94A3B8; font-weight: 600; text-transform: uppercase;
+                 letter-spacing: 1.5px; margin-bottom: 8px; }}
+.title .who span {{ font-size: 26px; line-height: 1.4; }}
+.title .r img {{ position: absolute; }}
+.end {{ background: {NAVY}; color: #fff; align-items: center; justify-content: center; text-align: center; }}
+.end h2 {{ color: #fff; font-size: 64px; margin-bottom: 60px; }}
+.links {{ display: flex; gap: 90px; justify-content: center; }}
+.links > div {{ display: flex; flex-direction: column; align-items: center; gap: 14px; }}
+.links img {{ width: 250px; height: 250px; background: #fff; padding: 14px; border-radius: 10px; }}
+.links b {{ font-size: 28px; font-weight: 600; }}
+.links span {{ font-size: 24px; color: #9FD8DD; }}
+.end .q {{ font-size: 28px; color: #CBD5E1; margin-top: 56px; }}
 """
 
 
-def icon(name):
-    return f'<div class="ic"><svg viewBox="0 0 24 24">{ICONS[name]}</svg></div>'
+def g(f):
+    return f"{A}/gen/{f}"
 
 
-def slide(tone, ico, title, body, n, foot):
-    tint, col = TONES[tone]
-    return (f'<section class="slide" style="--c:{col};--t:{tint}">'
-            f'<img class="logo" src="{A}/logo_kazrobotics.png">'
-            f'<div class="top">{icon(ico)}<h2>{title}</h2></div><div class="body">{body}</div>'
-            f'<div class="foot"><span>{foot}</span><span>{n}</span></div></section>')
+def slide(title, body, n, lang, cls="", style=""):
+    foot = "KazRoboProject-2026 &nbsp;·&nbsp; SepRx" if lang else ""
+    return (f'<section class="slide {cls}" style="{style}"><h2>{title}</h2>{body}'
+            f'<div class="foot"><img src="{A}/logo_kazrobotics.png"><span>{foot}</span>'
+            f'<span class="n">{n}</span></div></section>')
 
 
-def dots(items):
-    return '<ul class="dots">' + "".join(f"<li>{x}</li>" for x in items) + "</ul>"
+def lines(items):
+    return '<ul class="lines">' + "".join(f"<li>{x}</li>" for x in items) + "</ul>"
+
+
+def num(items):
+    return '<ol class="num">' + "".join(f"<li><span>{x}</span></li>" for x in items) + "</ol>"
 
 
 def deck(lang, qr_video, qr_git):
     t, s = P[lang], S[lang]
-    g = lambda f: f"{A}/gen/{f}"  # noqa: E731
-    foot = "KazRoboProject-2026 &nbsp;|&nbsp; SepRx"
     out = []
     who = "".join(f"<div><b>{k}</b><span>{v}</span></div>" for k, v in s["who"])
-    out.append(f'<section class="slide title"><div class="logos"><div><img src="{A}/logo_kazrobotics.png"></div>'
-               f'<div><img src="{A}/logo_kazroboproject.png"></div></div><h1>{t["title"]}</h1>'
-               f'<img class="hero" src="{g("r_patch_base.png")}">'
-               f'<div class="nom"><span class="pill">SepRx</span>{s["nom"]}</div><div class="who">{who}</div>'
-               f'</section>')
-    stats = "".join(f'<div class="card stat"><b>{v}</b><span>{x}</span></div>' for v, x in (t["stat1"], t["stat2"]))
+    out.append(
+        f'<section class="slide title"><div class="l"><div class="logos"><img src="{A}/logo_kazrobotics.png">'
+        f'<img src="{A}/logo_kazroboproject.png"></div><h1>{t["title"]}</h1>'
+        f'<div class="brand">SepRx <span>&nbsp;|&nbsp; {s["nom"]}</span></div><div class="who">{who}</div></div>'
+        f'<div class="r panel">'
+        f'<img src="{g("r_patch_lid.png")}" style="width:470px;left:90px;top:90px">'
+        f'<img src="{g("r_patch_base.png")}" style="width:520px;left:60px;top:330px">'
+        f'<img src="{g("r_cartridge.png")}" style="width:300px;left:320px;top:640px">'
+        f'</div></section>')
     pages = [
-        ("rose", "alert", t["problem_h"],
-         f'<div class="col"><div class="card">{dots(s["prob_more"])}</div></div>'
-         f'<div class="col" style="justify-content:center">{stats}</div>'),
-        ("rose", "list", s["an_h"],
-         '<div class="col"><table><tr>' + "".join(f"<th>{c}</th>" for c in s["an_cols"]) + "</tr>"
+        (t["problem_h"],
+         f'<div class="row"><div class="col"><p class="lead">{s["prob"]}</p></div>'
+         f'<div class="col" style="gap:50px"><div><div class="big">{t["stat1"][0]}</div>'
+         f'<div class="bigcap">{t["stat1"][1]}</div></div><div><div class="big">{t["stat2"][0]}</div>'
+         f'<div class="bigcap">{t["stat2"][1]}</div></div></div></div>'),
+        (s["an_h"],
+         '<table><tr>' + "".join(f"<th>{c}</th>" for c in s["an_cols"]) + "</tr>"
          + "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>" for a, b, c in s["an"])
-         + f'</table><div class="note">{s["an_note"]}</div></div>'),
-        ("amber", "target", t["goal_h"],
-         f'<div class="col"><div class="card"><p>{t["goal"]}</p></div>'
-         f'<div class="card"><ol class="steps">' + "".join(f"<li>{x}</li>" for x in t["tasks"]) + "</ol></div></div>"
-         f'<div class="col" style="flex:.8"><div class="card"><p style="font-weight:700;margin-bottom:14px">'
-         f'{t["nov_h"]}</p>{dots(t["nov"])}</div></div>'),
-        ("violet", "flow", t["prin_h"],
-         '<div class="col" style="flex:.9"><ol class="steps">' + "".join(f"<li><p>{x}</p></li>" for x in t["steps"])
-         + f'</ol></div><div class="col"><div class="fig" style="flex:1"><img src="{g(f"cycle_{lang}.svg")}">'
-         f'<div class="cap">{t["cycle_cap"]}</div></div></div>'),
-        ("blue", "box", t["proto_h"],
-         f'<div class="col" style="flex:1.1"><div class="fig" style="flex:1"><img src="{g("r_bench_box_base.png")}">'
-         f'<div class="cap">{t["proto_main"]}</div></div></div><div class="col"><div class="parts">'
-         + "".join(f'<div class="fig"><img src="{g(f)}"><div class="cap">{n}</div></div>'
-                   for f, n in zip(("r_optode_holder.png", "r_patch_base.png", "r_cartridge.png"), t["proto_parts"]))
-         + f'</div><div class="note">{t["proto_note"]}</div></div>'),
-        ("teal", "cpu", t["tech_h"],
-         f'<div class="col"><div class="card">{dots(t["tech"])}</div></div>'
-         f'<div class="col" style="flex:.8;justify-content:center"><div class="note">{t["safety"]}</div>'
-         f'<div class="card"><p>{t["tech_cost"]}</p></div></div>'),
-        ("blue", "chart", t["res_h"],
-         '<div class="col"><div class="kpis" style="margin:0">'
-         + "".join(f'<div class="kpi"><b>{v}</b><span>{x}</span></div>' for v, x in t["kpi"])
+         + f'<tr class="us"><td>{s["an_us"][0]}</td><td colspan="2">{s["an_us"][1]}</td></tr></table>'),
+        (t["goal_h"],
+         f'<div class="row"><div class="col"><p class="lead">{t["goal"]}</p>'
+         f'<p class="muted" style="margin-top:34px;font-size:28px">{t["nov"][0]}</p></div>'
+         f'<div class="col">{num(t["tasks"])}</div></div>'),
+        (t["prin_h"],
+         f'<div class="row"><div class="col fig" style="flex:1.15"><img src="{g(f"cycle_{lang}.svg")}">'
+         f'<div class="cap">{t["cycle_cap"]}</div></div><div class="col">{num(t["steps"])}</div></div>'),
+        (s["parts_h"],
+         '<div class="grid">' + "".join(
+             f'<div class="fig"><img src="{g(f"r_{f}.png")}"><div class="cap">{c}</div></div>'
+             for f, c in zip(("bench_box_base", "bench_box_lid", "optode_holder", "cuff_bladder", "patch_base",
+                              "patch_lid", "cartridge", "reader_dock"), s["parts"]))
+         + f'</div><p class="muted" style="font-size:25px;margin-top:14px">{s["parts_note"]}</p>'),
+        (t["tech_h"],
+         f'<div class="row"><div class="col" style="flex:1.2"><table class="comp"><tr><th>{s["comp_h"][0]}</th><th>{s["comp_h"][1]}</th></tr>'
+         + "".join(f"<tr><td>{a}</td><td>{b}</td></tr>" for a, b in s["comp"])
+         + f'</table></div><div class="col" style="flex:.85"><div class="fig" style="height:330px">'
+         f'<img src="{g("r_optode_holder.png")}"></div>'
+         f'<p style="font-size:26px;margin-top:30px">{t["safety"]}</p></div></div>'),
+        (t["res_h"],
+         '<div class="kpis">' + "".join(f'<div class="kpi"><b>{v}</b><span>{x}</span></div>' for v, x in t["kpi"])
          + f'</div><div class="fig" style="flex:1"><img src="{g(f"sbp_{lang}.svg")}">'
-         f'<div class="cap">{t["sbp_cap"]}</div></div></div>'),
-        ("blue", "heart", s["res2_h"],
-         f'<div class="col" style="flex:1.4"><div class="fig" style="flex:1"><img src="{g(f"vp_{lang}.svg")}">'
-         f'<div class="cap">{t["vp_cap"]}</div></div></div>'
-         f'<div class="col" style="justify-content:center"><div class="card">{dots(s["res2"])}</div></div>'),
-        ("green", "trend", s["next_h"],
-         f'<div class="col" style="flex:1.4"><div class="card"><p style="font-weight:700;margin-bottom:14px">'
-         f'{s["next_l"]}</p>{dots(t["con"])}</div></div><div class="col"><div class="card">'
-         f'<p style="font-weight:700;margin-bottom:14px">{s["next_r"]}</p>{dots(t["pers"])}</div></div>'),
+         f'<div class="cap">{t["sbp_cap"]}</div></div>'),
+        (s["res2_h"],
+         f'<div class="row"><div class="col fig" style="flex:1.4"><img src="{g(f"vp_{lang}.svg")}">'
+         f'<div class="cap">{t["vp_cap"]}</div></div><div class="col">{lines(s["res2"])}</div></div>'),
+        (s["next_h"],
+         f'<div class="row"><div class="col" style="flex:1.45"><p class="muted" style="font-size:24px;'
+         f'margin-bottom:10px">{s["next_l"]}</p>{lines(t["con"])}</div>'
+         f'<div class="col"><p class="muted" style="font-size:24px;margin-bottom:10px">{s["next_r"]}</p>'
+         f'{num(t["pers"])}</div></div>'),
     ]
-    for i, (tone, ico, title, body) in enumerate(pages, start=2):
-        out.append(slide(tone, ico, title, body, i, foot))
-    out.append(f'<section class="slide end"><img src="{A}/logo_kazrobotics.png" style="height:90px;background:#fff;'
-               f'border-radius:14px;padding:8px 18px"><h2>{s["end_h"]}</h2><div class="links">'
+    for i, (title, body) in enumerate(pages, start=2):
+        out.append(slide(title, body, i, lang))
+    out.append(f'<section class="slide end"><h2>{s["end_h"]}</h2><div class="links">'
                f'<div><img src="{qr_video}"><b>{s["end_video"]}</b><span>{VIDEO.replace("https://", "")}</span></div>'
                f'<div><img src="{qr_git}"><b>{s["end_code"]}</b><span>{GITHUB.replace("https://", "")}</span></div>'
                f'</div><div class="q">{s["end_q"]}</div></section>')
