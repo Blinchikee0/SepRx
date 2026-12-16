@@ -15,7 +15,9 @@ HERE = pathlib.Path(__file__).resolve().parent
 ASSETS = HERE / "assets"
 GEN = ASSETS / "gen"
 OUT = HERE / "out"
-EDGE = pathlib.Path("C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe")
+EDGE = next((p for p in [pathlib.Path("C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"),
+                          *sorted(pathlib.Path("C:/Program Files (x86)/Microsoft/Edge/Application").glob("*/msedge.exe")),
+                          pathlib.Path("C:/Program Files/Google/Chrome/Application/chrome.exe")] if p.exists()), None)
 
 ICONS = {
     "alert": '<path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5"/><circle cx="12" cy="18" r=".7"/>',
