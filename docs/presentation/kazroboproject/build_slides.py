@@ -94,6 +94,7 @@ S = {
 }
 
 NAVY, TEAL, ROSE = "#14213D", "#0E8C96", "#C2415D"
+PW = 540
 CSS = f"""
 @page {{ size: {W}px {H}px; margin: 0; }}
 * {{ box-sizing: border-box; margin: 0; padding: 0; }}
@@ -104,7 +105,7 @@ body {{ font-family: 'Segoe UI', sans-serif; color: #1F2937; -webkit-print-color
 .slide:last-child {{ page-break-after: auto; }}
 h2 {{ font-size: 50px; font-weight: 700; color: {NAVY}; line-height: 1.1; margin-bottom: 44px;
       letter-spacing: -.5px; }}
-.foot {{ position: absolute; left: 90px; right: 90px; bottom: 30px; display: flex; align-items: center;
+.foot {{ position: absolute; left: var(--fl, 90px); right: var(--fr, 90px); bottom: 30px; display: flex; align-items: center;
          gap: 16px; font-size: 18px; color: #94A3B8; }}
 .foot img {{ height: 36px; }}
 .foot .n {{ margin-left: auto; font-weight: 600; color: #64748B; }}
@@ -128,6 +129,15 @@ p, li {{ font-size: 31px; line-height: 1.4; }}
 .fig img {{ max-width: 100%; min-height: 0; flex: 1; object-fit: contain; }}
 .cap {{ font-size: 22px; color: #64748B; margin-top: 10px; text-align: center; }}
 .panel {{ background: #F1F4F7; }}
+.photo {{ position: absolute; top: 0; width: {PW}px; height: {H}px; }}
+.photo img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
+.photo span {{ position: absolute; left: 14px; bottom: 12px; font-size: 13px; color: #fff;
+               background: rgba(15,23,42,.55); padding: 3px 8px; border-radius: 4px; }}
+.pair {{ display: flex; gap: 60px; margin-top: 70px; }}
+.pair .big {{ font-size: 130px; }}
+.grid2 {{ display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; }}
+.grid2 li:nth-last-child(2) {{ border-bottom: 1px solid #E5E7EB; }}
+.tight li {{ padding: 8px 0; font-size: 26px; line-height: 1.32; }}
 table {{ width: 100%; border-collapse: collapse; }}
 th {{ text-align: left; font-size: 22px; color: #64748B; font-weight: 600; padding: 0 20px 12px 0;
       border-bottom: 2px solid {NAVY}; }}
@@ -177,9 +187,25 @@ def g(f):
     return f"{A}/gen/{f}"
 
 
-def slide(title, body, n, lang, cls="", style=""):
-    foot = "KazRoboProject-2026 &nbsp;·&nbsp; SepRx" if lang else ""
-    return (f'<section class="slide {cls}" style="{style}"><h2>{title}</h2>{body}'
+PHOTOS = {  # file, credit as the licence asks
+    "icu": ("icu.jpg", "BBD Editor / Wikimedia Commons, CC BY-SA 4.0"),
+    "bp": ("bp_cuff.jpg", "Víctor Santa María / Wikimedia Commons, CC BY 2.0"),
+    "board": ("breadboard.jpg", "RetroEditor / Wikimedia Commons, CC BY-SA 4.0"),
+    "printer": ("printer.jpg", "Leonhard Lenz / Wikimedia Commons, CC BY-SA 4.0"),
+}
+
+
+def slide(title, body, n, lang, photo=None):
+    foot = "KazRoboProject-2026 &nbsp;·&nbsp; SepRx"
+    style, ph = "", ""
+    if photo:
+        key, side, pos = photo
+        f, credit = PHOTOS[key]
+        style = f"padding-{side}:{PW + 70}px;--fl:{PW + 70 if side == 'left' else 90}px;" \
+                f"--fr:{PW + 70 if side == 'right' else 90}px"
+        ph = (f'<div class="photo" style="{side}:0"><img src="photos/{f}" style="object-position:{pos}">'
+              f'<span>Photo: {credit}</span></div>')
+    return (f'<section class="slide" style="{style}">{ph}<h2>{title}</h2>{body}'
             f'<div class="foot"><img src="{A}/logo_kazrobotics.png"><span>{foot}</span>'
             f'<span class="n">{n}</span></div></section>')
 
@@ -188,8 +214,8 @@ def lines(items):
     return '<ul class="lines">' + "".join(f"<li>{x}</li>" for x in items) + "</ul>"
 
 
-def num(items):
-    return '<ol class="num">' + "".join(f"<li><span>{x}</span></li>" for x in items) + "</ol>"
+def num(items, cls=""):
+    return f'<ol class="num {cls}">' + "".join(f"<li><span>{x}</span></li>" for x in items) + "</ol>"
 
 
 def deck(lang, qr_video, qr_git):
@@ -207,18 +233,17 @@ def deck(lang, qr_video, qr_git):
         f'</div></section>')
     pages = [
         (t["problem_h"],
-         f'<div class="row"><div class="col"><p class="lead">{s["prob"]}</p></div>'
-         f'<div class="col" style="gap:50px"><div><div class="big">{t["stat1"][0]}</div>'
-         f'<div class="bigcap">{t["stat1"][1]}</div></div><div><div class="big">{t["stat2"][0]}</div>'
-         f'<div class="bigcap">{t["stat2"][1]}</div></div></div></div>'),
+         f'<p class="lead" style="font-size:33px">{s["prob"]}</p><div class="pair">'
+         f'<div><div class="big">{t["stat1"][0]}</div><div class="bigcap">{t["stat1"][1]}</div></div>'
+         f'<div><div class="big">{t["stat2"][0]}</div><div class="bigcap">{t["stat2"][1]}</div></div></div>',
+         ("icu", "right", "30% center")),
         (s["an_h"],
          '<table><tr>' + "".join(f"<th>{c}</th>" for c in s["an_cols"]) + "</tr>"
          + "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>" for a, b, c in s["an"])
          + f'<tr class="us"><td>{s["an_us"][0]}</td><td colspan="2">{s["an_us"][1]}</td></tr></table>'),
         (t["goal_h"],
-         f'<div class="row"><div class="col"><p class="lead">{t["goal"]}</p>'
-         f'<p class="muted" style="margin-top:34px;font-size:28px">{t["nov"][0]}</p></div>'
-         f'<div class="col">{num(t["tasks"])}</div></div>'),
+         f'<p class="lead" style="margin-bottom:34px">{t["goal"]}</p>{num(t["tasks"])}',
+         ("bp", "left", "62% center")),
         (t["prin_h"],
          f'<div class="row"><div class="col fig" style="flex:1.15"><img src="{g(f"cycle_{lang}.svg")}">'
          f'<div class="cap">{t["cycle_cap"]}</div></div><div class="col">{num(t["steps"])}</div></div>'),
@@ -229,11 +254,10 @@ def deck(lang, qr_video, qr_git):
                               "patch_lid", "cartridge", "reader_dock"), s["parts"]))
          + f'</div><p class="muted" style="font-size:25px;margin-top:14px">{s["parts_note"]}</p>'),
         (t["tech_h"],
-         f'<div class="row"><div class="col" style="flex:1.2"><table class="comp"><tr><th>{s["comp_h"][0]}</th><th>{s["comp_h"][1]}</th></tr>'
+         f'<div class="row"><div class="col"><table class="comp"><tr><th>{s["comp_h"][0]}</th><th>{s["comp_h"][1]}</th></tr>'
          + "".join(f"<tr><td>{a}</td><td>{b}</td></tr>" for a, b in s["comp"])
-         + f'</table></div><div class="col" style="flex:.85"><div class="fig" style="height:330px">'
-         f'<img src="{g("r_optode_holder.png")}"></div>'
-         f'<p style="font-size:26px;margin-top:30px">{t["safety"]}</p></div></div>'),
+         + f'</table><p style="font-size:27px;margin-top:30px">{t["safety"]}</p></div></div>',
+         ("board", "right", "center")),
         (t["res_h"],
          '<div class="kpis">' + "".join(f'<div class="kpi"><b>{v}</b><span>{x}</span></div>' for v, x in t["kpi"])
          + f'</div><div class="fig" style="flex:1"><img src="{g(f"sbp_{lang}.svg")}">'
@@ -242,13 +266,14 @@ def deck(lang, qr_video, qr_git):
          f'<div class="row"><div class="col fig" style="flex:1.4"><img src="{g(f"vp_{lang}.svg")}">'
          f'<div class="cap">{t["vp_cap"]}</div></div><div class="col">{lines(s["res2"])}</div></div>'),
         (s["next_h"],
-         f'<div class="row"><div class="col" style="flex:1.45"><p class="muted" style="font-size:24px;'
-         f'margin-bottom:10px">{s["next_l"]}</p>{lines(t["con"])}</div>'
-         f'<div class="col"><p class="muted" style="font-size:24px;margin-bottom:10px">{s["next_r"]}</p>'
-         f'{num(t["pers"])}</div></div>'),
+         f'<p class="muted" style="font-size:23px;margin-bottom:6px">{s["next_l"]}</p>'
+         f'<div class="tight">{lines(t["con"])}</div>'
+         f'<p class="muted" style="font-size:23px;margin:18px 0 4px">{s["next_r"]}</p>'
+         + num(t["pers"], "tight grid2"),
+         ("printer", "left", "center")),
     ]
-    for i, (title, body) in enumerate(pages, start=2):
-        out.append(slide(title, body, i, lang))
+    for i, (title, body, *ph) in enumerate(pages, start=2):
+        out.append(slide(title, body, i, lang, ph[0] if ph else None))
     out.append(f'<section class="slide end"><h2>{s["end_h"]}</h2><div class="links">'
                f'<div><img src="{qr_video}"><b>{s["end_video"]}</b><span>{VIDEO.replace("https://", "")}</span></div>'
                f'<div><img src="{qr_git}"><b>{s["end_code"]}</b><span>{GITHUB.replace("https://", "")}</span></div>'

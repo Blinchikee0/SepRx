@@ -1,0 +1,5 @@
+Photos from Wikimedia Commons, used under their licences:
+icu.jpg: ICU Bayview Hospital .jpg by BBD Editor, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:ICU_Bayview_Hospital_.jpg
+bp_cuff.jpg: Blood pressure measurement (1).jpg by Víctor Santa María from Buenos Aires, Argentina, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Blood_pressure_measurement_(1).jpg
+breadboard.jpg: ESP-01 WiFi Breadboard Project.jpg by RetroEditor, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:ESP-01_WiFi_Breadboard_Project.jpg
+printer.jpg: 3D printer at 35c3 01.jpg by Leonhard Lenz, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:3D_printer_at_35c3_01.jpg
