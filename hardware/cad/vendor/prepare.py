@@ -8,6 +8,7 @@ meshes.npz, so this package is needed only after a change of models.csv.
 """
 import pathlib
 
+import manifold3d
 import numpy as np
 from manifold3d import Manifold, Mesh
 from OCP.BRep import BRep_Tool
@@ -173,7 +174,10 @@ def take_connector():
 
 
 def closed(V, F):
-    m = Manifold(Mesh(V.astype(np.float32), F.astype(np.uint32)))
+    try:
+        m = Manifold(Mesh(V.astype(np.float32), F.astype(np.uint32)))
+    except getattr(manifold3d, "ManifoldError", ValueError):       # raised since version 4 of the library
+        return False
     return not m.is_empty() and m.volume() > 0
 
 

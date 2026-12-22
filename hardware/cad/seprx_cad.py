@@ -15,6 +15,7 @@ import struct
 import sys
 from typing import Dict, Tuple
 
+import manifold3d
 import numpy as np
 from manifold3d import CrossSection, JoinType, Manifold, Mesh
 
@@ -24,6 +25,8 @@ import csg  # noqa: E402
 import printed  # noqa: E402
 
 
+# since version 4 the library raises this for a mesh with a gap, before that it returned an empty body
+OpenMesh = getattr(manifold3d, "ManifoldError", ValueError)
 MESHES = np.load(pathlib.Path(__file__).resolve().parent / "vendor" / "meshes.npz")
 
 
@@ -34,6 +37,14 @@ def stock_mesh(name):
     return v.astype(float), f.astype(np.int64), p[c] / 255.0, s
 
 
+def closed_body(v, f):
+    """The mesh as a body, an empty one if the mesh has a gap."""
+    try:
+        return Manifold(Mesh(v.astype(np.float32), f.astype(np.uint32)))
+    except OpenMesh:
+        return Manifold()
+
+
 @functools.lru_cache(None)
 def stock_solid(name):
     """The same model as one closed body. A solid whose mesh has a gap is replaced by its convex hull."""
@@ -41,7 +52,7 @@ def stock_solid(name):
     out = Manifold()
     for k in range(int(s.max()) + 1):
         used, index = np.unique(f[s == k], return_inverse=True)
-        m = Manifold(Mesh(v[used].astype(np.float32), index.reshape(-1, 3).astype(np.uint32)))
+        m = closed_body(v[used], index.reshape(-1, 3))
         out = out + (m if m.volume() > 0 else Manifold.hull_points(v[used]))
     return out
 
