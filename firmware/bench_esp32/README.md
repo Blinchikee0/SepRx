@@ -23,7 +23,7 @@ Without PlatformIO (any g++, clang or zig c++):
 cd host_sim; g++ -std=c++17 -I../src sim_main.cpp ../src/vot_fsm.cpp ../src/oscillometry.cpp -o sim; ./sim
 ```
 
-Status: the state machine and oscillometry compile and pass the host simulator (8/8). `main.cpp` and
+Status: the state machine and oscillometry compile and pass the host simulator (10/10). `main.cpp` and
 `nirs_ads1256.cpp` depend on Arduino-ESP32 and the Adafruit libraries. They are compiled in CI against small stub
 headers (`host_sim/arduino_stubs`, `host_sim/check_arduino_glue.sh`) with `-Wall -Wextra -Wformat=2 -Werror`, for both
 the ESP-IDF 5 watchdog API (Arduino-ESP32 core 3.x) and the older one (core 2.x). That catches mistakes in our own code,

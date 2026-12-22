@@ -25,7 +25,7 @@ static Adafruit_LIS3DH lis;
 static NirsFrontEnd nirs;
 static QueueHandle_t nirs_q;
 static float p_atm_hpa = 1013.25f;
-static volatile bool motion_flag = false;
+static bool motion_since_frame = false;   // latched, so a short movement between two frames is not lost
 static Phase last_phase = Phase::IDLE;
 
 static void outputs_safe() {
@@ -132,7 +132,8 @@ void loop() {
   FsmInputs in;
   in.t_ms = now;
   in.p_mmHg = read_cuff_mmHg(in.sensor_ok);
-  in.motion = motion_flag = read_motion();
+  in.motion = read_motion();
+  motion_since_frame |= in.motion;
   in.stop = digitalRead(pins::STOP_SENSE) == LOW;
   in.overpressure = digitalRead(pins::OVERP_SENSE) == LOW;
   in.safe_ok = digitalRead(pins::SAFE_OK_SENSE) == HIGH;
@@ -160,7 +161,8 @@ void loop() {
   NirsFrame f;
   while (xQueueReceive(nirs_q, &f, 0) == pdTRUE) {
     Serial.printf("N,%lu,%ld,%ld,%ld,%ld,%ld,%ld,%d,%d\n", (unsigned long)f.t_ms, (long)f.i760[0], (long)f.i760[1],
-                  (long)f.i850[0], (long)f.i850[1], (long)f.dark[0], (long)f.dark[1], (int)motion_flag,
+                  (long)f.i850[0], (long)f.i850[1], (long)f.dark[0], (long)f.dark[1], (int)motion_since_frame,
                   analogRead(pins::ECG_ADC));
+    motion_since_frame = false;
   }
 }

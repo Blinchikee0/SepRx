@@ -10,6 +10,8 @@ int main() {
       {"leak -> inflation timeout", scenario_leak_timeout},
       {"hardware window not armed", scenario_not_armed},
       {"rest interval enforced", scenario_rest_interval},
+      {"rest and count after an abort", scenario_rest_after_abort},
+      {"24 cycles a day, free again next day", scenario_daily_cap},
       {"SBP above cap -> abort", scenario_hypertensive_above_cap},
       {"555 window too short -> abort", scenario_hw_window_short},
       {"SBP/HR sweep 95-185 mmHg", scenario_bp_sweep},

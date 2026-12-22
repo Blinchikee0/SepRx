@@ -112,6 +112,35 @@ inline bool scenario_rest_interval(bool verbose = false) {
   return refused && allowed;
 }
 
+// STOP in the middle of an occlusion, then reset: the arm still gets its 10 min rest and the cycle is counted
+inline bool scenario_rest_after_abort(bool verbose = false) {
+  World w; VotFsm f;
+  run_cycle(w, f, 1000, 400, [](FsmInputs& in, float t) { if (t > 100) in.stop = true; });
+  f.reset();
+  bool refused = !f.start(1000 + 130000);           // 30 s after the abort
+  bool counted = f.cycles_today() == 1;
+  bool allowed = f.start(1000 + 100000 + 610000);
+  if (verbose) printf("rest after abort: refused_early=%d counted=%d allowed_later=%d\n", refused, counted, allowed);
+  return refused && counted && allowed;
+}
+
+// 24 cycles in one day are allowed, the 25th is refused, and the next day the count is free again
+inline bool scenario_daily_cap(bool verbose = false) {
+  VotFsm f;
+  const uint32_t gap = 45UL * 60UL * 1000UL;
+  int done = 0;
+  uint32_t t = 1000;
+  for (int i = 0; i < 24; ++i, t += gap) {
+    World w;
+    RunResult r = run_cycle(w, f, t, 400, [](FsmInputs&, float) {});
+    done += r.final_phase == Phase::DONE;
+  }
+  bool refused = !f.start(t);
+  bool next_day = f.start(1000 + 25UL * 3600UL * 1000UL);
+  if (verbose) printf("daily cap: done=%d 25th_refused=%d next_day_ok=%d\n", done, refused, next_day);
+  return done == 24 && refused && next_day;
+}
+
 inline bool scenario_hypertensive_above_cap(bool verbose = false) {
   World w; w.sbp = 235; w.dbp = 120; VotFsm f;
   RunResult r = run_cycle(w, f, 1000, 400, [](FsmInputs&, float) {});

@@ -2,7 +2,7 @@
 //
 // Safety layering (software is only ONE of three independent layers):
 //   L1 software   : this FSM - pressure cap, max valve-closed time, abort on any fault
-//   L2 hardware   : 555 monostable window (~90 s) gates pump & valve; LM393 overpressure
+//   L2 hardware   : 555 monostable window (120 s nominal) gates pump & valve; LM393 overpressure
 //                   comparator on an independent analog sensor and the NC STOP chain reset it
 //   L3 physics    : NORMALLY-OPEN valve (power loss = deflation) + mechanical relief valve
 #pragma once
@@ -49,11 +49,13 @@ class VotFsm {
   Phase phase() const { return ph_; }
   const CycleMarkers& markers() const { return mk_; }
   const char* abort_reason() const { return abort_reason_; }
-  uint16_t cycles_today() const { return cycles_today_; }
-  void new_day() { cycles_today_ = 0; }
+  // cycles that pressurised the cuff in the last 24 h, aborted ones included
+  uint16_t cycles_today() const { return n_recent_; }
 
  private:
-  FsmOutputs abort_(const char* why);
+  FsmOutputs abort_(const char* why, uint32_t t);
+  void cuff_used_(uint32_t t);        // starts the rest interval and counts the cycle, once per cycle
+  void forget_old_(uint32_t t);
   void enter_(Phase p, uint32_t t) {
     ph_ = p;
     t_phase_ = t;
@@ -63,8 +65,11 @@ class VotFsm {
   Phase ph_ = Phase::IDLE;
   uint32_t t_phase_ = 0, t_valve_closed_ = 0, t_baseline_first_ = 0;
   bool valve_was_closed_ = false, pumping_ = true, have_last_end_ = false, armed_sent_ = false;
+  bool pressurised_ = false;
   uint32_t last_end_ = 0;
-  uint16_t cycles_today_ = 0;
+  static constexpr uint16_t kMaxPerDay = 24;
+  uint32_t recent_[kMaxPerDay] = {0};
+  uint16_t n_recent_ = 0;
   const char* abort_reason_ = "";
   CycleMarkers mk_;
 };

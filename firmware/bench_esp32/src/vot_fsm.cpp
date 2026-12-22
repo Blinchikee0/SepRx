@@ -18,12 +18,14 @@ const char* phase_name(Phase p) {
 bool VotFsm::start(uint32_t t) {
   if (ph_ != Phase::IDLE && ph_ != Phase::DONE) return false;
   if (have_last_end_ && (t - last_end_) < cfg_.min_rest_ms) return false;
-  if (cycles_today_ >= cfg_.max_cycles_per_day) return false;
+  forget_old_(t);
+  if (n_recent_ >= cfg_.max_cycles_per_day || n_recent_ >= kMaxPerDay) return false;
   mk_ = CycleMarkers();
   mk_.t_start = t;
   osc_.reset();
   valve_was_closed_ = false;
   armed_sent_ = false;
+  pressurised_ = false;
   t_baseline_first_ = t;
   enter_(Phase::PRECHECK, t);
   return true;
@@ -36,8 +38,26 @@ void VotFsm::reset() {
   }
 }
 
-FsmOutputs VotFsm::abort_(const char* why) {
+void VotFsm::cuff_used_(uint32_t t) {
+  if (!pressurised_) return;
+  pressurised_ = false;
+  last_end_ = t;
+  have_last_end_ = true;
+  if (n_recent_ < kMaxPerDay) recent_[n_recent_++] = t;
+}
+
+void VotFsm::forget_old_(uint32_t t) {
+  const uint32_t day_ms = 24UL * 60UL * 60UL * 1000UL;
+  uint16_t k = 0;
+  while (k < n_recent_ && t - recent_[k] >= day_ms) ++k;
+  if (k == 0) return;
+  for (uint16_t i = k; i < n_recent_; ++i) recent_[i - k] = recent_[i];
+  n_recent_ -= k;
+}
+
+FsmOutputs VotFsm::abort_(const char* why, uint32_t t) {
   if (ph_ != Phase::ABORT) {
+    cuff_used_(t);   // an aborted occlusion still needs the rest interval and counts for the day
     abort_reason_ = why;
     ph_ = Phase::ABORT;
   }
@@ -50,28 +70,29 @@ FsmOutputs VotFsm::abort_(const char* why) {
 FsmOutputs VotFsm::step(const FsmInputs& in) {
   FsmOutputs o;
   o.phase = ph_;
-  if (ph_ == Phase::ABORT) return abort_(abort_reason_);
+  forget_old_(in.t_ms);
+  if (ph_ == Phase::ABORT) return abort_(abort_reason_, in.t_ms);
   if (ph_ == Phase::IDLE || ph_ == Phase::DONE) return o;
 
   // global guards, checked in every phase
-  if (in.stop) return abort_("STOP pressed / STOP chain open");
-  if (in.overpressure) return abort_("hardware overpressure comparator");
-  if (!in.sensor_ok) return abort_("pressure sensor fault");
-  if (in.p_mmHg > cfg_.p_abort_mmHg) return abort_("software overpressure");
+  if (in.stop) return abort_("STOP pressed / STOP chain open", in.t_ms);
+  if (in.overpressure) return abort_("hardware overpressure comparator", in.t_ms);
+  if (!in.sensor_ok) return abort_("pressure sensor fault", in.t_ms);
+  if (in.p_mmHg > cfg_.p_abort_mmHg) return abort_("software overpressure", in.t_ms);
   if (valve_was_closed_ && (in.t_ms - t_valve_closed_) > cfg_.max_valve_closed_ms)
-    return abort_("max valve-closed time exceeded");
-  if (valve_was_closed_ && !in.safe_ok) return abort_("hardware safety window closed");
+    return abort_("max valve-closed time exceeded", in.t_ms);
+  if (valve_was_closed_ && !in.safe_ok) return abort_("hardware safety window closed", in.t_ms);
 
   uint32_t dt = in.t_ms - t_phase_;
   switch (ph_) {
     case Phase::PRECHECK:
-      if (in.p_mmHg > cfg_.p_empty_mmHg) return abort_("cuff not empty at start");
+      if (in.p_mmHg > cfg_.p_empty_mmHg) return abort_("cuff not empty at start", in.t_ms);
       enter_(Phase::BASELINE, in.t_ms);
       break;
 
     case Phase::BASELINE:
       if (in.motion) {  // defer: restart the baseline window
-        if (in.t_ms - t_baseline_first_ > cfg_.max_baseline_defer_ms) return abort_("persistent motion");
+        if (in.t_ms - t_baseline_first_ > cfg_.max_baseline_defer_ms) return abort_("persistent motion", in.t_ms);
         t_phase_ = in.t_ms;
         break;
       }
@@ -83,10 +104,11 @@ FsmOutputs VotFsm::step(const FsmInputs& in) {
       break;
 
     case Phase::INFLATE: {
-      if (armed_sent_ && dt > cfg_.arm_confirm_ms && !in.safe_ok) return abort_("safety chain not armed");
-      if (dt > cfg_.inflate_timeout_ms) return abort_("inflation timeout (leak?)");
+      if (armed_sent_ && dt > cfg_.arm_confirm_ms && !in.safe_ok) return abort_("safety chain not armed", in.t_ms);
+      if (dt > cfg_.inflate_timeout_ms) return abort_("inflation timeout (leak?)", in.t_ms);
       if (!valve_was_closed_ && in.safe_ok) {
         valve_was_closed_ = true;
+        pressurised_ = true;
         t_valve_closed_ = in.t_ms;
       }
       osc_.step(in.p_mmHg);
@@ -101,7 +123,7 @@ FsmOutputs VotFsm::step(const FsmInputs& in) {
         target = cfg_.p_cap_mmHg;   // keep searching up to the cap
       }
       if (in.p_mmHg >= target) {
-        if (!osc_.found() && !cfg_.allow_default_target) return abort_("SBP not found below cap");
+        if (!osc_.found() && !cfg_.allow_default_target) return abort_("SBP not found below cap", in.t_ms);
         mk_.target = target;
         mk_.t_occ = in.t_ms;
         pumping_ = false;
@@ -121,15 +143,13 @@ FsmOutputs VotFsm::step(const FsmInputs& in) {
 
     case Phase::DEFLATE:
       if (in.p_mmHg <= cfg_.p_empty_mmHg) enter_(Phase::RECOVERY, in.t_ms);
-      else if (dt > cfg_.deflate_timeout_ms) return abort_("deflation timeout (valve stuck?)");
+      else if (dt > cfg_.deflate_timeout_ms) return abort_("deflation timeout (valve stuck?)", in.t_ms);
       break;
 
     case Phase::RECOVERY:
       if (dt >= cfg_.recovery_ms) {
         mk_.t_end = in.t_ms;
-        last_end_ = in.t_ms;
-        have_last_end_ = true;
-        cycles_today_++;
+        cuff_used_(in.t_ms);
         enter_(Phase::DONE, in.t_ms);
       }
       break;
