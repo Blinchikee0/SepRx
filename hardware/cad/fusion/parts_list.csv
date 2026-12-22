@@ -1,47 +1,66 @@
 assembly,part number,name,qty,designators,BOM ref,kind,size from,notes
 A Bench rig,SPX-B-001,Bench box base,1,Base,ENC,printed,,"PETG, 3 walls, 25% infill"
 A Bench rig,SPX-B-002,Bench box lid,1,Lid,ENC,printed,,PETG
-A Bench rig,SPX-M-201,"Emergency STOP, 2 NC",1,S1,S1,bought,measure,"Schneider XB4BS8444 class: 47 x 40 x 82 mm, hole 22.5 mm; depth behind the panel assumed 48 mm"
-A Bench rig,SPX-M-203,USB-C 5 V power inlet,1,J10,J10,bought,measure,"Panel socket with 5.1 kOhm CC resistors, ears 18 mm apart assumed"
+A Bench rig,SPX-M-201,"Emergency STOP, 2 NC",1,S1,S1,bought,datasheet,"Schneider XB4BS8444: head 40 mm, 39.5 mm above and 43 mm below the panel face, hole 22.5 mm"
+A Bench rig,SPX-M-203,USB-C 5 V power inlet,1,J10,J10,bought,model,"Adafruit 4090 breakout, 20.3 x 14.0 mm, with 5.1 kOhm on both CC pins"
+A Bench rig,SPX-F-476,Screw M2.5 x 6,2,Screw,MISC,bought,standard,Cuts its own thread in the printed shelf
 A Bench rig,SPX-M-202,Power switch KCD11,1,SW1,SW1,bought,measure,Panel hole 13.2 x 8.5 mm assumed
 A Bench rig,SPX-M-204,Cable gland PG7,1,Gland,MISC,bought,standard,"Thread 12.5 mm, hole 12.8 mm, cable 3 to 6.5 mm"
-A Bench rig,SPX-E-131,5 mm LED green,1,LED1,BZ,bought,standard,"5 mm round LED, T-1 3/4"
-A Bench rig,SPX-E-132,5 mm LED amber,1,LED2,BZ,bought,standard,"5 mm round LED, T-1 3/4"
-A Bench rig,SPX-E-133,5 mm LED red,1,LED3,BZ,bought,standard,"5 mm round LED, T-1 3/4"
-A Bench rig,SPX-F-401,Heat-set insert M3 x 5.7,16,Insert,MISC,bought,standard,4.2 mm hole
-A Bench rig,SPX-F-416,Screw M3 x 6 pan head,12,Screw,MISC,bought,standard,Modelled at the thread core diameter
+A Bench rig,SPX-E-131,5 mm LED green,1,LED1,BZ,bought,model,"5 mm round LED, T-1 3/4"
+A Bench rig,SPX-E-132,5 mm LED amber,1,LED2,BZ,bought,model,"5 mm round LED, T-1 3/4"
+A Bench rig,SPX-E-133,5 mm LED red,1,LED3,BZ,bought,model,"5 mm round LED, T-1 3/4"
+A Bench rig,SPX-F-401,Heat-set insert M3 x 5.7,20,Insert,MISC,bought,standard,4.2 mm hole
+A Bench rig,SPX-F-416,Screw M3 x 6 pan head,16,Screw,MISC,bought,standard,Modelled at the thread core diameter
 A Bench rig,SPX-F-418,Screw M3 x 8 pan head,4,Screw,MISC,bought,standard,Modelled at the thread core diameter
-A Bench rig,SPX-E-100,Perfboard 90 x 70 mm,2,Main board Safety board,PCB,bought,standard,"Double-sided, 2.54 mm grid, corner holes drilled to 3.2 mm"
-A Bench rig,SPX-E-222,Female header 1 x 22,2,Socket for U1,MISC,bought,standard,"2.54 mm pitch, 8.5 mm high"
-A Bench rig,SPX-E-101,ESP32-S3-DevKitC-1-N8R8,1,U1,U1,bought,datasheet,"Espressif, PCB drawing 62.74 x 25.40 mm"
-A Bench rig,SPX-E-121,LM358 dual op-amp,1,U11,U11,bought,standard,DIP-8 in a socket
-A Bench rig,SPX-E-112,Ceramic capacitor 100 nF,8,C6 C4 C5 C8 C14 C15 C12 C13,C,bought,standard,"Radial, 5 mm pitch"
-A Bench rig,SPX-E-110,2N3904 transistor,4,Q6 Q7 Q8 Q5,Q5-Q8,bought,standard,TO-92
-A Bench rig,SPX-E-111,1/4 W resistor,37,R13 R14 R15 R16 R17 R18 R19 R20 R21 R22 R23 R24 R37 R1 R2 R3 R4 R5 R6 R7 R8 R9 R10 R11 R12 R25 R26 R27 R28 R29 R30 R31 R32 R33 R34 R35 R36,R,bought,standard,"Axial 6.4 x 2.3 mm, values in the wiring diagram"
-A Bench rig,SPX-E-122,Diode 1N5822,1,D5,D5,bought,standard,"Schottky, axial"
-A Bench rig,SPX-E-123,Capacitor 100 uF 16 V,1,C7,C,bought,standard,Radial 6 x 11 mm
-A Bench rig,SPX-E-115,Active buzzer 5 V,1,BZ1,BZ,bought,standard,12 x 9.5 mm
-A Bench rig,SPX-E-314,IDC box header 2 x 7 with plug,2,J1 J2,PCB,bought,standard,2.54 mm pitch
-A Bench rig,SPX-E-310,"JST XH connector, 10 pins",1,J3,PCB,bought,standard,2.50 mm pitch
-A Bench rig,SPX-E-308,"JST XH connector, 8 pins",1,J4,PCB,bought,standard,2.50 mm pitch
-A Bench rig,SPX-E-303,"JST XH connector, 3 pins",2,J5 J6,PCB,bought,standard,2.50 mm pitch
-A Bench rig,SPX-E-305,"JST XH connector, 5 pins",1,J7,PCB,bought,standard,2.50 mm pitch
-A Bench rig,SPX-E-102,Adafruit MPRLS pressure sensor,1,U2,U2,bought,datasheet,"Adafruit 3965, 17.8 x 16.7 x 7.5 mm"
+A Bench rig,SPX-E-100-M,"Perfboard 90 x 70 mm, main",1,Main board,PCB,bought,standard,"Double-sided, 31 x 26 holes at 2.54 mm, corner holes drilled to 3.2 mm"
+A Bench rig,SPX-E-101,ESP32-S3-DevKitC-1-N8R8,1,U1,U1,bought,model,"Espressif drawing DXF_ESP32-S3-DevKitC-1_V1.1: board 62.74 x 25.40 mm, 69.9 mm with the antenna and ports"
+A Bench rig,SPX-E-121,LM358 dual op-amp,1,U11,U11,bought,model,DIP-8 in a socket
+A Bench rig,SPX-E-112-100nF,Ceramic capacitor 100 nF,8,C6 C4 C5 C8 C14 C15 C12 C13,C,bought,model,"Radial, 5 mm pitch"
+A Bench rig,SPX-E-110,2N3904 transistor,4,Q6 Q7 Q8 Q5,Q5-Q8,bought,model,TO-92 with the leads bent to 2.54 mm
+A Bench rig,SPX-E-111-56k,"Resistor 56 kOhm, 1/4 W 1%",2,R13 R17,R,bought,model,"Axial, 10.16 mm between the leads"
+A Bench rig,SPX-E-111-10k,"Resistor 10 kOhm, 1/4 W 1%",13,R14 R18 R1 R5 R27 R25 R9 R11 R28 R29 R30 R31 R37,R,bought,model,"Axial, 10.16 mm between the leads"
+A Bench rig,SPX-E-111-1k,"Resistor 1 kOhm, 1/4 W 1%",4,R15 R19 R24 R21,R,bought,model,"Axial, 10.16 mm between the leads"
+A Bench rig,SPX-E-111-330,"Resistor 330 Ohm, 1/4 W 1%",2,R22 R23,R,bought,model,"Axial, 10.16 mm between the leads"
+A Bench rig,SPX-E-111-10,"Resistor 10 Ohm, 1/4 W 1%",2,R16 R20,R,bought,model,"Axial, 10.16 mm between the leads"
+A Bench rig,SPX-E-123-100uF16V,Electrolytic capacitor 100 uF 16 V,1,C7,C,bought,standard,Radial 6 x 11 mm
+A Bench rig,SPX-E-122,Diode 1N5822,1,D5,D5,bought,model,"Schottky, axial, 15.24 mm pitch"
+A Bench rig,SPX-E-115,Active buzzer 5 V,1,BZ1,BZ,bought,model,"12 x 9.5 mm, 7.6 mm pitch"
+A Bench rig,SPX-E-314,IDC box header 2 x 7 with plug,2,J1 J2,PCB,bought,model,2.54 mm pitch
+A Bench rig,SPX-E-310,"JST XH connector, 10 pins",1,J3,PCB,bought,model,"JST B10B-XH-A, 2.50 mm pitch"
+A Bench rig,SPX-E-308,"JST XH connector, 8 pins",1,J4,PCB,bought,model,"JST B8B-XH-A, 2.50 mm pitch"
+A Bench rig,SPX-E-303,"JST XH connector, 3 pins",2,J5 J6,PCB,bought,model,"JST B3B-XH-A, 2.50 mm pitch"
+A Bench rig,SPX-E-305,"JST XH connector, 5 pins",1,J7,PCB,bought,model,"JST B5B-XH-A, 2.50 mm pitch"
+A Bench rig,SPX-H-72,"Wires on the solder side, main board",78,,MISC,wire,,hardware/electronics/board_wires.csv
+A Bench rig,SPX-E-222,Female header 1 x 22,2,Socket for U1,MISC,bought,model,"2.54 mm pitch, 8.5 mm high"
+A Bench rig,SPX-E-100-S,"Perfboard 90 x 70 mm, safety",1,Safety board,PCB,bought,standard,"Double-sided, 31 x 26 holes at 2.54 mm, corner holes drilled to 3.2 mm"
+A Bench rig,SPX-E-109,IRLZ44N MOSFET,4,Q1 Q2 Q3 Q4,Q1-Q4,bought,model,TO-220AB
+A Bench rig,SPX-E-114,Resettable fuse 1.6 A hold,1,F1,F1,bought,datasheet,"Bourns MF-R160: 10.2 x 16.8 x 3.0 mm at most, 5.1 mm pitch"
+A Bench rig,SPX-E-123-470uF16V,Electrolytic capacitor 470 uF 16 V,1,C3,C,bought,standard,Radial 10 x 16 mm
+A Bench rig,SPX-E-111-20k,"Resistor 20 kOhm, 1/4 W 1%",2,R2 R26,R,bought,model,"Axial, 10.16 mm between the leads"
+A Bench rig,SPX-E-111-1M,"Resistor 1 MOhm, 1/4 W 1%",3,R6 R12 R35,R,bought,model,"Axial, 10.16 mm between the leads"
+A Bench rig,SPX-E-111-100k,"Resistor 100 kOhm, 1/4 W 1%",1,R3,R,bought,model,"Axial, 10.16 mm between the leads"
+A Bench rig,SPX-E-111-200k,"Resistor 200 kOhm, 1/4 W 1%",1,R4,R,bought,model,"Axial, 10.16 mm between the leads"
+A Bench rig,SPX-E-111-2.2k,"Resistor 2.2 kOhm, 1/4 W 1%",1,R7,R,bought,model,"Axial, 10.16 mm between the leads"
+A Bench rig,SPX-E-111-22k,"Resistor 22 kOhm, 1/4 W 1%",1,R8,R,bought,model,"Axial, 10.16 mm between the leads"
+A Bench rig,SPX-E-111-4.7k,"Resistor 4.7 kOhm, 1/4 W 1%",1,R10,R,bought,model,"Axial, 10.16 mm between the leads"
+A Bench rig,SPX-E-111-100,"Resistor 100 Ohm, 1/4 W 1%",2,R33 R34,R,bought,model,"Axial, 10.16 mm between the leads"
+A Bench rig,SPX-E-124,LM393 dual comparator,1,U4,U4,bought,model,DIP-8 in a socket
+A Bench rig,SPX-E-125,TLC555 CMOS timer,1,U5,U5,bought,model,DIP-8 in a socket
+A Bench rig,SPX-E-123-100uFlowleak,Electrolytic capacitor 100 uF low leak,1,C1,C,bought,standard,Radial 6 x 11 mm
+A Bench rig,SPX-E-123-10uFlowleak,Electrolytic capacitor 10 uF low leak,1,C2,C,bought,standard,Radial 5 x 11 mm
+A Bench rig,SPX-E-113,"Trimmer 10 kOhm, 25 turns",1,RV1,RV1,bought,model,Bourns 3296W
+A Bench rig,SPX-E-111-27,"Resistor 27 Ohm, 1/2 W 1%",1,R32,R,bought,model,"Axial, 12.70 mm between the leads"
+A Bench rig,SPX-E-129,Diode 1N5819,3,D3 D4 D6,D3-D6,bought,model,"Schottky, axial, 10.16 mm pitch"
+A Bench rig,SPX-E-112-10nF,Ceramic capacitor 10 nF,1,C9,C,bought,model,"Radial, 5 mm pitch"
+A Bench rig,SPX-E-102,Adafruit MPRLS pressure sensor,1,U2,U2,bought,model,"Adafruit 3965, 17.8 x 16.5 x 7.4 mm"
 A Bench rig,SPX-E-103,CFSensor XGZP6847A040KPG,1,U3,U3,bought,datasheet,"CFSensor datasheet: 13 x 13 mm, port 3.0 mm, rows 10.0 mm apart"
-A Bench rig,SPX-E-124,LM393 dual comparator,1,U4,U4,bought,standard,DIP-8 in a socket
-A Bench rig,SPX-E-125,TLC555 CMOS timer,1,U5,U5,bought,standard,DIP-8 in a socket
-A Bench rig,SPX-E-109,IRLZ44N MOSFET,4,Q1 Q2 Q3 Q4,Q1-Q4,bought,standard,TO-220AB
-A Bench rig,SPX-E-113,"Trimmer 10 kOhm, 25 turns",1,RV1,RV1,bought,standard,Bourns 3296W outline
-A Bench rig,SPX-E-126,Capacitor 100 uF 16 V low leakage,1,C1,C,bought,standard,Radial 6 x 11 mm
-A Bench rig,SPX-E-127,Capacitor 10 uF 25 V low leakage,1,C2,C,bought,standard,Radial 5 x 11 mm
-A Bench rig,SPX-E-128,Capacitor 470 uF 16 V,1,C3,C,bought,standard,Radial 10 x 16 mm
-A Bench rig,SPX-E-114,Resettable fuse 1.6 A hold,1,F1,F1,bought,measure,"Radial PPTC, 5.1 mm pitch"
-A Bench rig,SPX-E-138,Ceramic capacitor 10 nF,1,C9,C,bought,standard,"Radial, 5 mm pitch"
-A Bench rig,SPX-E-129,Diode 1N5819,3,D3 D4 D6,D3-D6,bought,standard,"Schottky, axial"
-A Bench rig,SPX-E-302,"JST XH connector, 2 pins",3,J8 J9 J11,PCB,bought,standard,2.50 mm pitch
-A Bench rig,SPX-E-304,"JST XH connector, 4 pins",1,J12,PCB,bought,standard,2.50 mm pitch
+A Bench rig,SPX-E-302,"JST XH connector, 2 pins",3,J8 J9 J11,PCB,bought,model,"JST B2B-XH-A, 2.50 mm pitch"
+A Bench rig,SPX-E-304,"JST XH connector, 4 pins",1,J12,PCB,bought,model,"JST B4B-XH-A, 2.50 mm pitch"
+A Bench rig,SPX-H-72,"Wires on the solder side, safety board",105,,MISC,wire,,hardware/electronics/board_wires.csv
 A Bench rig,SPX-E-104,ADS1256 24-bit ADC module,1,U6,U6,bought,listing,Module about 60 x 35 mm with four holes
-A Bench rig,SPX-E-105,SparkFun AD8232 heart rate monitor,1,U9,U9,bought,measure,"SparkFun SEN-12650, 35.6 x 27.9 mm assumed"
+A Bench rig,SPX-E-418,Dupont housing 1 x 8,1,Dupont,PCB,bought,standard,"2.54 mm pitch, 14 mm long"
+A Bench rig,SPX-E-422,Dupont housing 2 x 2,1,Dupont,PCB,bought,standard,"2.54 mm pitch, 14 mm long"
+A Bench rig,SPX-E-105,SparkFun AD8232 heart rate monitor,1,U9,U9,bought,datasheet,"SparkFun SEN-12650, sizes from the published board file: 35.56 x 27.94 mm; wires soldered into the holes"
 A Bench rig,SPX-P-301,Air pump MAP-AM-265,1,M1,M1,bought,datasheet,"MinebeaMitsumi drawing: 27 dia x 67.1 mm, port 4.1 mm, 3 to 7 V"
 A Bench rig,SPX-P-302,Normally open valve KSV05A,1,V1,V1,bought,listing,"Koge KSV05A: 3 V, 75 mA, 40 Ohm; outline 20 x 12 x 10 mm"
 A Bench rig,SPX-P-304,T connector 3 mm,5,T1 T2 T3 T4 T5,T1,bought,measure,"Barbed, for 3 mm tube"
@@ -56,45 +75,42 @@ A Bench rig,SPX-P-310-06,Hose T2 to panel,1,,T1,bought,standard,Cut to length
 A Bench rig,SPX-P-310-07,Hose T2 to T4,1,,T1,bought,standard,Cut to length
 A Bench rig,SPX-P-310-08,Hose T4 to MPRLS,1,,T1,bought,standard,Cut to length
 A Bench rig,SPX-P-310-09,Hose T4 to XGZP6847A,1,,T1,bought,standard,Cut to length
-A Bench rig,SPX-H-701,Ribbon cable 14 wires,1,W1,PCB,bought,standard,Length 60 mm
-A Bench rig,SPX-H-71-01,ADC digital cable,1,,MISC,bought,standard,Cut to length
-A Bench rig,SPX-H-71-02,"ADC analog cable, shielded",1,,MISC,bought,standard,Cut to length
-A Bench rig,SPX-H-71-03,ECG board cable,1,,MISC,bought,standard,Cut to length
-A Bench rig,SPX-H-71-04,Lamp cable,1,,MISC,bought,standard,Cut to length
-A Bench rig,SPX-H-71-05,STOP cable,1,,MISC,bought,standard,Cut to length
-A Bench rig,SPX-H-71-06,Pump cable,1,,MISC,bought,standard,Cut to length
-A Bench rig,SPX-H-71-07,Valve cable,1,,MISC,bought,standard,Cut to length
-A Bench rig,SPX-H-71-08,"Power cable, inlet to switch",1,,MISC,bought,standard,Cut to length
-A Bench rig,SPX-H-71-09,"Power cable, switch to board",1,,MISC,bought,standard,Cut to length
 A Bench rig,SPX-B-003,Optode holder,1,Holder,ENC,printed,,"PETG or TPU, black, 100% infill"
 A Bench rig,SPX-B-004,Optode cover,1,Cover,ENC,printed,,"PETG, black"
 A Bench rig,SPX-E-120,Optode carrier board,1,Optode board,PCB,bought,standard,"Cut from 2.54 mm perfboard, 56 x 20 mm"
-A Bench rig,SPX-E-134,LED 760 nm,1,D1,D1,bought,standard,"5 mm, 20 to 40 mW"
-A Bench rig,SPX-E-135,LED 850 nm,1,D2,D2,bought,standard,"5 mm, TSHG or SFH 4550 class"
+A Bench rig,SPX-E-134,LED 760 nm,1,D1,D1,bought,model,"5 mm, 20 to 40 mW"
+A Bench rig,SPX-E-135,LED 850 nm,1,D2,D2,bought,model,"5 mm, TSHG or SFH 4550 class"
 A Bench rig,SPX-M-208,Clear PET window 0.5 mm,2,Window,MISC,bought,standard,Between the skin side and the detector
 A Bench rig,SPX-E-108,TI OPT101P photodiode with amplifier,2,U7A U7B,U7,bought,datasheet,"TI OPT101 datasheet, DIP-8 9.53 x 6.52 mm"
-A Bench rig,SPX-E-139,Ceramic capacitor 10 pF,2,C10 C11,C,bought,standard,"Radial, 5 mm pitch"
-A Bench rig,SPX-E-106,Adafruit LIS3DH accelerometer,1,U8,U8,bought,listing,"Adafruit 2809, 20.6 x 20.3 mm"
+A Bench rig,SPX-E-112-10pF,Ceramic capacitor 10 pF,2,C10 C11,C,bought,model,"Radial, 5 mm pitch"
+A Bench rig,SPX-E-111-10M,"Resistor 10 MOhm, 1/4 W 1%",1,R36,R,bought,model,"Axial, 10.16 mm between the leads"
+A Bench rig,SPX-H-72,"Wires on the solder side, optode head",16,,MISC,wire,,hardware/electronics/board_wires.csv
+A Bench rig,SPX-E-106,Adafruit LIS3DH accelerometer,1,U8,U8,bought,model,"Adafruit 2809, 25.4 x 17.8 x 4.5 mm"
 A Bench rig,SPX-F-452,Screw M2 x 12,4,Screw,MISC,bought,standard,Modelled at the thread core diameter
 A Bench rig,SPX-M-205,Elastic strap 20 mm,3,Strap,MISC,bought,standard,Velcro end
 A Bench rig,SPX-B-005,Temperature pod,1,Pod,ENC,printed,,PETG
 A Bench rig,SPX-B-006,Temperature pod cap,1,Cap,ENC,printed,,PETG
-A Bench rig,SPX-E-107,Adafruit TMP117 temperature sensor,2,U10A U10B,U10,bought,listing,"Adafruit 4821, 25.5 x 17.7 x 4.6 mm"
+A Bench rig,SPX-E-107,Adafruit TMP117 temperature sensor,2,U10A U10B,U10,bought,datasheet,"Adafruit 4821, sizes from the published board file: 25.4 x 17.8 x 4.5 mm"
 A Bench rig,SPX-M-207,Thermal pad 8 x 8 mm,1,Pad,U10,bought,standard,Between the skin and the lower TMP117
 A Bench rig,SPX-M-206,Insulating foam 25 x 17 x 4 mm,1,Foam,U10,bought,standard,Known heat resistance between the two sensors
+A Bench rig,SPX-H-71,"Cable wires, box wiring",31,,MISC,wire,,hardware/electronics/wiring_table.csv
+A Bench rig,SPX-H-70-J5,Shielded cable J5 to U6,1,Cable J5,MISC,bought,standard,Shielded cable
+A Bench rig,SPX-H-701,Ribbon cable 14 wires,1,W1,PCB,bought,standard,"Length 60 mm, red edge at pin 1"
+A Bench rig,SPX-H-71,"Cable wires, sensor cables",24,,MISC,wire,,hardware/electronics/wiring_table.csv
+A Bench rig,SPX-H-70-J3,"Optode cable, 9 wires and shield",1,Cable J3,MISC,bought,standard,282 mm
+A Bench rig,SPX-H-70-U10,"Temperature cable, 4 wires",1,Cable U10,MISC,bought,standard,
 A Bench rig,SPX-R-901,"Forearm dummy, radius 45 mm",1,Forearm,,reference,,Reference shape for the layout
-A Bench rig,SPX-P-308,"Forearm cuff, bladder 50 x 150 mm",1,CUFF,CUFF,bought,measure,"Paediatric cuff, one tube"
+A Bench rig,SPX-P-308,"Forearm cuff, bladder 100 x 220 mm",1,CUFF,CUFF,bought,measure,"Small adult cuff for 20 to 28 cm, one tube"
 A Bench rig,SPX-P-306,Luer lock plug with barb,1,J21,T1,bought,measure,For the cuff hose
 A Bench rig,SPX-P-307,Aneroid reference gauge,1,REF,REF,bought,measure,"0 to 300 mmHg, used for calibration"
 A Bench rig,SPX-P-310-10,"Cuff hose, box side",1,,T1,bought,standard,Cut to length
 A Bench rig,SPX-P-310-11,"Cuff hose, arm side",1,,T1,bought,standard,Cut to length
 A Bench rig,SPX-P-310-12,Hose to the gauge,1,,T1,bought,standard,Cut to length
-A Bench rig,SPX-H-71-10,"Optode cable, 9 wires and shield",1,,MISC,bought,standard,Cut to length
-A Bench rig,SPX-H-71-11,Temperature cable,1,,MISC,bought,standard,Cut to length
 A Bench rig,SPX-E-116,USB power bank 5 V 2 A,1,PWR,PWR,bought,measure,"Battery only, never from the mains"
-A Bench rig,SPX-H-71-12,USB-C power cable,1,,MISC,bought,standard,Cut to length
+A Bench rig,SPX-H-71-01,USB-C power cable,1,,MISC,bought,standard,Cut to length
+A Bench rig,SPX-M-209,USB-C plug of the power cable,1,USB-C plug,MISC,bought,standard,Body 12.4 x 6.5 mm at most by the USB Type-C standard
 A Bench rig,SPX-E-118,3.5 mm ECG lead plug,1,ECG plug,U9,bought,measure,Three-lead cable
-A Bench rig,SPX-H-71-13,ECG lead cable,1,,MISC,bought,standard,Cut to length
+A Bench rig,SPX-H-71-02,ECG lead cable,1,,MISC,bought,standard,Cut to length
 A Bench rig,SPX-E-117,ECG electrode Ag/AgCl,3,Electrode,U9,bought,measure,Disposable
 B Wearable patch v1,SPX-W-001,Patch housing base,1,Base,ENC,printed,,"SLA resin, product: TPU with silicone"
 B Wearable patch v1,SPX-W-002,Patch housing lid,1,Lid,ENC,printed,,SLA resin
@@ -102,19 +118,20 @@ B Wearable patch v1,SPX-W-506,Silicone sealing cord 1 mm,1,Seal,ENC,bought,stand
 B Wearable patch v1,SPX-F-448,Screw M2 x 8,4,Screw,MISC,bought,standard,Modelled at the thread core diameter
 B Wearable patch v1,SPX-W-505,PMMA window 6 x 0.8 mm,3,Window,D1,bought,standard,Glued with optical epoxy
 B Wearable patch v1,SPX-W-501,Patch rigid-flex PCB,1,PCB,PCB,printed,,"Polyimide, 4 layers"
-B Wearable patch v1,SPX-W-511,nRF52840 module MDBT50Q,1,U1,U1,bought,datasheet,"Raytac, 10.5 x 15.5 x 2.05 mm"
+B Wearable patch v1,SPX-W-511,nRF52840 module MDBT50Q,1,U1,U1,bought,model,"Raytac, 10.5 x 15.5 x 2.05 mm"
 B Wearable patch v1,SPX-W-512,LED 760 nm SMD,1,D1A,D1,bought,standard,SMD LED
 B Wearable patch v1,SPX-W-513,LED 850 nm SMD,1,D1B,D1,bought,standard,SMD LED
 B Wearable patch v1,SPX-W-514,PIN photodiode,2,PD1 PD2,PD1-2,bought,datasheet,VEMD5510C class
 B Wearable patch v1,SPX-W-515,Optical front end MAX86141,1,U2,U2,bought,datasheet,WLP-20
-B Wearable patch v1,SPX-W-516,ECG front end ADS1292R,1,U3,U3,bought,datasheet,"VQFN-32, 5 x 5 mm"
-B Wearable patch v1,SPX-W-517,Motion sensor BMI270,1,U4,U4,bought,datasheet,LGA-14
-B Wearable patch v1,SPX-W-518,Gauge pressure sensor,2,U7 U8B,U7,bought,measure,0 to 400 mmHg class
-B Wearable patch v1,SPX-W-519,Supervisor MCU STM32C011,1,U8,U8,bought,datasheet,TSSOP-20
+B Wearable patch v1,SPX-W-516,ECG front end ADS1292R,1,U3,U3,bought,model,"VQFN-32, 5 x 5 mm"
+B Wearable patch v1,SPX-W-517,Motion sensor BMI270,1,U4,U4,bought,model,"Bosch LGA-14, 3.0 x 2.5 mm"
+B Wearable patch v1,SPX-W-518,Gauge pressure sensor,1,U7,U7,bought,measure,0 to 400 mmHg class
+B Wearable patch v1,SPX-W-523,Gauge pressure sensor,1,U8B,U8,bought,measure,"Second sensor, read only by the supervisor"
+B Wearable patch v1,SPX-W-519,Supervisor MCU STM32C011,1,U8,U8,bought,model,"TSSOP-20, 6.5 x 6.4 mm with pins"
 B Wearable patch v1,SPX-W-520,Charger BQ25125,1,U9,CHG,bought,datasheet,DSBGA-25
-B Wearable patch v1,SPX-W-521,Fuel gauge MAX17048,1,U12,CHG,bought,datasheet,TDFN-8
-B Wearable patch v1,SPX-W-522,Temperature sensor TMP117,2,U5 U6,U5-6,bought,datasheet,"WSON-6, 2 x 2 mm"
-B Wearable patch v1,SPX-W-502,"LiPo 503035, 500 mAh",1,BAT,BAT,bought,standard,5.0 x 30 x 35 mm
+B Wearable patch v1,SPX-W-521,Fuel gauge MAX17048,1,U12,CHG,bought,model,"TDFN-8, 2 x 2 mm"
+B Wearable patch v1,SPX-W-522,Temperature sensor TMP117,2,U5 U6,U5-6,bought,model,"WSON-6, 2 x 2 mm"
+B Wearable patch v1,SPX-W-502,"LiPo 503035, 500 mAh",1,BAT,BAT,bought,model,"Adafruit 1578, 36 x 29 x 4.75 mm"
 B Wearable patch v1,SPX-W-503,Piezo micro pump,1,M1,M1,bought,measure,"20 x 20 mm class, at least 30 kPa"
 B Wearable patch v1,SPX-W-504,Miniature normally open valve,1,V1,V1,bought,measure,Envelope 15 x 5 x 5 mm
 B Wearable patch v1,SPX-W-53-01,Tube to the bladder,1,,MISC,bought,standard,Cut to length
@@ -129,7 +146,7 @@ C ImmunoChip reader,SPX-C-622,Front panel,1,Panel,FRAME,printed,,3 mm aluminium
 C ImmunoChip reader,SPX-C-623,Back panel,1,Panel,FRAME,printed,,3 mm aluminium
 C ImmunoChip reader,SPX-C-612,Touch display 7 inch,1,DISP,DISP,bought,standard,"Raspberry Pi 7 inch display, 194 x 111 x 20 mm"
 C ImmunoChip reader,SPX-C-604,"Optical tower, OpenFlexure class",1,OPT1,OPT1,printed,,Simplified outline of a printed microscope body
-C ImmunoChip reader,SPX-C-602,Raspberry Pi Global Shutter Camera,1,CAM1,CAM1,bought,standard,38 x 38 mm
+C ImmunoChip reader,SPX-C-602,Raspberry Pi Global Shutter Camera,1,CAM1,CAM1,bought,datasheet,"Raspberry Pi drawing: 38 x 38 mm, 18.8 mm high without the back cover"
 C ImmunoChip reader,SPX-C-603,Objective 20x / 0.4,1,OPT2,OPT2,bought,standard,"RMS thread, 45 mm parfocal length"
 C ImmunoChip reader,SPX-C-614,Strobe bracket,1,Bracket,LED1,printed,,PETG
 C ImmunoChip reader,SPX-C-605,Strobe LED on a star board,1,LED1,LED1,bought,measure,Pulses of 1 to 5 us
@@ -140,7 +157,7 @@ C ImmunoChip reader,SPX-C-608,Peltier element 20 x 20 mm,1,TEC,TEC,bought,standa
 C ImmunoChip reader,SPX-C-615,Aluminium spreader with heat sink,1,Heat sink,TEC,printed,,Carries the heat of the Peltier element out of the dock
 C ImmunoChip reader,SPX-C-611,O-ring 1.5 x 1,3,O-ring,DOCK,bought,standard,Reader port seal
 C ImmunoChip reader,SPX-F-430,Screw M3 x 20 pan head,4,Screw,MISC,bought,standard,Modelled at the thread core diameter
-C ImmunoChip reader,SPX-C-601,Raspberry Pi 5,1,CPU,CPU,bought,standard,85 x 56 mm
+C ImmunoChip reader,SPX-C-601,Raspberry Pi 5,1,CPU,CPU,bought,datasheet,"85 x 56 mm, blocks measured on the STEP model of Raspberry Pi Ltd"
 C ImmunoChip reader,SPX-C-606,EmStat Pico potentiostat on a carrier,1,POT,POT,bought,measure,Module 30.5 x 18 mm
 C ImmunoChip reader,SPX-C-613,Power supply 24 V 50 W,1,PSU,PSU,bought,standard,"Mean Well LRS-50 class, 99 x 82 x 30 mm"
 C ImmunoChip reader,SPX-C-607,"Syringe pump, 1 ml",1,FLOW,FLOW,printed,,"Open-source design, simplified"

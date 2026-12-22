@@ -31,12 +31,12 @@
 <wire x1="-10.16" y1="2.54" x2="-10.16" y2="-7.62" width="0.254" layer="94"/>
 <wire x1="10.16" y1="0" x2="12.7" y2="0" width="0.1524" layer="94"/>
 <text x="9.398" y="0" size="1.3386" layer="94" align="center-right">VBUS</text>
-<text x="11.43" y="0.8128" size="0.9068" layer="94" align="center">1</text>
+<text x="11.43" y="0.8128" size="0.9068" layer="94" align="center">7</text>
 <wire x1="10.16" y1="-5.08" x2="12.7" y2="-5.08" width="0.1524" layer="94"/>
 <text x="9.398" y="-5.08" size="1.3386" layer="94" align="center-right">GND</text>
-<text x="11.43" y="-4.2672" size="0.9068" layer="94" align="center">2</text>
-<pin name="VBUS@1" x="12.7" y="0" visible="off" length="point" direction="pas"/>
-<pin name="GND@2" x="12.7" y="-5.08" visible="off" length="point" direction="pas"/>
+<text x="11.43" y="-4.2672" size="0.9068" layer="94" align="center">8</text>
+<pin name="VBUS@7" x="12.7" y="0" visible="off" length="point" direction="pas"/>
+<pin name="GND@8" x="12.7" y="-5.08" visible="off" length="point" direction="pas"/>
 <text x="0" y="0" size="1.27" layer="95">&gt;NAME</text>
 <text x="0" y="-1.27" size="1.27" layer="96">&gt;VALUE</text>
 </symbol>
@@ -428,10 +428,10 @@
 <wire x1="-15.24" y1="2.54" x2="-15.24" y2="-12.7" width="0.254" layer="94"/>
 <wire x1="-15.24" y1="0" x2="-17.78" y2="0" width="0.1524" layer="94"/>
 <text x="-14.478" y="0" size="1.3386" layer="94" align="center-left">3.3V</text>
-<text x="-16.51" y="0.8128" size="0.9068" layer="94" align="center">1</text>
+<text x="-16.51" y="0.8128" size="0.9068" layer="94" align="center">2</text>
 <wire x1="-15.24" y1="-5.08" x2="-17.78" y2="-5.08" width="0.1524" layer="94"/>
 <text x="-14.478" y="-5.08" size="1.3386" layer="94" align="center-left">GND</text>
-<text x="-16.51" y="-4.2672" size="0.9068" layer="94" align="center">2</text>
+<text x="-16.51" y="-4.2672" size="0.9068" layer="94" align="center">1</text>
 <wire x1="-15.24" y1="-10.16" x2="-17.78" y2="-10.16" width="0.1524" layer="94"/>
 <text x="-14.478" y="-10.16" size="1.3386" layer="94" align="center-left">OUTPUT</text>
 <text x="-16.51" y="-9.3472" size="0.9068" layer="94" align="center">3</text>
@@ -444,8 +444,8 @@
 <wire x1="15.24" y1="-10.16" x2="17.78" y2="-10.16" width="0.1524" layer="94"/>
 <text x="14.478" y="-10.16" size="1.3386" layer="94" align="center-right">SDN</text>
 <text x="16.51" y="-9.3472" size="0.9068" layer="94" align="center">6</text>
-<pin name="3.3V@1" x="-17.78" y="0" visible="off" length="point" direction="pas"/>
-<pin name="GND@2" x="-17.78" y="-5.08" visible="off" length="point" direction="pas"/>
+<pin name="3.3V@2" x="-17.78" y="0" visible="off" length="point" direction="pas"/>
+<pin name="GND@1" x="-17.78" y="-5.08" visible="off" length="point" direction="pas"/>
 <pin name="OUTPUT@3" x="-17.78" y="-10.16" visible="off" length="point" direction="pas"/>
 <pin name="LO-@4" x="17.78" y="0" visible="off" length="point" direction="pas"/>
 <pin name="LO+@5" x="17.78" y="-5.08" visible="off" length="point" direction="pas"/>
@@ -886,10 +886,10 @@
 <text x="0" y="-1.27" size="1.27" layer="96">&gt;VALUE</text>
 </symbol>
 <symbol name="LIS3DH-MODULE">
-<wire x1="-15.24" y1="-12.7" x2="15.24" y2="-12.7" width="0.254" layer="94"/>
-<wire x1="15.24" y1="-12.7" x2="15.24" y2="2.54" width="0.254" layer="94"/>
+<wire x1="-15.24" y1="-17.78" x2="15.24" y2="-17.78" width="0.254" layer="94"/>
+<wire x1="15.24" y1="-17.78" x2="15.24" y2="2.54" width="0.254" layer="94"/>
 <wire x1="15.24" y1="2.54" x2="-15.24" y2="2.54" width="0.254" layer="94"/>
-<wire x1="-15.24" y1="2.54" x2="-15.24" y2="-12.7" width="0.254" layer="94"/>
+<wire x1="-15.24" y1="2.54" x2="-15.24" y2="-17.78" width="0.254" layer="94"/>
 <wire x1="-15.24" y1="0" x2="-17.78" y2="0" width="0.1524" layer="94"/>
 <text x="-14.478" y="0" size="1.3386" layer="94" align="center-left">VIN</text>
 <text x="-16.51" y="0.8128" size="0.9068" layer="94" align="center">1</text>
@@ -904,24 +904,40 @@
 <text x="-16.51" y="-6.8072" size="0.9068" layer="94" align="center">5</text>
 <wire x1="-15.24" y1="-10.16" x2="-17.78" y2="-10.16" width="0.1524" layer="94"/>
 <text x="-14.478" y="-10.16" size="1.3386" layer="94" align="center-left">SDO</text>
-<text x="-16.51" y="-9.3472" size="0.9068" layer="94" align="center">6</text>
+<text x="-16.51" y="-9.3472" size="0.9068" layer="94" align="center">11</text>
 <wire x1="15.24" y1="0" x2="17.78" y2="0" width="0.1524" layer="94"/>
 <text x="14.478" y="0" size="1.3386" layer="94" align="center-right">3Vo</text>
 <text x="16.51" y="0.8128" size="0.9068" layer="94" align="center">2</text>
+<wire x1="15.24" y1="-2.54" x2="17.78" y2="-2.54" width="0.1524" layer="94"/>
+<text x="14.478" y="-2.54" size="1.3386" layer="94" align="center-right">INT</text>
+<text x="16.51" y="-1.7272" size="0.9068" layer="94" align="center">6</text>
 <wire x1="15.24" y1="-5.08" x2="17.78" y2="-5.08" width="0.1524" layer="94"/>
 <text x="14.478" y="-5.08" size="1.3386" layer="94" align="center-right">CS</text>
-<text x="16.51" y="-4.2672" size="0.9068" layer="94" align="center">7</text>
+<text x="16.51" y="-4.2672" size="0.9068" layer="94" align="center">12</text>
+<wire x1="15.24" y1="-7.62" x2="17.78" y2="-7.62" width="0.1524" layer="94"/>
+<text x="14.478" y="-7.62" size="1.3386" layer="94" align="center-right">I2</text>
+<text x="16.51" y="-6.8072" size="0.9068" layer="94" align="center">7</text>
 <wire x1="15.24" y1="-10.16" x2="17.78" y2="-10.16" width="0.1524" layer="94"/>
-<text x="14.478" y="-10.16" size="1.3386" layer="94" align="center-right">INT</text>
-<text x="16.51" y="-9.3472" size="0.9068" layer="94" align="center">8</text>
+<text x="14.478" y="-10.16" size="1.3386" layer="94" align="center-right">A1</text>
+<text x="16.51" y="-9.3472" size="0.9068" layer="94" align="center">10</text>
+<wire x1="15.24" y1="-12.7" x2="17.78" y2="-12.7" width="0.1524" layer="94"/>
+<text x="14.478" y="-12.7" size="1.3386" layer="94" align="center-right">A2</text>
+<text x="16.51" y="-11.8872" size="0.9068" layer="94" align="center">9</text>
+<wire x1="15.24" y1="-15.24" x2="17.78" y2="-15.24" width="0.1524" layer="94"/>
+<text x="14.478" y="-15.24" size="1.3386" layer="94" align="center-right">A3</text>
+<text x="16.51" y="-14.4272" size="0.9068" layer="94" align="center">8</text>
 <pin name="VIN@1" x="-17.78" y="0" visible="off" length="point" direction="pas"/>
 <pin name="GND@3" x="-17.78" y="-2.54" visible="off" length="point" direction="pas"/>
 <pin name="SCL@4" x="-17.78" y="-5.08" visible="off" length="point" direction="pas"/>
 <pin name="SDA@5" x="-17.78" y="-7.62" visible="off" length="point" direction="pas"/>
-<pin name="SDO@6" x="-17.78" y="-10.16" visible="off" length="point" direction="pas"/>
+<pin name="SDO@11" x="-17.78" y="-10.16" visible="off" length="point" direction="pas"/>
 <pin name="3Vo@2" x="17.78" y="0" visible="off" length="point" direction="pas"/>
-<pin name="CS@7" x="17.78" y="-5.08" visible="off" length="point" direction="pas"/>
-<pin name="INT@8" x="17.78" y="-10.16" visible="off" length="point" direction="pas"/>
+<pin name="INT@6" x="17.78" y="-2.54" visible="off" length="point" direction="pas"/>
+<pin name="CS@12" x="17.78" y="-5.08" visible="off" length="point" direction="pas"/>
+<pin name="I2@7" x="17.78" y="-7.62" visible="off" length="point" direction="pas"/>
+<pin name="A1@10" x="17.78" y="-10.16" visible="off" length="point" direction="pas"/>
+<pin name="A2@9" x="17.78" y="-12.7" visible="off" length="point" direction="pas"/>
+<pin name="A3@8" x="17.78" y="-15.24" visible="off" length="point" direction="pas"/>
 <text x="0" y="0" size="1.27" layer="95">&gt;NAME</text>
 <text x="0" y="-1.27" size="1.27" layer="96">&gt;VALUE</text>
 </symbol>
@@ -944,16 +960,16 @@
 <text x="-16.51" y="-6.8072" size="0.9068" layer="94" align="center">4</text>
 <wire x1="-15.24" y1="-10.16" x2="-17.78" y2="-10.16" width="0.1524" layer="94"/>
 <text x="-14.478" y="-10.16" size="1.3386" layer="94" align="center-left">ADDR</text>
-<text x="-16.51" y="-9.3472" size="0.9068" layer="94" align="center">5</text>
+<text x="-16.51" y="-9.3472" size="0.9068" layer="94" align="center">6</text>
 <wire x1="15.24" y1="0" x2="17.78" y2="0" width="0.1524" layer="94"/>
 <text x="14.478" y="0" size="1.3386" layer="94" align="center-right">INT</text>
-<text x="16.51" y="0.8128" size="0.9068" layer="94" align="center">6</text>
+<text x="16.51" y="0.8128" size="0.9068" layer="94" align="center">5</text>
 <pin name="VIN@1" x="-17.78" y="0" visible="off" length="point" direction="pas"/>
 <pin name="GND@2" x="-17.78" y="-2.54" visible="off" length="point" direction="pas"/>
 <pin name="SCL@3" x="-17.78" y="-5.08" visible="off" length="point" direction="pas"/>
 <pin name="SDA@4" x="-17.78" y="-7.62" visible="off" length="point" direction="pas"/>
-<pin name="ADDR@5" x="-17.78" y="-10.16" visible="off" length="point" direction="pas"/>
-<pin name="INT@6" x="17.78" y="0" visible="off" length="point" direction="pas"/>
+<pin name="ADDR@6" x="-17.78" y="-10.16" visible="off" length="point" direction="pas"/>
+<pin name="INT@5" x="17.78" y="0" visible="off" length="point" direction="pas"/>
 <text x="0" y="0" size="1.27" layer="95">&gt;NAME</text>
 <text x="0" y="-1.27" size="1.27" layer="96">&gt;VALUE</text>
 </symbol>
@@ -1194,7 +1210,7 @@
 <part name="D1" library="seprx" deviceset="DEV-LED" device="" value="760 nm"/>
 <part name="D2" library="seprx" deviceset="DEV-LED" device="" value="850 nm"/>
 <part name="U7A" library="seprx" deviceset="DEV-OPT101P" device="" value="OPT101P, 15 mm"/>
-<part name="R35" library="seprx" deviceset="DEV-R" device="" value="10M"/>
+<part name="R35" library="seprx" deviceset="DEV-R" device="" value="1M"/>
 <part name="C10" library="seprx" deviceset="DEV-C-2" device="" value="10 pF"/>
 <part name="C12" library="seprx" deviceset="DEV-C-2" device="" value="100 nF"/>
 <part name="U7B" library="seprx" deviceset="DEV-OPT101P" device="" value="OPT101P, 30 mm"/>
@@ -1215,7 +1231,7 @@
 <wire x1="3.81" y1="222.25" x2="3.81" y2="3.81" width="0.254" layer="94"/>
 <text x="10.16" y="39.37" size="2.54" layer="94">SepRx bench rig, power, controller, lamps, ECG</text>
 <text x="10.16" y="32.512" size="1.778" layer="94">1. Battery only: a 5 V power bank on J10. Never a mains charger while the cuff or electrodes are on a person.</text>
-<text x="10.16" y="27.432" size="1.778" layer="94">2. D5 stops the USB port of U1 from feeding the pump rail. J10 needs 5.1k resistors on CC1 and CC2 for C to C cables.</text>
+<text x="10.16" y="27.432" size="1.778" layer="94">2. D5 stops the USB port of U1 from feeding the pump rail. The board of J10 carries the 5.1k resistors that C to C cables need.</text>
 <text x="10.16" y="22.352" size="1.778" layer="94">3. GPIO38 also drives the RGB LED on the DevKit (board v1.1). It may light up, this does no harm.</text>
 </plain>
 <instances>
@@ -1327,7 +1343,7 @@
 <nets>
 <net name="+3V3" class="0">
 <segment>
-<pinref part="U9" gate="G$1" pin="3.3V@1"/>
+<pinref part="U9" gate="G$1" pin="3.3V@2"/>
 <pinref part="J6" gate="1" pin="1"/>
 <wire x1="259.08" y1="185.42" x2="246.38" y2="185.42" width="0.1524" layer="91"/>
 <wire x1="246.38" y1="185.42" x2="238.76" y2="185.42" width="0.1524" layer="91"/>
@@ -1465,14 +1481,14 @@
 </net>
 <net name="GND" class="0">
 <segment>
-<pinref part="J10" gate="G$1" pin="GND@2"/>
+<pinref part="J10" gate="G$1" pin="GND@8"/>
 <pinref part="J8" gate="2" pin="2"/>
 <wire x1="35.56" y1="182.88" x2="63.5" y2="182.88" width="0.1524" layer="91"/>
 <wire x1="63.5" y1="182.88" x2="71.12" y2="182.88" width="0.1524" layer="91"/>
 <label x="71.12" y="182.88" size="1.4" layer="95"/>
 </segment>
 <segment>
-<pinref part="U9" gate="G$1" pin="GND@2"/>
+<pinref part="U9" gate="G$1" pin="GND@1"/>
 <pinref part="J6" gate="2" pin="2"/>
 <wire x1="259.08" y1="180.34" x2="246.38" y2="180.34" width="0.1524" layer="91"/>
 <wire x1="246.38" y1="180.34" x2="238.76" y2="180.34" width="0.1524" layer="91"/>
@@ -1739,7 +1755,7 @@
 </net>
 <net name="VBUS" class="0">
 <segment>
-<pinref part="J10" gate="G$1" pin="VBUS@1"/>
+<pinref part="J10" gate="G$1" pin="VBUS@7"/>
 <pinref part="SW1" gate="G$1" pin="1"/>
 <wire x1="35.56" y1="187.96" x2="45.72" y2="187.96" width="0.1524" layer="91"/>
 </segment>
@@ -2672,7 +2688,7 @@
 <wire x1="3.81" y1="222.25" x2="3.81" y2="3.81" width="0.254" layer="94"/>
 <text x="10.16" y="39.37" size="2.54" layer="94">SepRx bench rig, LED current drivers and the 24-bit converter</text>
 <text x="10.16" y="32.512" size="1.778" layer="94">1. LED current = 3.3 V x 10k / (56k + 10k) / 10 Ohm = 50 mA. Measure it once as 0.50 V across R16 and R20.</text>
-<text x="10.16" y="27.432" size="1.778" layer="94">2. The shield of the optode cable goes to GND at J3 only. Keep the cable 30 cm or shorter.</text>
+<text x="10.16" y="27.432" size="1.778" layer="94">2. The shield of the optode cable goes to GND at J3 only. Cut the cable to 37 cm, not longer.</text>
 <text x="10.16" y="22.352" size="1.778" layer="94">3. AINCOM must be tied to GND. If the converter module has no such pin, check the link on the board with a multimeter.</text>
 </plain>
 <instances>
@@ -3083,7 +3099,7 @@
 <wire x1="3.81" y1="222.25" x2="3.81" y2="3.81" width="0.254" layer="94"/>
 <text x="10.16" y="39.37" size="2.54" layer="94">SepRx bench rig, optode head and temperature pod</text>
 <text x="10.16" y="32.512" size="1.778" layer="94">1. All wires on this sheet come from J3 on the main board. The temperature pod hangs on the same I2C wires.</text>
-<text x="10.16" y="27.432" size="1.778" layer="94">2. Leave pin 4 of the OPT101 open: the external 10 MOhm resistor sets the gain. Keep R35, R36, C10 and C11 right at the pins.</text>
+<text x="10.16" y="27.432" size="1.778" layer="94">2. Leave pin 4 of the OPT101 open: R35 (1 MOhm, near) and R36 (10 MOhm, far) set the gain. Keep them and C10, C11 right at the pins.</text>
 <text x="10.16" y="22.352" size="1.778" layer="94">3. I2C addresses: MPRLS 0x18, LIS3DH 0x19 (SDO to 3.3 V), TMP117 0x48 and 0x49.</text>
 </plain>
 <instances>
@@ -3150,7 +3166,7 @@
 <label x="228.6" y="172.72" size="1.4" layer="95" rot="R180"/>
 </segment>
 <segment>
-<pinref part="U8" gate="G$1" pin="SDO@6"/>
+<pinref part="U8" gate="G$1" pin="SDO@11"/>
 <wire x1="231.14" y1="162.56" x2="228.6" y2="162.56" width="0.1524" layer="91"/>
 <label x="228.6" y="162.56" size="1.4" layer="95" rot="R180"/>
 </segment>
@@ -3165,7 +3181,7 @@
 <label x="228.6" y="91.44" size="1.4" layer="95" rot="R180"/>
 </segment>
 <segment>
-<pinref part="U10B" gate="G$1" pin="ADDR@5"/>
+<pinref part="U10B" gate="G$1" pin="ADDR@6"/>
 <wire x1="231.14" y1="81.28" x2="228.6" y2="81.28" width="0.1524" layer="91"/>
 <label x="228.6" y="81.28" size="1.4" layer="95" rot="R180"/>
 </segment>
@@ -3244,7 +3260,7 @@
 <label x="228.6" y="129.54" size="1.4" layer="95" rot="R180"/>
 </segment>
 <segment>
-<pinref part="U10A" gate="G$1" pin="ADDR@5"/>
+<pinref part="U10A" gate="G$1" pin="ADDR@6"/>
 <wire x1="231.14" y1="121.92" x2="228.6" y2="121.92" width="0.1524" layer="91"/>
 <label x="228.6" y="121.92" size="1.4" layer="95" rot="R180"/>
 </segment>

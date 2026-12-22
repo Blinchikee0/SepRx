@@ -8,6 +8,7 @@ section planes used by the drawing generator.
 """
 from __future__ import annotations
 
+import functools
 import math
 import pathlib
 import struct
@@ -15,12 +16,34 @@ import sys
 from typing import Dict, Tuple
 
 import numpy as np
-from manifold3d import CrossSection, JoinType, Manifold
+from manifold3d import CrossSection, JoinType, Manifold, Mesh
 
 MODEL = pathlib.Path(__file__).resolve().parent / "fusion" / "SepRx_Assembly"
 sys.path.insert(0, str(MODEL))
 import csg  # noqa: E402
 import printed  # noqa: E402
+
+
+MESHES = np.load(pathlib.Path(__file__).resolve().parent / "vendor" / "meshes.npz")
+
+
+@functools.lru_cache(None)
+def stock_mesh(name):
+    """Vertices, triangles, colours (0 to 1) and the solid number of every triangle of a ready model."""
+    v, f, c, p, s = (MESHES[name + "." + k] for k in "vfcps")
+    return v.astype(float), f.astype(np.int64), p[c] / 255.0, s
+
+
+@functools.lru_cache(None)
+def stock_solid(name):
+    """The same model as one closed body. A solid whose mesh has a gap is replaced by its convex hull."""
+    v, f, _, s = stock_mesh(name)
+    out = Manifold()
+    for k in range(int(s.max()) + 1):
+        used, index = np.unique(f[s == k], return_inverse=True)
+        m = Manifold(Mesh(v[used].astype(np.float32), index.reshape(-1, 3).astype(np.uint32)))
+        out = out + (m if m.volume() > 0 else Manifold.hull_points(v[used]))
+    return out
 
 
 class MeshBackend:
@@ -46,15 +69,40 @@ class MeshBackend:
         elif kind == "ring":
             cs = CrossSection.circle(d[1], 16).translate((d[0], 0))
             s = Manifold.revolve(cs, self._segments(d[0]))
+        elif kind == "stock":
+            s = stock_solid(d)
         elif kind == "bar":
             p, q, r = d
             v = [q[i] - p[i] for i in range(3)]
             n = math.sqrt(sum(t * t for t in v))
             tilt, yaw = math.degrees(math.acos(v[2] / n)), math.degrees(math.atan2(v[1], v[0]))
             s = Manifold.cylinder(n, r, r, self._segments(r)).rotate((0, tilt, yaw)).translate(p)
+        elif kind == "path":
+            s = self._path(*d)
         else:
             raise ValueError(kind)
         return s.transform(np.array(m))
+
+    def _path(self, points, r):
+        """Bar with mitred corners: one ring of vertices per corner, all in the plane that halves the angle."""
+        n = self._segments(r)
+        angles = 2 * np.pi * np.arange(n) / n
+        rings, side = [], None
+        for p, a, b, _ in csg.path_rings(points, r):
+            a, b = np.array(a), np.array(b)
+            if side is None:
+                side = np.cross(a, (0, 0, 1) if abs(a[2]) < 0.9 else (1, 0, 0))
+                side /= np.linalg.norm(side)
+            offset = r * (np.outer(np.cos(angles), side) + np.outer(np.sin(angles), np.cross(a, side)))
+            normal = a + b
+            rings.append(np.array(p) + offset - np.outer(offset @ normal / (a @ normal), a))
+            side = side - (side @ normal) * 2 * normal / (normal @ normal)      # mirrored twice: carried over the corner
+            side = side - 2 * (side @ b) * b
+        v = np.vstack([*rings, points[0], points[-1]])
+        i, j, last = np.arange(n), (np.arange(n) + 1) % n, len(rings) - 1
+        f = [np.stack([i + n * k, j + n * k, j + n * (k + 1)], 1) for k in range(last)] + [np.stack([i + n * k, j + n * (k + 1), i + n * (k + 1)], 1) for k in range(last)]
+        f += [np.stack([j, i, np.full(n, len(v) - 2)], 1), np.stack([i + n * last, j + n * last, np.full(n, len(v) - 1)], 1)]
+        return Manifold(Mesh(vert_properties=v.astype(np.float32), tri_verts=np.vstack(f).astype(np.uint32)))
 
     def union(self, parts):
         out = parts[0]
@@ -114,7 +162,7 @@ META = {
     "temp_pod_cap": {"title": "Temperature pod cap", "material": "PETG", "notes": ["press fit lip"], "dims": [], "sections": {}},
     "bench_box_base": {
         "title": "Bench controller box, base (206 x 156 x 69 mm)", "material": "PETG, 3 walls, 25% infill",
-        "notes": ["posts for M3 heat-set inserts (Ø4.2 x 5.7)", "two perfboards 90 x 70 mm, ADS1256 module, pad for the ECG board",
+        "notes": ["posts for M3 heat-set inserts (Ø4.2 x 5.7)", "on posts: two perfboards 90 x 70 mm, ADS1256 module, SparkFun AD8232", "shelf with Ø2.1 holes for the USB-C inlet board",
                   "saddles for the 27 mm pump, clip for the valve", "openings: USB, PG7 gland, ECG plug, USB-C power, switch, Ø8.2 cuff port, vents"],
         "dims": [], "sections": {"top": 8.0}},
     "bench_box_lid": {
@@ -128,8 +176,8 @@ META = {
     "patch_lid": {"title": "Wearable patch v1, lid", "material": "as the base", "notes": ["groove for a 1 mm silicone cord (IP67 target)", "Ø3.2 light pipe, Ø6 button recess", "4x M2 x 8"], "dims": [], "sections": {}},
     "cuff_bladder": {
         "title": "Forearm cuff bladder (TPU, welded), template", "material": "2x TPU film 0.15 mm, 5 mm weld; TPU port flange",
-        "notes": ["inner chamber 190 x 50 mm; width about 40% of the forearm circumference (AHA cuff rule)", "distal edge of the bladder 20 mm proximal to the optical head",
-                  "narrow cuffs need more pressure: check full occlusion from the linear desaturation", "prototype alternative: paediatric cuff (bladder about 50 x 150 mm)"],
+        "notes": ["inner chamber 190 x 50 mm, the widest that fits a 100 mm band together with the optics", "distal edge of the bladder 20 mm proximal to the optical head",
+                  "narrower than the cuff rule (40% of the limb circumference): needs more pressure, check full occlusion", "the bench rig uses a small adult cuff, bladder about 100 x 220 mm"],
         "dims": [], "sections": {}},
     "cartridge": {
         "title": "ImmunoChip cartridge (ID-1 card 85.6 x 54 x 3 mm)", "material": "COC (TOPAS 5013); prototype: micromilled PMMA or SLA with a PDMS chiplet",

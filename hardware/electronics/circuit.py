@@ -3,6 +3,9 @@
 This file is the only place where connections are written down. schematics.py turns it into drawings, a wiring
 table and a schematic that Fusion can open. check() compares the drawn wires with the declared nets.
 
+Pin numbers count as on the real part. For the modules they follow the published board files: header holes from left
+to right as printed on the board.
+
 Coordinates are in units of 2.54 mm, y points up.
 """
 from __future__ import annotations
@@ -137,7 +140,7 @@ def terminals(ref, value, nets, bom="PCB", where=""):
 MAIN, SAFE, HEAD, POD, PANEL, BOX = "main board", "safety board", "optode head", "temperature pod", "box panel", "box"
 
 # Power and controller
-add("J10", "USB-C inlet 5 V", block(8, right=[("1", "VBUS", 0), ("2", "GND", -2)]), {1: "VBUS", 2: "GND"}, "J10", PANEL)
+add("J10", "USB-C inlet 5 V", block(8, right=[("7", "VBUS", 0), ("8", "GND", -2)]), {7: "VBUS", 8: "GND"}, "J10", PANEL)
 add("SW1", "KCD11", contact("1", "2", closed=False), {1: "VBUS", 2: "5V_SW"}, "SW1", PANEL)
 terminals("J8", "XH-2", {1: "5V_SW", 2: "GND"}, where=SAFE)
 add("F1", "PPTC 1.6 A", fuse(), {1: "5V_SW", 2: "+5V"}, "F1", SAFE)
@@ -173,8 +176,8 @@ add("R23", "330", resistor(), {1: "LED_OCCL", 2: "LED3_A"}, "R", MAIN)
 add("BZ1", "5 V active", load("BZ", True), {1: "+5V", 2: "BUZZ_C"}, "BZ", MAIN)
 add("Q8", "2N3904", npn(), {2: "BUZZ_B", 3: "BUZZ_C", 1: "GND"}, "Q5-Q8", MAIN)
 add("R21", "1k", resistor(), {1: "BUZZER", 2: "BUZZ_B"}, "R", MAIN)
-add("U9", "AD8232 module", block(12, [("1", "3.3V", 0), ("2", "GND", -2), ("3", "OUTPUT", -4)], [("4", "LO-", 0), ("5", "LO+", -2), ("6", "SDN", -4)]),
-    {1: "+3V3", 2: "GND", 3: "ECG_ADC"}, "U9", BOX, (4, 5, 6))
+add("U9", "AD8232 module", block(12, [("2", "3.3V", 0), ("1", "GND", -2), ("3", "OUTPUT", -4)], [("4", "LO-", 0), ("5", "LO+", -2), ("6", "SDN", -4)]),
+    {2: "+3V3", 1: "GND", 3: "ECG_ADC"}, "U9", BOX, (4, 5, 6))
 terminals("J6", "XH-3", {1: "+3V3", 2: "GND", 3: "ECG_ADC"}, where=MAIN)
 
 # Safety chain
@@ -255,16 +258,18 @@ terminals("J5", "XH-3", {k - 8: ADC[k] for k in (9, 10, 11)}, where=MAIN)
 add("D1", "760 nm", diode("led"), {"A": "+5V", "K": "LED760_K"}, "D1", HEAD)
 add("D2", "850 nm", diode("led"), {"A": "+5V", "K": "LED850_K"}, "D2", HEAD)
 _opt = block(12, [("1", "VS", 0), ("8", "COM", -4), ("3", "-V", -8)], [("2", "-IN", 0), ("4", "1M", -4), ("5", "OUT", -8)])
-for ref, rf, cf, cd, n, text in (("U7A", "R35", "C10", "C12", "1", "15 mm"), ("U7B", "R36", "C11", "C13", "2", "30 mm")):
+# the light at 30 mm is about 90 times weaker. With 10M at 15 mm the amplifier would sit at its upper limit
+for ref, rf, ohm, cf, cd, n, text in (("U7A", "R35", "1M", "C10", "C12", "1", "15 mm"), ("U7B", "R36", "10M", "C11", "C13", "2", "30 mm")):
     add(ref, "OPT101P, " + text, _opt, {1: "+5V", 8: "GND", 3: "GND", 2: "PD%s_IN" % n, 5: "PD" + n}, "U7", HEAD, (4,))
-    add(rf, "10M", resistor(), {1: "PD%s_IN" % n, 2: "PD" + n}, "U7", HEAD)
+    add(rf, ohm, resistor(), {1: "PD%s_IN" % n, 2: "PD" + n}, "U7", HEAD)
     add(cf, "10 pF", capacitor(), {1: "PD%s_IN" % n, 2: "PD" + n}, "U7", HEAD)
     add(cd, "100 nF", capacitor(), {1: "+5V", 2: "GND"}, "C", HEAD)
-add("U8", "LIS3DH module, 0x19", block(12, [("1", "VIN", 0), ("3", "GND", -1), ("4", "SCL", -2), ("5", "SDA", -3), ("6", "SDO", -4)], [("2", "3Vo", 0), ("7", "CS", -2), ("8", "INT", -4)]),
-    {1: "+3V3", 3: "GND", 4: "I2C_SCL", 5: "I2C_SDA", 6: "+3V3"}, "U8", HEAD, (2, 7, 8))
+add("U8", "LIS3DH module, 0x19", block(12, [("1", "VIN", 0), ("3", "GND", -1), ("4", "SCL", -2), ("5", "SDA", -3), ("11", "SDO", -4)],
+                                          [("2", "3Vo", 0), ("6", "INT", -1), ("12", "CS", -2), ("7", "I2", -3), ("10", "A1", -4), ("9", "A2", -5), ("8", "A3", -6)]),
+    {1: "+3V3", 3: "GND", 4: "I2C_SCL", 5: "I2C_SDA", 11: "+3V3"}, "U8", HEAD, (2, 6, 7, 8, 9, 10, 12))
 for ref, addr, strap, text in (("U10A", "0x48", "GND", "skin side"), ("U10B", "0x49", "+3V3", "outer side")):
-    add(ref, "TMP117 module, %s, %s" % (addr, text), block(12, [("1", "VIN", 0), ("2", "GND", -1), ("3", "SCL", -2), ("4", "SDA", -3), ("5", "ADDR", -4)], [("6", "INT", 0)]),
-        {1: "+3V3", 2: "GND", 3: "I2C_SCL", 4: "I2C_SDA", 5: strap}, "U10", POD, (6,))
+    add(ref, "TMP117 module, %s, %s" % (addr, text), block(12, [("1", "VIN", 0), ("2", "GND", -1), ("3", "SCL", -2), ("4", "SDA", -3), ("6", "ADDR", -4)], [("5", "INT", 0)]),
+        {1: "+3V3", 2: "GND", 3: "I2C_SCL", 4: "I2C_SDA", 6: strap}, "U10", POD, (5,))
 
 
 class Sheet:
@@ -305,21 +310,21 @@ def sheets():
 
     s = Sheet("1_power_controller", "Power, controller, lamps, ECG", [
         "Battery only: a 5 V power bank on J10. Never a mains charger while the cuff or electrodes are on a person.",
-        "D5 stops the USB port of U1 from feeding the pump rail. J10 needs 5.1k resistors on CC1 and CC2 for C to C cables.",
+        "D5 stops the USB port of U1 from feeding the pump rail. The board of J10 carries the 5.1k resistors that C to C cables need.",
         "GPIO38 also drives the RGB LED on the DevKit (board v1.1). It may light up, this does no harm."])
     y = 74
     s.put("J10", 9, y), s.put("SW1", 20, y), s.put("J8", 25, y, gate="1"), s.put("F1", 30, y), s.put("C3", 37, y - 4, 270), s.put("D5", 46, y), s.put("C7", 51, y - 4, 270)
     s.put("J8", 25, y - 2, gate="2")
-    s.wire("VBUS", "J10.1", "SW1.1"), s.wire("5V_SW", "SW1.2", "J8.1", "F1.1"), s.wire("+5V", "F1.2", "D5.A"), s.wire("+5V", (37, y), "C3.1"), s.wire("+5V", (42, y), (42, y + 2))
+    s.wire("VBUS", "J10.7", "SW1.1"), s.wire("5V_SW", "SW1.2", "J8.1", "F1.1"), s.wire("+5V", "F1.2", "D5.A"), s.wire("+5V", (37, y), "C3.1"), s.wire("+5V", (42, y), (42, y + 2))
     s.tag("+5V", 42, y + 2, 0, 1)
     s.wire("5V_MCU", "D5.K", (54, y)), s.wire("5V_MCU", (51, y), "C7.1"), s.tag("5V_MCU", 54, y)
-    s.wire("GND", "J10.2", "J8.2", (28, y - 2)), s.tag("GND", 28, y - 2)
+    s.wire("GND", "J10.8", "J8.2", (28, y - 2)), s.tag("GND", 28, y - 2)
     s.put("U1", 32, 58)
     s.put("J1", 75, 58)
     s.put("U9", 109, 73)
-    for k, (num, net) in enumerate((("1", "+3V3"), ("2", "GND"), ("3", "ECG_ADC"))):
+    for k, (num, pin, net) in enumerate((("1", "2", "+3V3"), ("2", "1", "GND"), ("3", "3", "ECG_ADC"))):
         s.put("J6", 97, 73 - 2 * k, gate=num)
-        s.wire(net, "U9." + num, (94, 73 - 2 * k)), s.tag(net, 94, 73 - 2 * k, -1)
+        s.wire(net, "U9." + pin, (94, 73 - 2 * k)), s.tag(net, 94, 73 - 2 * k, -1)
     for k, (r, led, term) in enumerate((("R24", "LED1", "2"), ("R22", "LED2", "3"), ("R23", "LED3", "4"))):
         yy = 38 - 5 * k
         s.put(r, 72, yy), s.put("J7", 77, yy, gate=term), s.put(led, 82, yy)
@@ -386,7 +391,7 @@ def sheets():
 
     s = Sheet("4_led_adc", "LED current drivers and the 24-bit converter", [
         "LED current = 3.3 V x 10k / (56k + 10k) / 10 Ohm = 50 mA. Measure it once as 0.50 V across R16 and R20.",
-        "The shield of the optode cable goes to GND at J3 only. Keep the cable 30 cm or shorter.",
+        "The shield of the optode cable goes to GND at J3 only. Cut the cable to 37 cm, not longer.",
         "AINCOM must be tied to GND. If the converter module has no such pin, check the link on the board with a multimeter."])
     for y0, wl, r, q, g, p, n, o in ((66, "760", ("R13", "R14", "R15", "R16"), "Q6", "A", "3", "2", "1"), (42, "850", ("R17", "R18", "R19", "R20"), "Q7", "B", "5", "6", "7")):
         s.put("U11", 32, y0, gate=g), s.put(r[0], 16, y0 + 1), s.put(r[1], 21, y0 - 3, 270), s.put(r[2], 40, y0), s.put(q, 47, y0), s.put(r[3], 48, y0 - 9, 270)
@@ -404,7 +409,7 @@ def sheets():
 
     s = Sheet("5_optode_temperature", "Optode head and temperature pod", [
         "All wires on this sheet come from J3 on the main board. The temperature pod hangs on the same I2C wires.",
-        "Leave pin 4 of the OPT101 open: the external 10 MOhm resistor sets the gain. Keep R35, R36, C10 and C11 right at the pins.",
+        "Leave pin 4 of the OPT101 open: R35 (1 MOhm, near) and R36 (10 MOhm, far) set the gain. Keep them and C10, C11 right at the pins.",
         "I2C addresses: MPRLS 0x18, LIS3DH 0x19 (SDO to 3.3 V), TMP117 0x48 and 0x49."])
     for k, (u, rf, cf, cd, n) in enumerate((("U7A", "R35", "C10", "C12", "1"), ("U7B", "R36", "C11", "C13", "2"))):
         y0 = 68 - 22 * k

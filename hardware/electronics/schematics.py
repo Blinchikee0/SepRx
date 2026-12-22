@@ -25,6 +25,7 @@ from matplotlib.patches import Circle, Polygon, Rectangle  # noqa: E402
 
 OUT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(OUT))
+import cables  # noqa: E402
 import circuit as ct  # noqa: E402
 
 plt.rcParams.update({"font.family": ["Arial", "DejaVu Sans"], "svg.fonttype": "none", "svg.hashsalt": "seprx", "pdf.fonttype": 42})
@@ -119,18 +120,6 @@ def draw_sheet(sheet, number, total):
 
 COLOR = {"red": "#d32f2f", "black": "#212121", "orange": "#ef6c00", "yellow": "#e0b400", "green": "#2e7d32", "blue": "#1565c0", "violet": "#7b1fa2",
          "grey": "#8a8a8a", "brown": "#6d4c41", "white": "#b9c0c7"}
-WIRE_COLOR = {"+5V": "red", "5V_SW": "red", "GND": "black", "+3V3": "orange", "I2C_SDA": "blue", "I2C_SCL": "yellow", "SPI_SCLK": "yellow", "SPI_MOSI": "green",
-              "SPI_MISO": "blue", "ADC_DRDY": "violet", "ADC_CS": "white", "PD1": "green", "PD2": "white", "LED760_K": "brown", "LED850_K": "violet",
-              "ECG_ADC": "green", "LED1_A": "green", "LED2_A": "yellow", "LED3_A": "brown", "PUMP_D": "brown", "VALVE_P": "violet", "VALVE_D": "grey",
-              "STOP_1": "white", "WIN_RESET": "yellow", "STOP_SENSE": "green"}
-
-# cable: connector, title of the far side, parts that hang on it, wire length
-CABLES = [
-    ("J4", "U6  ADS1256 converter, digital side", ("U6",), "120 mm"), ("J5", "U6  ADS1256 converter, analog side", ("U6",), "100 mm, shielded"),
-    ("J3", "Optode head and temperature pod", ("D1", "D2", "U7A", "U7B", "U8", "U10A", "U10B"), "300 mm, shielded"),
-    ("J6", "U9  AD8232 ECG module", ("U9",), "80 mm"), ("J7", "Lamps in the lid", ("LED1", "LED2", "LED3"), "150 mm"),
-    ("J8", "Power inlet J10 and switch SW1", ("SW1", "J10"), "80 mm"), ("J9", "M1  air pump MAP-AM-265", ("M1",), "120 mm"),
-    ("J11", "V1  valve KSV05A, open at rest", ("V1",), "100 mm"), ("J12", "S1  STOP button, two NC contacts", ("S1",), "120 mm")]
 
 
 def pin_name(ref, num):
@@ -141,41 +130,26 @@ def pin_name(ref, num):
     raise KeyError((ref, num))
 
 
-def far_ends(connector, num, parts):
-    """Pins of the listed parts that are on the same net as the connector pin."""
-    net = ct.PARTS[connector].nets[num]
-    out = []
-    for ref in parts:
-        hits = [n for n, x in ct.PARTS[ref].nets.items() if x == net]
-        if ref == "U6":
-            digital = connector == "J4"
-            hits = [n for n in hits if (int(n) <= 8) == digital]
-        out += [(ref, n) for n in hits]
-    return net, out
-
-
 def _describe(ends):
     words = {"A": "anode", "K": "cathode"}
     seen = {}
     for ref, num in ends:
         name = pin_name(ref, num)
-        seen.setdefault(ref, []).append(words.get(num, name) if ref[0] in "DL" else name if ref[0] == "U" and not ref.startswith("U7") else num)
-    plain = lambda ref: "pin " if ref[0] not in "DLU" or ref.startswith("U7") else ""  # noqa: E731
+        named = (ref[0] == "U" and not ref.startswith("U7")) or ref == "J10"
+        seen.setdefault(ref, []).append(words.get(num, name) if ref[0] in "DL" else name if named else num)
+    plain = lambda ref: "pin " if ref[0] in "MSV" or ref.startswith("U7") else ""  # noqa: E731
     return ",  ".join("%s %s%s" % (ref, plain(ref), " + ".join(v)) for ref, v in seen.items())
 
 
 def wiring_rows():
     rows = []
-    for conn, title, parts, length in CABLES:
-        for num in ct.PARTS[conn].nets:
-            net, ends = far_ends(conn, num, parts)
-            if conn == "J3" and num == "10":
-                rows.append((conn, num, net, "white", "cable shield, connect at J3 only", length, title))
-                continue
-            if conn == "J7" and num == "5":
-                rows.append((conn, num, net, "", "spare", length, title))
-                continue
-            rows.append((conn, num, net, WIRE_COLOR[net], _describe(ends), length, title))
+    for conn, title, _, length, shielded in cables.CABLES:
+        size = "%d mm%s" % (length, ", shielded" if shielded else "")
+        used = {w.pin: w for w in cables.wires(conn)}
+        for num, net in ct.PARTS[conn].nets.items():
+            w = used.get(num)
+            goal = "spare" if w is None else _describe(w.ends) if w.ends else "cable shield, connect at J3 only"
+            rows.append((conn, num, net, w.color if w else "", goal, size, title))
     return rows
 
 
@@ -186,9 +160,9 @@ def write_table(path):
         for r in wiring_rows():
             w.writerow(r)
         for num, net in ct.RIBBON.items():
-            w.writerow(["J1", num, net, "ribbon", "J2 %d" % num, "60 mm", "Ribbon between the two boards"])
-        for a, b, net, color in (("J10 1", "SW1 1", "VBUS", "red"),):
-            w.writerow([a.split()[0], a.split()[1], net, color, b, "40 mm", "Inlet to switch"])
+            w.writerow(["J1", num, net, "ribbon", "J2 %d" % num, "%d mm" % cables.RIBBON_LENGTH, "Ribbon between the two boards"])
+        inlet = cables.inlet_wire()
+        w.writerow([inlet.ref, pin_name(inlet.ref, inlet.pin), inlet.net, inlet.color, "%s %s" % inlet.ends[0], "%d mm" % cables.INLET_LENGTH, "Inlet to switch"])
 
 
 def draw_wiring():
@@ -277,7 +251,7 @@ def draw_wiring():
     # power bank and J10 to SW1
     box(xr, y_right - 14.6, w - 4 - xr, 15.6, "#fff8e1")
     text(xr + 1.2, y_right - 1.4, "Power path", 1.4, bold=True)
-    for i, line in enumerate(("Power bank 5 V 2 A, USB-C cable to J10", "J10 1 (VBUS), red wire to SW1 1", "SW1 2 to J8 1, then F1 1.6 A, then +5V", "+5V through D5 to the 5V pin of U1", "3.3 V comes from the regulator of U1")):
+    for i, line in enumerate(("Power bank 5 V 2 A, USB-C cable to J10", "J10 VBUS, red wire to SW1 1", "SW1 2 to J8 1, then F1 1.6 A, then +5V", "+5V through D5 to the 5V pin of U1", "3.3 V comes from the regulator of U1")):
         text(xr + 1.2, y_right - 4.0 - 2.1 * i, line, 1.2)
 
     # air

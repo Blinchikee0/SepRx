@@ -62,7 +62,7 @@ def optode_cover():
 
 
 # Temperature pod: two TMP117 boards with a foam layer between them (dual heat flux method).
-POD = dict(L=31.0, W=23.0, H=17.0, sag=1.5, floor=2.7, board=(25.5, 17.7), lower_z=6.0, foam=4.0)
+POD = dict(L=31.0, W=23.0, H=17.0, sag=1.5, floor=2.7, board=(25.4, 17.8), board_t=1.57, lower_z=6.0, foam=4.0)
 
 
 def temp_pod():
@@ -91,18 +91,21 @@ SAFE_AT = (48.0, 30.0)
 ADC_AT = (-60.0, -48.0)
 ADC_HOLE = (27.0, 14.5)
 DECK = 9.0                         # underside of all boards on posts
-ECG_AT = (0.0, -55.0)
+ECG_AT = (0.0, -58.5)
+ECG_HOLE = (15.24, 11.43)
+ECG_JACK = (7.24, 13.1)            # x from the middle of the ECG board and height of the lead socket
 STOP_AT = (0.0, -38.0)
 PUMP_AT = (26.0, -50.0, 20.5)      # tip of the pump port, axis along +x
 LINE = (-24.0, 15.0)               # y, z of the row of T connectors
 VALVE_X = 38.0
 T1_X, T2_X = 55.0, 77.0
-USB_Y, USB_Z = 45.0, 24.5
-INLET = (50.0, 50.0)               # y, z of the USB-C power inlet in the right wall
+USB_Y, USB_Z = 45.24, 24.5
+INLET = (50.0, 50.0)               # y, z of the USB-C socket in the right wall
+SHELF_Z = INLET[1] - 3.2           # the inlet board lies on a printed shelf
 SWITCH = (22.0, 50.0)              # y, z of the power switch
 GLAND = (-40.0, 45.0)              # y, z of the optode cable gland in the left wall
 LAMPS = [(-78.0, -58.0), (-64.0, -58.0), (-50.0, -58.0)]
-BUZZER_LOCAL = (33.0, -8.0)        # on the main board
+BUZZER_LOCAL = (34.29, -8.89)        # on the main board
 CORNER = (95.5, 70.5)
 
 
@@ -115,7 +118,7 @@ def bench_box_base():
     L, W, H, t, fl = b["L"], b["W"], b["H"], b["wall"], b["floor"]
     solid = rbox(L, W, H, 5.0) - rbox(L - 2 * t, W - 2 * t, H, 2.0, z=fl)
     posts, holes = [], []
-    boards = [(MAIN_AT, BOARD["hole"]), (SAFE_AT, BOARD["hole"]), (ADC_AT, ADC_HOLE)]
+    boards = [(MAIN_AT, BOARD["hole"]), (SAFE_AT, BOARD["hole"]), (ADC_AT, ADC_HOLE), (ECG_AT, ECG_HOLE)]
     for (cx, cy), (hx, hy) in boards:
         for dx, dy in _corners(hx, hy):
             posts.append(cyl(3.6, DECK - fl + 0.5, cx + dx, cy + dy, fl - 0.5))
@@ -123,8 +126,12 @@ def bench_box_base():
     for x, y in _corners(*CORNER):
         posts.append(cyl(4.6, H - fl + 0.5, x, y, fl - 0.5))
         holes.append(cyl(2.1, 10, x, y, H - 7))
-    # pad for the ECG board (foam tape)
-    posts.append(box(20, 24, 4.5, ECG_AT[0], ECG_AT[1] + 2, fl - 0.5))
+    # shelf for the USB-C board with two 45 degree supports, so that it prints without support material
+    side = L / 2 - t + 0.5
+    shelf = box(16.5, 25, 4.0, side - 8.25, INLET[0], SHELF_Z - 4.0)
+    brace = box(16.5, 3, 16.5, side - 8.25, 0, SHELF_Z - 20.5) - box(40, 5, 40).rotate((0, 45, 0)).translate((side - 16.5 - 14.14, 0, SHELF_Z - 4.0 - 14.14 - 28.28))
+    posts += [shelf] + [brace.translate((0, INLET[0] + s * 11.0, 0)) for s in (-1, 1)]
+    holes += [cyl(1.05, 10, L / 2 - t - 0.2 - 2.54, INLET[0] + s * 7.62, SHELF_Z - 5) for s in (-1, 1)]
     # two saddles for the pump, with a tunnel for a cable tie under each
     px, py, pz = PUMP_AT
     for x, r in ((px + 20, 13.7), (px + 48, 12.4)):
@@ -139,9 +146,8 @@ def bench_box_base():
     # openings: programming ports, gland, ECG plug, power inlet, switch, cuff port, vents
     holes.append(box(12, 27, 9, -L / 2, USB_Y, USB_Z - 4.5))
     holes.append(cyl_x(6.4, 10, -L / 2 - 3, GLAND[0], GLAND[1]))
-    holes.append(cyl_y(5.5, 10, 0, -W / 2 - 3, 11.1))
-    holes.append(box(12, 11.4, 6.4, L / 2, INLET[0], INLET[1] - 3.2))
-    holes += [cyl_x(1.7, 10, L / 2 - 6, INLET[0] + s * 9.0, INLET[1]) for s in (-1, 1)]
+    holes.append(cyl_y(5.5, 10, ECG_AT[0] + ECG_JACK[0], -W / 2 - 3, ECG_JACK[1]))
+    holes.append(box(6, 13.4, 7.6, L / 2, INLET[0], INLET[1] - 3.8))         # the body of a USB-C plug goes through
     holes.append(box(12, 13.4, 8.8, L / 2, SWITCH[0], SWITCH[1] - 4.4))
     holes.append(cyl_x(4.1, 10, L / 2 - 6, ly, lz))
     holes += [box(3.0, 12, 24, -58 + 13 * i, W / 2, 34) for i in range(10)]

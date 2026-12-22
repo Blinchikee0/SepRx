@@ -1,0 +1,50 @@
+model,library,path,licence,sha256
+dip8,kicad,Package_DIP.3dshapes/DIP-8_W7.62mm.step,CC-BY-SA-4.0 with KiCad exception,4a377a56a8d9e9c0b86c095ef9ecc1869ac19e7f5069a3247b294250bf4f235d
+dip8_socket,kicad,Package_DIP.3dshapes/DIP-8_W7.62mm_Socket.step,CC-BY-SA-4.0 with KiCad exception,e9e924c35c1ea13ec22f2e0b440051d9c16ecc760001c0c3c038a33043ec7e0d
+to220,kicad,Package_TO_SOT_THT.3dshapes/TO-220-3_Vertical.step,CC-BY-SA-4.0 with KiCad exception,7cb065d935df5771f0ba6e48ddd180863a121af76483dad7f18e667a7b68204a
+to92,kicad,Package_TO_SOT_THT.3dshapes/TO-92_Inline_Wide.step,CC-BY-SA-4.0 with KiCad exception,85b7de23bf92112c1cc60ca5fdb644f1a44e150a99f8c6f4f5f29010f50282b9
+resistor,kicad,Resistor_THT.3dshapes/R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal.step,CC-BY-SA-4.0 with KiCad exception,85bdadc9190739c38429da06b1d9c76ccf33aef9a0794a2e7a9dd5b58d9d05fe
+resistor_half,kicad,Resistor_THT.3dshapes/R_Axial_DIN0309_L9.0mm_D3.2mm_P12.70mm_Horizontal.step,CC-BY-SA-4.0 with KiCad exception,ccfacca9fc7ae291c5d1d457d716f8bf1a41d9f9d558fab89ca042784fe0ad70
+ceramic,kicad,Capacitor_THT.3dshapes/C_Disc_D5.0mm_W2.5mm_P5.00mm.step,CC-BY-SA-4.0 with KiCad exception,5739d7f7288da1879d2a2e4a8d7f4d1ac5e5ad712d777b40e647ec559cf8ecba
+do41,kicad,Diode_THT.3dshapes/D_DO-41_SOD81_P10.16mm_Horizontal.step,CC-BY-SA-4.0 with KiCad exception,c3e23d4b276811b74eecb329bd4480209ad3dbc8cf6e6e3f2a5b542c5ca343c1
+do201ad,kicad,Diode_THT.3dshapes/D_DO-201AD_P15.24mm_Horizontal.step,CC-BY-SA-4.0 with KiCad exception,74dfc3e30557da83985dc913a3e74e2db498d62d061b20b48cba0cdf7b37301b
+xh2,kicad,Connector_JST.3dshapes/JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical.step,CC-BY-SA-4.0 with KiCad exception,7287616fdad677e9b54cf5494f17efc4b3fb77be002659d73e215772393f20c6
+xh3,kicad,Connector_JST.3dshapes/JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical.step,CC-BY-SA-4.0 with KiCad exception,8800a66e739fc222ec36495d2d05fd0f79ba9423c3587c7169630591d024f36f
+xh4,kicad,Connector_JST.3dshapes/JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical.step,CC-BY-SA-4.0 with KiCad exception,7eb17ded8ec4a3216753a234254e22a2d8e07826f0816045bfb803a19cac75ea
+xh5,kicad,Connector_JST.3dshapes/JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical.step,CC-BY-SA-4.0 with KiCad exception,8af7ded5ecaefc019081b2092b15a5a7a5b727e110fed3328bc806903f5d1a63
+xh8,kicad,Connector_JST.3dshapes/JST_XH_B8B-XH-A_1x08_P2.50mm_Vertical.step,CC-BY-SA-4.0 with KiCad exception,abecfd781e2123f0b9bd010da0489fd711b739f92b2bdfb146f354cdbc1e5300
+xh10,kicad,Connector_JST.3dshapes/JST_XH_B10B-XH-A_1x10_P2.50mm_Vertical.step,CC-BY-SA-4.0 with KiCad exception,f22d0096db2b1d1712519aa5386ae737cafe34a63421037ddc77a98f29441232
+trimmer,kicad,Potentiometer_THT.3dshapes/Potentiometer_Bourns_3296W_Vertical.step,CC-BY-SA-4.0 with KiCad exception,6840ef2119b907fb521c96fbec3b264341231a06f36ecb9ee71e11da5bfcab4a
+buzzer,kicad,Buzzer_Beeper.3dshapes/Buzzer_12x9.5RM7.6.step,CC-BY-SA-4.0 with KiCad exception,89359e7649ee81e9ccf6c41ffe8c31d53c6d65b85ac4f4c12c5b4a07ba02e956
+led5_red,kicad,LED_THT.3dshapes/LED_D5.0mm.step,CC-BY-SA-4.0 with KiCad exception,7cc5086e6ee1fb4853d1fb74675a61a436c8811204094823b31f04ce788e5d40
+led5_green,kicad,LED_THT.3dshapes/LED_D5.0mm_Green.step,CC-BY-SA-4.0 with KiCad exception,9aa25063ca05fb1d3573e1e427769b4f2ef9a5832d4a89322385d5913a37c8bf
+led5_yellow,kicad,LED_THT.3dshapes/LED_D5.0mm_Yellow.step,CC-BY-SA-4.0 with KiCad exception,18bd4af52cbd06c12e58c725a95fbad80a3c3067b0c4c6469c588191b0857065
+led5_ir,kicad,LED_THT.3dshapes/LED_D5.0mm_IRBlack.step,CC-BY-SA-4.0 with KiCad exception,cf31c0c1ae70a69ccd53fdea1502c058c66d104ba9b59e3d1d95aeaccf345506
+idc14,kicad,Connector_IDC.3dshapes/IDC-Header_2x07_P2.54mm_Vertical.step,CC-BY-SA-4.0 with KiCad exception,9bb92172b478042b1002eea8c26e05b83804cfc92fcb3497b27b3bd194e75fc1
+socket22,kicad,Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x22_P2.54mm_Vertical.step,CC-BY-SA-4.0 with KiCad exception,5ddb80ca12d26fc27fa536f60f9d67c505da2d0950bfafe94cf407fcb2c0b94f
+pins07,kicad,Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x07_P2.54mm_Vertical.step,CC-BY-SA-4.0 with KiCad exception,e2494ee514c349bfd27fc085f05e73e35a61d73b2303a72b707c562b1f6b7dc6
+pins08,kicad,Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x08_P2.54mm_Vertical.step,CC-BY-SA-4.0 with KiCad exception,081e2b47a2d73a4502efc64d77b9002c9a28047b5776a46043c3d9ca37bac9e1
+pins22,kicad,Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x22_P2.54mm_Vertical.step,CC-BY-SA-4.0 with KiCad exception,122cfce8f4879754da49f2f570f2dc6ab157aab0a171497ee80738e75f3a569a
+pins2x08,kicad,Connector_PinHeader_2.54mm.3dshapes/PinHeader_2x08_P2.54mm_Vertical.step,CC-BY-SA-4.0 with KiCad exception,5a7d2f8d82d727fad3483901c856e208b440c5b5c552478a16c467d57a004191
+wroom1,kicad,RF_Module.3dshapes/ESP32-S3-WROOM-1.step,CC-BY-SA-4.0 with KiCad exception,3e35bb7ba7d030d88855fcf968398c8670934c7dca08b4e30b2c578bc1e13954
+mdbt50q,kicad,RF_Module.3dshapes/Raytac_MDBT50Q.step,CC-BY-SA-4.0 with KiCad exception,24aec576333a0c2c487689ecdb5d9b3be3861ef684995ffd3a47f484e1828157
+micro_usb,kicad,Connector_USB.3dshapes/USB_Micro-B_Molex_47346-0001.step,CC-BY-SA-4.0 with KiCad exception,34a2947897a95d7d5cd3bb1565629b0a916d49cf19a0b7f5ea652fc235f4250c
+button_smd,kicad,Button_Switch_SMD.3dshapes/SW_SPST_B3U-1000P.step,CC-BY-SA-4.0 with KiCad exception,587521eeb9e74a89206aa30ba175b56ce2e6906ce77ce09af076fdddba9bd5d6
+sot223,kicad,Package_TO_SOT_SMD.3dshapes/SOT-223.step,CC-BY-SA-4.0 with KiCad exception,0660db668a3a32b983ec7b1527316a990bb26bea8773d43e2522b7f80d0f4a1f
+led_0603,kicad,LED_SMD.3dshapes/LED_0603_1608Metric.step,CC-BY-SA-4.0 with KiCad exception,98343205ec260ec165026ba2d44329a23096779ac36c553ea84aa7b370242e6d
+ws2812,kicad,LED_SMD.3dshapes/LED_WS2812B-Mini_PLCC4_3.5x3.5mm.step,CC-BY-SA-4.0 with KiCad exception,b505c9b42f73800ae91f3df52a55895ce806f028c3f33a0b99f4bdd420336f72
+wson6,kicad,Package_SON.3dshapes/WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm.step,CC-BY-SA-4.0 with KiCad exception,a159a524ab16d3406353a16f8c20b59f5679eea26e2d41174628288b5b9da702
+lga14,kicad,Package_LGA.3dshapes/Bosch_LGA-14_3x2.5mm_P0.5mm.step,CC-BY-SA-4.0 with KiCad exception,a441fc384db400c96db6affec2f9c22a5d76b0729e0f2fc46c53746be60b76ca
+vqfn32,kicad,Package_DFN_QFN.3dshapes/Texas_RHB0032E_VQFN-32-1EP_5x5mm_P0.5mm_EP3.45x3.45mm.step,CC-BY-SA-4.0 with KiCad exception,8f8d0b4cd914e19a9ed60dac2855f2fe2e737656c4d30cccd8e24d502fdd814b
+tdfn8,kicad,Package_DFN_QFN.3dshapes/DFN-8-1EP_2x2mm_P0.5mm_EP0.6x1.2mm.step,CC-BY-SA-4.0 with KiCad exception,914cd301aa2efff54a7c18fe40fe21c25b277d6109b6cb10afb266387128ddd0
+tssop20,kicad,Package_SO.3dshapes/TSSOP-20_4.4x6.5mm_P0.65mm.step,CC-BY-SA-4.0 with KiCad exception,5aecbbe0df009846729d77ed47d2fa576d93786c81a0e55b6dd54507612d2d9e
+ssop28,kicad,Package_SO.3dshapes/SSOP-28_5.3x10.2mm_P0.65mm.step,CC-BY-SA-4.0 with KiCad exception,5e0c1fef35b84952d19f9102ba22d721e6696cdd00501c40056ca4d6536ca501
+soic8,kicad,Package_SO.3dshapes/SOIC-8_3.9x4.9mm_P1.27mm.step,CC-BY-SA-4.0 with KiCad exception,d9b46f6dd6cf8c5e2028838eed38e2a6a7f26235856078511e5a71a594ca809e
+hc49s,kicad,Crystal.3dshapes/Crystal_HC49-4H_Vertical.step,CC-BY-SA-4.0 with KiCad exception,a9ae95c1817e0b5582cdf365f85938d48624c7fd30154f3c590e899fe52c8378
+adafruit_mprls,adafruit,3965 MPRLS Pressure Sensor/3965 MPRLS Pressure Sensor.step,MIT,e2cde5a538e42849b9ce245cde13807dbe7803632b39521f6980d0bdcb243df9
+adafruit_lis3dh,adafruit,2809 LIS3DH/2809 LIS3DH.step,MIT,0492578f2f2a5aa5fa2f66b18e1764062771b1feacfc27aabeb2028ad365b59c
+adafruit_sht40,adafruit,4885 SHT40 Sensor/4485 SHT40.step,MIT,60957c18a5050994c901ba2509be9483036ecc48616285985a944a6e4c374d57
+adafruit_drv8871,adafruit,3190 DRV8871 Breakout/3190 DRV8871 Breakout.step,MIT,a1afa13b63946c5a93be7e3f3dcf579e3afba94651652b112244fcba53453881
+adafruit_lipo500,adafruit,1578 500mAh battery/1578 500mAh battery.step,MIT,e5d2d1b438df5da81cfa8c47ab890ce3bd68369ce243072faf7b2bf4450928f1
+adafruit_nema17,adafruit,324 NEMA-17 Stepper Motor/324 NEMA-17 Stepper Motor.step,MIT,b6d032e9c6249229bd13c81ab6d46bc43a239d646a10a548a419daf6b4e926a1
+adafruit_usbc,adafruit,4090 USB C Breakout/4090 USB C Breakout.step,MIT,14cfae56c6426f11fe943e6ec53e1ff160fd959eb5d0637dec50d4d425cd5f56

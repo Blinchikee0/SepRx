@@ -4,6 +4,9 @@ A Solid is only a description (a tree of boxes, cylinders and boolean operations
 into real geometry: SepRx_Assembly.py builds B-Rep bodies inside Fusion, hardware/cad/seprx_cad.py
 builds manifold3d meshes for the STL files, drawings, renders and the interference check.
 
+Bought parts with a published 3D model are a leaf called "stock": only the name of the model and its position are
+kept here, the shape comes from hardware/cad/vendor.
+
 Standard library only, because Fusion runs its own Python. All lengths are in millimetres.
 """
 import math
@@ -129,6 +132,38 @@ def hexa(af, h, x=0.0, y=0.0, z=0.0):
     return (a & a.rotate((0, 0, 60)) & a.rotate((0, 0, 120))).translate((x, y, z))
 
 
+def stock(model, at=(0, 0, 0), rot=(0, 0, 0)):
+    """A ready model of a bought part from hardware/cad/vendor, turned first and then moved."""
+    return Solid("stock", model).moved(pose(at, rot))
+
+
+def stock_models(solid, m=IDENTITY):
+    """Yields (model name, placement) for a solid that is made of ready models only."""
+    if solid.op == "stock":
+        yield solid.data, m
+    elif solid.op == "move":
+        yield from stock_models(solid.kids[0], matmul(m, solid.data))
+    elif solid.op == "union":
+        for k in solid.kids:
+            yield from stock_models(k, m)
+    else:
+        raise ValueError("a ready model can only be moved or joined, not " + solid.op)
+
+
+def text(solid):
+    """The whole description as one line of text, used to notice that an exported file is out of date."""
+    data = "" if solid.data is None else repr(solid.data if isinstance(solid.data, str) else [round(v, 4) + 0.0 for v in _flat(solid.data)])
+    return solid.op + data + "(" + ",".join(text(k) for k in solid.kids) + ")"
+
+
+def _flat(data):
+    for v in data:
+        if isinstance(v, (tuple, list)):
+            yield from _flat(v)
+        else:
+            yield float(v)
+
+
 def union(*solids):
     out = solids[0]
     for s in solids[1:]:
@@ -161,12 +196,39 @@ def rounded(points, bend, steps=5):
 
 def tube(points, r, bend=8.0, steps=5):
     """Flexible tube or cable that follows a polyline with rounded corners."""
-    pts = rounded(points, bend, steps) if len(points) > 2 else [tuple(map(float, p)) for p in points]
+    return chain(rounded(points, bend, steps) if len(points) > 2 else points, r)
+
+
+def chain(points, r):
+    """Round bar along a polyline that is already smooth. The corners are mitred like in a picture frame."""
+    pts = [tuple(map(float, p)) for p in points]
     keep = [pts[0]]
-    for p in pts[1:]:
-        if math.dist(p, keep[-1]) > 0.05:
+    for p in pts[1:-1]:
+        if math.dist(p, keep[-1]) > 0.25 and math.dist(p, pts[-1]) > 0.25:
             keep.append(p)
-    parts = [segment(a, b, r) for a, b in zip(keep, keep[1:])]
-    # a hair larger than the bar, so that the joints cut cleanly instead of only touching
-    parts += [ball(r * 1.003, *p) for p in keep[1:-1]]
-    return union(*parts)
+    keep.append(pts[-1])
+    k = 1
+    while k < len(keep) - 1:                    # a turn of less than one degree is no corner, and CAD kernels stumble over it
+        if path_rings(keep, r)[k][3] < 0.0087 * r:
+            del keep[k]
+        else:
+            k += 1
+    while len(keep) > 2:                        # where two mitres would meet, one of the two corners is left out
+        reach = [c[3] for c in path_rings(keep, r)]
+        reach[0] = reach[-1] = 0.0
+        tight = [k for k in range(len(keep) - 1) if reach[k] + reach[k + 1] > 0.98 * math.dist(keep[k], keep[k + 1])]
+        if not tight:
+            break
+        del keep[tight[0] + 1 if reach[tight[0] + 1] > reach[tight[0]] else tight[0]]
+    return Solid("path", (tuple(keep), float(r)))
+
+
+def path_rings(points, r):
+    """For every corner of a path: the point, the direction before and after it, and how far the mitre reaches back."""
+    ways = [tuple((q[i] - p[i]) / math.dist(p, q) for i in range(3)) for p, q in zip(points, points[1:])]
+    out = []
+    for k, p in enumerate(points):
+        a, b = ways[max(k - 1, 0)], ways[min(k, len(ways) - 1)]
+        dot = max(-1.0, min(1.0, sum(u * v for u, v in zip(a, b))))
+        out.append((p, a, b, r * math.sqrt((1 - dot) / (1 + dot)) if dot > -0.99 else math.inf))
+    return out

@@ -4,8 +4,10 @@ How to run: Utilities > Add-Ins > Scripts and Add-Ins (Shift+S), press +, choose
 file, select SepRx_Assembly and press Run. It opens a new design, builds three assemblies (bench rig, wearable
 patch, ImmunoChip reader) and saves SepRx.f3d, SepRx.step and a picture in the folder "out" next to this file.
 
-The geometry is described in csg.py, components.py, printed.py and assemblies.py. Change the numbers there and run
-the script again. Nothing outside this folder is changed.
+The geometry is described in csg.py, components.py, printed.py, boards.py, harness.py and assemblies.py. Change the
+numbers there and run the script again. Values of parts and the ends of the wires are read from hardware/electronics,
+the models of bought parts from hardware/cad/vendor, so keep this folder inside the repository. Nothing outside this
+folder is changed.
 """
 import importlib
 import os
@@ -18,16 +20,16 @@ import adsk.fusion
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 OUT = os.path.join(HERE, "out")
+VENDOR = [os.path.join(HERE, "..", "..", "vendor", d) for d in ("step", "derived")]
 CM = 0.1                                   # Fusion works in centimetres
 
 
 def load_model():
     if HERE not in sys.path:
         sys.path.insert(0, HERE)
-    names = ("csg", "components", "printed", "assemblies")
-    for n in names:                         # Fusion keeps old modules between two runs
-        sys.modules.pop(n, None)
-    return [importlib.import_module(n) for n in names]
+    for n in ("circuit", "cables", "csg", "components", "printed", "boards", "harness", "assemblies"):
+        sys.modules.pop(n, None)            # Fusion keeps old modules between two runs
+    return [importlib.import_module(n) for n in ("csg", "components", "printed", "assemblies")]
 
 
 class BRepBackend:
@@ -65,6 +67,11 @@ class BRepBackend:
             return [self._bar(m, (0, 0, 0), (0, 0, d[2]), d[0], d[1])]
         if kind == "bar":
             return [self._bar(m, d[0], d[1], d[2], d[2])]
+        if kind == "path":
+            points, r = d
+            parts = [[self._bar(m, p, q, r, r)] for p, q in zip(points, points[1:])]
+            # the balls are a hair larger than the bar, so that the joints cut cleanly instead of only touching
+            return self.union(parts + [self.leaf("ball", (r * 1.003,), self.csg.matmul(m, self.csg.shift(*p))) for p in points[1:-1]])
         if kind == "ball":
             return [self.tmp.createSphere(self._point(m, (0, 0, 0)), d[0] * CM)]
         if kind == "ring":
@@ -163,12 +170,30 @@ class Builder:
         self.backend = BRepBackend(self.csg, self.log)
         self.paint = Paint(app, design, components.COLOR)
         self.root = design.rootComponent
+        self.importer, self.models = app.importManager, {}
 
     def folder(self, parent, name, number, x=0.0):
         occ = parent.occurrences.addNewComponent(to_matrix(self.csg.shift(x, 0, 0)))
         occ.component.name = name
         occ.component.partNumber = number
         return occ.component
+
+    def ready_model(self, comp, name, m):
+        """Put a ready STEP model into a component. The file is imported once and then reused."""
+        if name in self.models:
+            comp.occurrences.addExistingComponent(self.models[name], to_matrix(m))
+            return
+        path = next((p for p in (os.path.join(d, name + ".step") for d in VENDOR) if os.path.exists(p)), None)
+        if not path:
+            self.log.append("%s: the model %s.step is missing in hardware/cad/vendor" % (comp.name, name))
+            return
+        holder = comp.occurrences.addNewComponent(to_matrix(m)).component
+        holder.name = name
+        options = self.importer.createSTEPImportOptions(os.path.normpath(path))
+        options.isViewFit = False
+        if self.importer.importToTarget2(options, holder) is None:
+            self.log.append("%s: Fusion did not read %s.step" % (comp.name, name))
+        self.models[name] = holder
 
     def place(self, group, item):
         m = to_matrix(self.csg.pose(item.at, item.rot))
@@ -182,6 +207,10 @@ class Builder:
         comp.description = part.description() + ("; BOM: " + part.ref if part.ref else "")
         self.known[id(part)] = comp
         for label, color, solid in part.bodies:
+            if color is None:
+                for name, place in self.csg.stock_models(solid):
+                    self.ready_model(comp, name, place)
+                continue
             self.backend.name = "%s / %s" % (part.name, label)
             for body in self.csg.evaluate(solid, self.backend):
                 made = comp.bRepBodies.add(body)

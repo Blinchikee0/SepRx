@@ -10,7 +10,7 @@ U7,Cuff pressure (control),Honeywell ABP2 / TE MS5525 class gauge sensor 0-400 m
 U8,Safety supervisor MCU,small independent MCU (e.g. STM32C011 / ATtiny1616) + its own analog pressure sensor,1,2,dual-channel safety per IEC 60601-1 spirit; owns the valve
 M1,Micro-pump,piezo micro-blower / micro-diaphragm pump for wrist BP monitors (>=30 kPa),1,15,verify max pressure in datasheet (e.g. Murata high-pressure microblower series)
 V1,Valve,miniature NORMALLY-OPEN solenoid or piezo valve,1,5,PWM hold-current reduction to ~70 mW
-BAT,Battery,"LiPo 503035 (500 mAh, 5 x 30 x 35 mm) + protection",1,5,power_budget.py: 200 mAh does not close
+BAT,Battery,"LiPo 503035 (500 mAh, 4.8 x 29 x 36 mm) + protection",1,5,power_budget.py: 200 mAh does not close
 CHG,Charger + fuel gauge,TI BQ25125 (charger+LDO) + MAX17048,1,4,
 PCB,Flex / rigid-flex PCB,polyimide 2-4 layers; serpentine copper in bend zone,1,40,
 ELEC,ECG electrodes,Ag/AgCl hydrogel x4 (in the band),4,0.5,disposable

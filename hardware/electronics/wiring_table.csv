@@ -10,34 +10,34 @@ J4,8,+3V3,orange,U6 PDWN,120 mm,"U6  ADS1256 converter, digital side"
 J5,1,PD1,green,U6 AIN0,"100 mm, shielded","U6  ADS1256 converter, analog side"
 J5,2,PD2,white,U6 AIN1,"100 mm, shielded","U6  ADS1256 converter, analog side"
 J5,3,GND,black,U6 AINCOM,"100 mm, shielded","U6  ADS1256 converter, analog side"
-J3,1,+5V,red,"D1 anode,  D2 anode,  U7A pin 1,  U7B pin 1","300 mm, shielded",Optode head and temperature pod
-J3,2,GND,black,"U7A pin 8 + 3,  U7B pin 8 + 3,  U8 GND,  U10A GND + ADDR,  U10B GND","300 mm, shielded",Optode head and temperature pod
-J3,3,LED760_K,brown,D1 cathode,"300 mm, shielded",Optode head and temperature pod
-J3,4,LED850_K,violet,D2 cathode,"300 mm, shielded",Optode head and temperature pod
-J3,5,PD1,green,U7A pin 5,"300 mm, shielded",Optode head and temperature pod
-J3,6,PD2,white,U7B pin 5,"300 mm, shielded",Optode head and temperature pod
-J3,7,+3V3,orange,"U8 VIN + SDO,  U10A VIN,  U10B VIN + ADDR","300 mm, shielded",Optode head and temperature pod
-J3,8,I2C_SDA,blue,"U8 SDA,  U10A SDA,  U10B SDA","300 mm, shielded",Optode head and temperature pod
-J3,9,I2C_SCL,yellow,"U8 SCL,  U10A SCL,  U10B SCL","300 mm, shielded",Optode head and temperature pod
-J3,10,GND,white,"cable shield, connect at J3 only","300 mm, shielded",Optode head and temperature pod
-J6,1,+3V3,orange,U9 3.3V,80 mm,U9  AD8232 ECG module
-J6,2,GND,black,U9 GND,80 mm,U9  AD8232 ECG module
-J6,3,ECG_ADC,green,U9 OUTPUT,80 mm,U9  AD8232 ECG module
+J3,1,+5V,red,"D1 anode,  D2 anode,  U7A pin 1,  U7B pin 1","370 mm, shielded",Optode head and temperature pod
+J3,2,GND,black,"U7A pin 8 + 3,  U7B pin 8 + 3,  U8 GND,  U10A GND + ADDR,  U10B GND","370 mm, shielded",Optode head and temperature pod
+J3,3,LED760_K,brown,D1 cathode,"370 mm, shielded",Optode head and temperature pod
+J3,4,LED850_K,violet,D2 cathode,"370 mm, shielded",Optode head and temperature pod
+J3,5,PD1,green,U7A pin 5,"370 mm, shielded",Optode head and temperature pod
+J3,6,PD2,white,U7B pin 5,"370 mm, shielded",Optode head and temperature pod
+J3,7,+3V3,orange,"U8 VIN + SDO,  U10A VIN,  U10B VIN + ADDR","370 mm, shielded",Optode head and temperature pod
+J3,8,I2C_SDA,blue,"U8 SDA,  U10A SDA,  U10B SDA","370 mm, shielded",Optode head and temperature pod
+J3,9,I2C_SCL,yellow,"U8 SCL,  U10A SCL,  U10B SCL","370 mm, shielded",Optode head and temperature pod
+J3,10,GND,white,"cable shield, connect at J3 only","370 mm, shielded",Optode head and temperature pod
+J6,1,+3V3,orange,U9 3.3V,120 mm,U9  AD8232 ECG module
+J6,2,GND,black,U9 GND,120 mm,U9  AD8232 ECG module
+J6,3,ECG_ADC,green,U9 OUTPUT,120 mm,U9  AD8232 ECG module
 J7,1,GND,black,"LED1 cathode,  LED2 cathode,  LED3 cathode",150 mm,Lamps in the lid
 J7,2,LED1_A,green,LED1 anode,150 mm,Lamps in the lid
 J7,3,LED2_A,yellow,LED2 anode,150 mm,Lamps in the lid
 J7,4,LED3_A,brown,LED3 anode,150 mm,Lamps in the lid
 J7,5,GND,,spare,150 mm,Lamps in the lid
 J8,1,5V_SW,red,SW1 pin 2,80 mm,Power inlet J10 and switch SW1
-J8,2,GND,black,J10 pin 2,80 mm,Power inlet J10 and switch SW1
-J9,1,+5V,red,M1 pin 1,120 mm,M1  air pump MAP-AM-265
-J9,2,PUMP_D,brown,M1 pin 2,120 mm,M1  air pump MAP-AM-265
+J8,2,GND,black,J10 GND,80 mm,Power inlet J10 and switch SW1
+J9,1,+5V,red,M1 pin 1,140 mm,M1  air pump MAP-AM-265
+J9,2,PUMP_D,brown,M1 pin 2,140 mm,M1  air pump MAP-AM-265
 J11,1,VALVE_P,violet,V1 pin 1,100 mm,"V1  valve KSV05A, open at rest"
 J11,2,VALVE_D,grey,V1 pin 2,100 mm,"V1  valve KSV05A, open at rest"
-J12,1,STOP_1,white,S1 pin 11,120 mm,"S1  STOP button, two NC contacts"
-J12,2,WIN_RESET,yellow,S1 pin 12,120 mm,"S1  STOP button, two NC contacts"
-J12,3,+3V3,orange,S1 pin 21,120 mm,"S1  STOP button, two NC contacts"
-J12,4,STOP_SENSE,green,S1 pin 22,120 mm,"S1  STOP button, two NC contacts"
+J12,1,STOP_1,white,S1 pin 11,180 mm,"S1  STOP button, two NC contacts"
+J12,2,WIN_RESET,yellow,S1 pin 12,180 mm,"S1  STOP button, two NC contacts"
+J12,3,+3V3,orange,S1 pin 21,180 mm,"S1  STOP button, two NC contacts"
+J12,4,STOP_SENSE,green,S1 pin 22,180 mm,"S1  STOP button, two NC contacts"
 J1,1,+5V,ribbon,J2 1,60 mm,Ribbon between the two boards
 J1,2,+5V,ribbon,J2 2,60 mm,Ribbon between the two boards
 J1,3,GND,ribbon,J2 3,60 mm,Ribbon between the two boards
@@ -52,4 +52,4 @@ J1,11,SAFE_ARM,ribbon,J2 11,60 mm,Ribbon between the two boards
 J1,12,SAFE_OK_SENSE,ribbon,J2 12,60 mm,Ribbon between the two boards
 J1,13,OVERP_SENSE,ribbon,J2 13,60 mm,Ribbon between the two boards
 J1,14,P_SAFETY_ADC,ribbon,J2 14,60 mm,Ribbon between the two boards
-J10,1,VBUS,red,SW1 1,40 mm,Inlet to switch
+J10,VBUS,VBUS,red,SW1 1,40 mm,Inlet to switch

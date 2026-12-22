@@ -743,7 +743,7 @@ z
     <text style="font-weight: 700; font-size: 9.594621px; font-family: 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #1c1c1c" x="549.257284" y="482.218152" transform="rotate(-0 549.257284 482.218152)">J3</text>
    </g>
    <g id="text_48">
-    <text style="font-size: 7.817839px; font-family: 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #555555" x="455.783119" y="481.752079" transform="rotate(-0 455.783119 481.752079)">300 mm, shielded</text>
+    <text style="font-size: 7.817839px; font-family: 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #555555" x="455.783119" y="481.752079" transform="rotate(-0 455.783119 481.752079)">370 mm, shielded</text>
    </g>
    <g id="text_49">
     <text style="font-size: 8.528552px; font-family: 'Arial', 'DejaVu Sans'; text-anchor: end; fill: #1c1c1c" x="361.53644" y="498.943772" transform="rotate(-0 361.53644 498.943772)">D1 anode,  D2 anode,  U7A pin 1,  U7B pin 1</text>
@@ -842,7 +842,7 @@ z
     <text style="font-weight: 700; font-size: 9.594621px; font-family: 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #1c1c1c" x="549.257284" y="726.3325" transform="rotate(-0 549.257284 726.3325)">J6</text>
    </g>
    <g id="text_81">
-    <text style="font-size: 7.817839px; font-family: 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #555555" x="455.783119" y="725.866428" transform="rotate(-0 455.783119 725.866428)">80 mm</text>
+    <text style="font-size: 7.817839px; font-family: 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #555555" x="455.783119" y="725.866428" transform="rotate(-0 455.783119 725.866428)">120 mm</text>
    </g>
    <g id="text_82">
     <text style="font-size: 8.528552px; font-family: 'Arial', 'DejaVu Sans'; text-anchor: end; fill: #1c1c1c" x="361.53644" y="743.045461" transform="rotate(-0 361.53644 743.045461)">U9 3.3V</text>
@@ -944,7 +944,7 @@ z
     <text style="font-size: 8.528552px; font-family: 'Arial', 'DejaVu Sans'; text-anchor: end; fill: #0b3d91" x="1127.870092" y="191.522606" transform="rotate(-0 1127.870092 191.522606)">5V_SW</text>
    </g>
    <g id="text_115">
-    <text style="font-size: 8.528552px; font-family: 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1c1c1c" x="1337.993835" y="211.568653" transform="rotate(-0 1337.993835 211.568653)">J10 pin 2</text>
+    <text style="font-size: 8.528552px; font-family: 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1c1c1c" x="1337.993835" y="211.555993" transform="rotate(-0 1337.993835 211.555993)">J10 GND</text>
    </g>
    <g id="text_116">
     <text style="font-weight: 700; font-size: 8.528552px; font-family: 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #1c1c1c" x="1150.272991" y="211.56199" transform="rotate(-0 1150.272991 211.56199)">2</text>
@@ -959,7 +959,7 @@ z
     <text style="font-weight: 700; font-size: 9.594621px; font-family: 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #1c1c1c" x="1150.272991" y="258.189161" transform="rotate(-0 1150.272991 258.189161)">J9</text>
    </g>
    <g id="text_120">
-    <text style="font-size: 7.817839px; font-family: 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #555555" x="1243.747156" y="257.723089" transform="rotate(-0 1243.747156 257.723089)">120 mm</text>
+    <text style="font-size: 7.817839px; font-family: 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #555555" x="1243.747156" y="257.723089" transform="rotate(-0 1243.747156 257.723089)">140 mm</text>
    </g>
    <g id="text_121">
     <text style="font-size: 8.528552px; font-family: 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1c1c1c" x="1337.993835" y="274.914781" transform="rotate(-0 1337.993835 274.914781)">M1 pin 1</text>
@@ -1013,7 +1013,7 @@ z
     <text style="font-weight: 700; font-size: 9.594621px; font-family: 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #1c1c1c" x="1150.272991" y="425.052133" transform="rotate(-0 1150.272991 425.052133)">J12</text>
    </g>
    <g id="text_138">
-    <text style="font-size: 7.817839px; font-family: 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #555555" x="1243.747156" y="424.586061" transform="rotate(-0 1243.747156 424.586061)">120 mm</text>
+    <text style="font-size: 7.817839px; font-family: 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #555555" x="1243.747156" y="424.586061" transform="rotate(-0 1243.747156 424.586061)">180 mm</text>
    </g>
    <g id="text_139">
     <text style="font-size: 8.528552px; font-family: 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1c1c1c" x="1337.993835" y="441.817065" transform="rotate(-0 1337.993835 441.817065)">S1 pin 11</text>
@@ -1193,7 +1193,7 @@ z
     <text style="font-size: 8.528552px; font-family: 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1c1c1c" x="1337.993835" y="596.267847" transform="rotate(-0 1337.993835 596.267847)">Power bank 5 V 2 A, USB-C cable to J10</text>
    </g>
    <g id="text_198">
-    <text style="font-size: 8.528552px; font-family: 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1c1c1c" x="1337.993835" y="612.492634" transform="rotate(-0 1337.993835 612.492634)">J10 1 (VBUS), red wire to SW1 1</text>
+    <text style="font-size: 8.528552px; font-family: 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1c1c1c" x="1337.993835" y="612.490635" transform="rotate(-0 1337.993835 612.490635)">J10 VBUS, red wire to SW1 1</text>
    </g>
    <g id="text_199">
     <text style="font-size: 8.528552px; font-family: 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #1c1c1c" x="1337.993835" y="628.713424" transform="rotate(-0 1337.993835 628.713424)">SW1 2 to J8 1, then F1 1.6 A, then +5V</text>

@@ -1,6 +1,6 @@
 """Build all SepRx CAD outputs:  STL (print-ready), engineering drawings (PNG + one PDF), 3-D renders.
 
-    python hardware/cad/build.py            # everything
+    python hardware/cad/build.py            # everything, also the PDF with all drawings
     python hardware/cad/build.py optode_holder patch_base
 """
 from __future__ import annotations
@@ -175,15 +175,16 @@ def render(name, m):
 def main(names):
     for d in (STL, DRW, RND):
         d.mkdir(exist_ok=True)
-    names = names or list(cad.PARTS)
-    with PdfPages(DRW / "SepRx_drawings.pdf") as pdf:
-        for n in names:
-            m, meta = cad.PARTS[n]()
-            if n != "reader_layout":
-                cad.write_stl(m, STL / f"{n}.stl")
-            drawing(n, m, meta, pdf)
-            render(n, m)
-            print(f"built {n}")
+    pdf = None if names else PdfPages(DRW / "SepRx_drawings.pdf", metadata={"CreationDate": None})      # only a full build has every page
+    for n in names or list(cad.PARTS):
+        m, meta = cad.PARTS[n]()
+        if n != "reader_layout":
+            cad.write_stl(m, STL / f"{n}.stl")
+        drawing(n, m, meta, pdf)
+        render(n, m)
+        print(f"built {n}")
+    if pdf:
+        pdf.close()
 
 
 if __name__ == "__main__":
