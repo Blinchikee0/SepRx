@@ -75,7 +75,7 @@ void setup() {
   SPI.begin(pins::SPI_SCLK, pins::SPI_MISO, pins::SPI_MOSI, pins::ADC_CS);
 
   bool ok = mpr.begin();
-  ok &= lis.begin(0x18);
+  ok &= lis.begin(0x19);   // SDO tied to 3.3 V, the MPRLS already sits at the fixed address 0x18
   ok &= nirs.begin(SPI, pins::ADC_CS, pins::ADC_DRDY, pins::LED_760, pins::LED_850);
   if (ok) {
     // cuff must be empty and vented at boot; a single bad reading must not poison the zero

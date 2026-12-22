@@ -1,29 +1,36 @@
 ref,item,part / spec,qty,approx_usd_each,where,notes
 U1,MCU board,Espressif ESP32-S3-DevKitC-1-N8R8,1,15,Espressif / Mouser / AliExpress,BLE+WiFi+USB; firmware in firmware/bench_esp32
 U2,Cuff pressure sensor (control),Adafruit MPRLS breakout (Honeywell MPRLS0025PA00001A 0-25 psi abs I2C),1,15,Adafruit / Digikey,~100-150 Hz; used for control + oscillometry
-U3,Cuff pressure sensor (safety),CFSensor XGZP6847A 40 kPa gauge 0.5-4.5 V analog,1,6,AliExpress / LCSC,INDEPENDENT of U2; feeds the comparator only
-U4,Comparator,LM393 (DIP-8),1,0.5,any,overpressure trip ~250 mmHg (trim pot RV1)
-U5,Timer,TLC555 CMOS (DIP-8),1,1,any,hardware max-occlusion window 100 s nominal (R=910k C=100uF low-leakage)
-U6,24-bit ADC,ADS1256 module (Waveshare High-Precision AD/DA or equivalent),1,20,Waveshare / AliExpress,2 photodetector channels; 2000 SPS
-U7,Photodetector x2,TI OPT101P (photodiode + TIA DIP-8) with external Rf 10 MOhm || 10 pF,2,8,Mouser / Digikey,30 mm channel needs the high gain; shield the cable
+U3,Cuff pressure sensor (safety),"CFSensor XGZP6847A040KPG, 40 kPa gauge, 0.5-4.5 V analog",1,6,AliExpress / LCSC,"independent of U2; feeds the comparator and GPIO1; pins 1, 2 and 6 stay open"
+U4,Comparator,LM393 (DIP-8),1,0.5,any,"overpressure trip at 252 mmHg, release at 247; its inputs see the sensor through 10k/20k"
+RV1,Trimmer,"10 kOhm, 25 turns (3296W)",1,0.5,any,threshold of U4: P_THR = 2.58 V at 5.00 V
+U5,Timer,TLC555 CMOS (DIP-8),1,1,any,"hardware window 121 s nominal: R12 = 1 MOhm, C1 + C2 = 110 uF low leakage"
+U6,24-bit ADC,"ADS1256 module, about 60 x 35 mm, 5 V supply, 3.3 V logic",1,20,AliExpress / ShillehTek,"2 photodetector channels; 2000 SPS; the box is drawn for this size, not for the Waveshare Raspberry Pi board"
+U7,Photodetector x2,"TI OPT101P (photodiode + TIA, DIP-8) with external Rf 10 MOhm || 10 pF",2,8,Mouser / Digikey,30 mm channel needs the high gain; shield the cable
 D1,LED 760 nm,e.g. Ushio Epitex SMT760 / L760 series or Thorlabs LED770L-class (check availability),1,8,Thorlabs / Marubeni / Ushio,~20-40 mW; or one dual-wavelength 760/850 package
-D2,LED 850 nm,e.g. Vishay VSMY2850G / OSRAM SFH 4550,1,1,Mouser,driven at 50-100 mA pulsed
-Q1-Q4,Logic-level N-MOSFET,AO3400A (SOT-23) or IRLZ44N (TO-220),4,0.3,any,Q1/Q3 = MCU; Q2/Q4 = SAFE_OK (555) in series
-Q5,NPN for 555 trigger,2N3904,1,0.1,any,MCU pulse -> TRIG low
-Q6-Q7,LED current sinks,AO3400A + 1R sense + LM358 (or 68 Ohm series resistor for first tests),2,0.5,any,constant current improves NIRS stability
-D3-D4,Flyback diodes,1N5819 Schottky,2,0.1,any,across pump and valve coils
-M1,Mini air pump,3-6 V diaphragm pump for BP monitors (>=0.5 L/min; >=300 mmHg max),1,4,AliExpress (search 'blood pressure monitor air pump 3V'),powered from 5 V via Q1+Q2
-V1,Solenoid valve NORMALLY OPEN,3-6 V mini valve for BP monitors (NO type),1,3,AliExpress (search 'normally open solenoid valve 3V'),FAIL-SAFE: unpowered = cuff vents; CHECK it is NO with a multimeter + air
+D2,LED 850 nm,"5 mm, e.g. OSRAM SFH 4550 or Vishay TSHG6400",1,1,Mouser,driven at 50 mA pulsed
+U11,Op-amp for the LED drivers,LM358 (DIP-8),1,0.5,any,"with Q6, Q7 and 10 Ohm sense resistors: 50 mA per LED"
+Q1-Q4,Logic-level N-MOSFET,IRLZ44N (TO-220),4,0.6,any,Q1 and Q3 = firmware; Q2 and Q4 = SAFE_OK (555) in series
+Q5-Q8,NPN transistor,2N3904 (TO-92),4,0.1,any,Q5 trigger of the 555; Q6 and Q7 LED drivers; Q8 buzzer
+D3-D6,Schottky diodes,"1N5819 (3 pieces: D3, D4, D6)",3,0.1,any,D3 and D4 across the pump and valve; D6 clamps the trigger of the 555
+D5,Schottky diode,1N5822 (3 A),1,0.2,any,between the +5 V rail and the 5V pin of U1
+F1,Resettable fuse,"radial PPTC, 1.6 A hold (RXEF160 class)",1,0.4,any,in the +5 V line after the switch
+R,Resistors,1/4 W 1% kit: 2 x 100; 2 x 330; 4 x 1k; 2.2k; 4.7k; 13 x 10k; 2 x 20k; 22k; 2 x 56k; 100k; 200k; 2 x 1M; 2 x 10 Ohm; plus 27 Ohm 0.5 W,1,6,any,values by designator in hardware/electronics/seprx_bench.sch and schematic.pdf
+C,Capacitors,"470 uF 16 V; 100 uF 16 V; 100 uF and 10 uF low leakage (C1, C2); 8 x 100 nF; 10 nF",1,4,any,C1 and C2 set the hardware window: low-leakage type only
+M1,Mini air pump,"MinebeaMitsumi MAP-AM-265 or a 27 mm diaphragm pump for BP monitors (3-6 V, at least 300 mmHg)",1,4,AliExpress (search 'blood pressure monitor air pump 3V'),"powered from 5 V via Q1 + Q2, about 430 mA"
+V1,Solenoid valve NORMALLY OPEN,"KSV05A class, 3 V, 75 mA, 20 x 12 x 10 mm",1,3,AliExpress (search 'normally open solenoid valve 3V'),unpowered = cuff vents; check it with a multimeter and air; R32 27 Ohm in series at 5 V
 V2,Mechanical pressure relief valve,~300 mmHg (5.8 psi / 40 kPa) inline relief or check valve,1,8,AliExpress / pneumatics shops,passive last line of defence
-C1,Cuff,paediatric/small-adult BP cuff (bladder ~50 x 150 mm) single tube,1,8,pharmacy / AliExpress,forearm; distal edge 2 cm proximal to the optode holder
-T1,Tubing + fittings,silicone tube 3 mm ID 1 m + T-connectors + Luer,1,5,any,T-port for the reference manometer
+CUFF,Cuff,paediatric/small-adult BP cuff (bladder ~50 x 150 mm) single tube,1,8,pharmacy / AliExpress,forearm; distal edge 2 cm proximal to the optode holder
+T1,Tubing + fittings,silicone tube 3 mm ID 1.5 m + 5 T-connectors + 8 mm Luer panel fitting and plug,1,7,any,T5 outside the box is for the reference manometer
 REF,Reference manometer,aneroid sphygmomanometer with T-connector,1,20,pharmacy,calibrate U2/U3 against it BEFORE any use
 S1,Emergency STOP,22 mm latching mushroom switch with TWO NC contact blocks,1,6,any,NC #1 in the 555 RESET chain (fail-safe on broken wire); NC #2 to GPIO18 at 3.3 V
-U8,Accelerometer,Adafruit LIS3DH breakout,1,5,Adafruit,motion QC
+U8,Accelerometer,Adafruit LIS3DH breakout,1,5,Adafruit,"motion QC; I2C address 0x19 (SDO to 3.3 V), because U2 already uses 0x18"
 U9,ECG (optional),SparkFun AD8232 single-lead heart monitor,1,20,SparkFun,HR / HRV channel; 3 Ag/AgCl electrodes
-U10,Temperature x2 (optional),Adafruit TMP117 breakout,2,12,Adafruit,heat-flux core temperature
-PWR,Power,USB power bank 5 V 2 A (battery only - never mains while worn),1,15,any,electrical isolation from mains
-BZ,Buzzer + 3 LEDs,5 V active buzzer; 5 mm LEDs + 330 Ohm,1,1,any,ABORT alarm; status
-PCB,Perfboard 70 x 50 + headers + wires,,1,5,any,
-ENC,Printed parts,hardware/cad/stl: optode_holder; bench_box_base; bench_box_lid,1,3,3D printer (PETG black),~70 g filament
-MISC,Hardware,M3 heat-set inserts x8; M3 screws; 19 mm elastic Velcro strap; black silicone; clear PET 0.5 mm discs,1,8,any,
+U10,Temperature x2 (optional),Adafruit TMP117 breakout,2,12,Adafruit,heat-flux core temperature; addresses 0x48 and 0x49
+PWR,Power,USB power bank 5 V 2 A (battery only - never mains while worn),1,15,any,electrical isolation from mains; peak load about 1.1 A
+J10,Power inlet,USB-C panel socket with 5.1 kOhm on CC1 and CC2,1,2,AliExpress,power bank only
+SW1,Power switch,"KCD11 rocker, 10 x 15 mm, 3 A",1,0.5,any,
+BZ,Buzzer + 3 LEDs,"5 V active buzzer; 5 mm LEDs green, amber, red",1,1,any,"buzzer through Q8, LEDs through R22-R24"
+PCB,Boards and connectors,"2 perfboards 90 x 70 mm; piece 56 x 20 mm for the optode; 2 x 22-pin sockets; IDC 2x7 pair with ribbon; JST XH: 4 x 2, 2 x 3, 1 x 4, 1 x 5, 1 x 8, 1 x 10",1,12,any,list of wires in hardware/electronics/wiring_table.csv
+ENC,Printed parts,hardware/cad/stl: optode_holder; optode_cover; temp_pod; temp_pod_cap; bench_box_base; bench_box_lid,1,8,3D printer (PETG black),about 300 g filament
+MISC,Hardware,M3 heat-set inserts x16; M3 x 6 and M3 x 8 screws; M2 x 12 screws x4; 20 mm elastic Velcro strap; PG7 gland; 0.5 mm clear PET; 4 mm foam; thermal pad; shielded cable,1,12,any,

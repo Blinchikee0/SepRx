@@ -130,13 +130,19 @@ Other numbers from the simulator:
 
 ![Printed parts](docs/figures/hardware_gallery.png)
 
-All parts are parametric (`hardware/cad/seprx_cad.py`) and rebuild into STL files and A3 drawings with one command.
+All printed parts are parametric and rebuild into STL files and A3 drawings with one command. The complete device with every
+bought part in place is a [Fusion model](hardware/cad/fusion/README.md), and the cables are on one
+[wiring diagram](hardware/electronics/wiring_diagram.pdf). A test compares the circuit, the model, the parts list and the firmware
+pins. The rig itself is not built yet.
+
+![Bench rig, open box](hardware/cad/renders/assembly_bench_open.png)
+
 The bench rig uses off-the-shelf modules (ESP32-S3, ADS1256, OPT101, a blood pressure pump and a normally open
-valve) for roughly 150-250 USD. Parts list: [hardware/bom/bench_v0.csv](hardware/bom/bench_v0.csv).
+valve) for roughly 200-300 USD. Parts list: [hardware/bom/bench_v0.csv](hardware/bom/bench_v0.csv).
 
 | Drawing | Safety circuit |
 |---|---|
-| ![Drawing of the optode holder](hardware/cad/drawings/optode_holder.png) | ![Safety chain](hardware/electronics/safety_chain.png) |
+| ![Drawing of the optode holder](hardware/cad/drawings/optode_holder.png) | ![Safety chain](hardware/electronics/schematic_2_safety.png) |
 
 The cuff can only stay inflated while three independent layers agree: the firmware (pressure cap, time limits,
 watchdog), a hardware 555 timer window with its own pressure comparator and a hard-wired STOP button, and the physics
@@ -158,7 +164,7 @@ python -m seprx demo --out demo.png
 python hardware/cad/build.py
 ```
 
-- 92 tests cover the physics, the estimators (against closed forms and Monte Carlo), causality of the real-data
+- 104 tests cover the physics, the estimators (against closed forms and Monte Carlo), causality of the real-data
   features, the conformal guarantees, the calibration code, the personal prior, the tipping model shapes, the
   real-time alarm logic, the bench log parser and the demo.
 - GitHub Actions runs lint, the tests on Python 3.10 and 3.12, the CAD build, the firmware simulator and a compile

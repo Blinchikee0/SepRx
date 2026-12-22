@@ -10,9 +10,10 @@ U7,Cuff pressure (control),Honeywell ABP2 / TE MS5525 class gauge sensor 0-400 m
 U8,Safety supervisor MCU,small independent MCU (e.g. STM32C011 / ATtiny1616) + its own analog pressure sensor,1,2,dual-channel safety per IEC 60601-1 spirit; owns the valve
 M1,Micro-pump,piezo micro-blower / micro-diaphragm pump for wrist BP monitors (>=30 kPa),1,15,verify max pressure in datasheet (e.g. Murata high-pressure microblower series)
 V1,Valve,miniature NORMALLY-OPEN solenoid or piezo valve,1,5,PWM hold-current reduction to ~70 mW
-BAT,Battery,LiPo 503035 (~500 mAh) or 603040 (~700 mAh) + protection,1,5,power_budget.py: 200 mAh does not close
+BAT,Battery,"LiPo 503035 (500 mAh, 5 x 30 x 35 mm) + protection",1,5,power_budget.py: 200 mAh does not close
 CHG,Charger + fuel gauge,TI BQ25125 (charger+LDO) + MAX17048,1,4,
 PCB,Flex / rigid-flex PCB,polyimide 2-4 layers; serpentine copper in bend zone,1,40,
 ELEC,ECG electrodes,Ag/AgCl hydrogel x4 (in the band),4,0.5,disposable
 BAND,Band + bladder,100 mm band; TPU bladder 60 x 200 mm (cuff_bladder template); silicone adhesive + hydrocolloid edge,1,10,
-ENC,Housing,patch_base + patch_lid (SLA prototype; product: rigid TPU + silicone overmould),1,10,IP67 target with 1 mm silicone cord
+ENC,Housing,"patch_base + patch_lid, 62 x 35 x 14 mm (SLA prototype; product: rigid TPU + silicone overmould)",1,10,IP67 target with 1 mm silicone cord
+MISC,Hardware,4 x M2 x 8 screws; 1 mm silicone cord; TPU tube 2 mm,1,3,

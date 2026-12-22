@@ -35,18 +35,24 @@ Re-run the experiments in `experiments/`. That is already material for a researc
 
 ## Step 1: printing (one evening)
 
-- `optode_holder.stl`: black PETG or TPU 95A, 0.2 mm layers, 100% infill around the apertures, no supports (curved
-  side up).
-- `bench_box_base.stl`, `bench_box_lid.stl`: PETG, 3 perimeters, 25%.
-- Parameters live in `hardware/cad/seprx_cad.py` (for example the arm radius `R_arm` or the 15/30 mm spacings). Run
+- `optode_holder.stl`, `optode_cover.stl`: black PETG or TPU 95A, 0.2 mm layers, 100% infill around the apertures. Print the
+  holder with the curved side up.
+- `bench_box_base.stl`, `bench_box_lid.stl`: PETG, 3 perimeters, 25%. The base is 206 x 156 mm, so it needs a 220 x 220 bed.
+- `temp_pod.stl`, `temp_pod_cap.stl`: PETG, only if you use the temperature sensors.
+- Measure the bought parts first. Sizes marked "measure" in `hardware/cad/fusion/parts_list.csv` come from shop
+  listings, not from drawings.
+- Parameters live in `hardware/cad/fusion/SepRx_Assembly/printed.py` (for example the arm radius or the 15/30 mm spacings). Run
   `python hardware/cad/build.py` to rebuild the STLs and drawings.
 
-## Step 2: electronics on a breadboard (2-3 evenings)
+## Step 2: electronics (3-4 evenings)
 
-1. Build the safety circuit from the schematic, with LEDs in place of the pump and valve. Time the 555 window with a
+Work from `hardware/electronics/wiring_diagram.pdf` (cables) and `schematic.pdf` (parts and values).
+
+1. Build the safety board, with LEDs in place of the pump and valve. Time the 555 window with a
    stopwatch (100-140 s, and it must be longer than 92 s).
-2. Optics: LEDs and the two OPT101s go into the holder (detector windows facing the skin), shielded cable. Black
-   silicone between parts, clear 0.5 mm PET discs over the apertures.
+2. Optics: solder the LEDs and the two OPT101s on the 56 x 20 mm board, all facing the skin side, and lay it on the ledge of the
+   holder. Clear 0.5 mm PET between the detectors and the apertures, black silicone in the gaps, shielded cable. Tie SDO of
+   the LIS3DH to 3.3 V, otherwise it shares the address of the pressure sensor and the boot test fails.
 3. ESP32 firmware through PlatformIO:
    ```powershell
    cd firmware/bench_esp32; pio run -e esp32s3 -t upload
@@ -59,7 +65,7 @@ Re-run the experiments in `experiments/`. That is already material for a researc
 
 ## Step 3: pneumatics without a person
 
-Wrap the cuff around an empty 0.5 L plastic bottle and connect the reference gauge through a tee. Send `s` in the
+Follow the test order in `bench_wiring.md`. Then wrap the cuff around an empty 0.5 L plastic bottle and connect the reference gauge through a tee. Send `s` in the
 monitor to run a full cycle. Check that the pressure error is within 3 mmHg, that STOP deflates immediately, that the
 comparator trips when you pump to 250 with the bulb, and that the mechanical valve vents at about 300.
 
@@ -68,7 +74,7 @@ set `allow_default_target = true` in `config.h`, and set it back to false afterw
 
 ## Step 4: optics on yourself, no cuff
 
-Put the holder on the forearm (flexor muscles, 10 cm below the elbow) with the 19 mm strap snug but not tight. Check
+Put the holder on the forearm (flexor muscles, 10 cm below the elbow) with the 20 mm straps snug but not tight. Check
 that the 30 mm signal is 5-20 times weaker than the 15 mm one, and that StO2 (from
 `python -m seprx.io.bench analyze`) is plausible (55-85%) and stable at rest (within 1-2 points).
 

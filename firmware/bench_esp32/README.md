@@ -35,7 +35,8 @@ Robustness details worth knowing:
   channel worked, the frame is sent with zero intensities and the PC side records a gap instead of a wrong value.
 
 Pressure sensors: the control channel can be the Adafruit MPRLS (I2C) or a second XGZP6847A 40 kPa read through the
-ADS1256. The safety channel is always its own XGZP6847A wired only to the LM393 comparator, never shared with the MCU.
+ADS1256. The safety channel is always its own XGZP6847A. It drives the LM393 comparator; the MCU only reads a copy
+through a 100k/200k divider and cannot influence the trip. I2C addresses: MPRLS 0x18 (fixed), LIS3DH 0x19 (SDO to 3.3 V).
 
 Serial protocol (921600): `P,t,p,phase` (100 Hz), `N,t,d1_760,d2_760,d1_850,d2_850,dark1,dark2,motion,ecg`
 (~10 Hz), `E,t,EVENT,...`. Commands: `s` start, `r` reset after an abort, `x` software abort, `i` info.

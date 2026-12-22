@@ -22,7 +22,10 @@ def _camera(elev, azim):
 
 def render_mesh(V, F, size=900, elev=28, azim=-55, color=(0.42, 0.58, 0.74), ss=2, margin=0.06,
                 background=(1.0, 1.0, 1.0, 0.0)):
-    """Return an RGBA uint8 image of the mesh (V: n x 3 vertices, F: m x 3 triangle indices)."""
+    """Return an RGBA uint8 image of the mesh (V: n x 3 vertices, F: m x 3 triangle indices).
+
+    color is one RGB triple or an m x 3 array with a colour for every triangle.
+    """
     r, u, d = _camera(elev, azim)
     P = np.c_[V @ r, V @ u, V @ d]
     tri = V[F]
@@ -75,7 +78,9 @@ def render_mesh(V, F, size=900, elev=28, azim=-55, color=(0.42, 0.58, 0.74), ss=
     h /= np.linalg.norm(h)
     spec = 0.18 * np.clip(N @ h, 0, 1) ** 30
     shade = 0.32 + diff
-    rgb = np.clip(shade[..., None] * np.array(color) + spec[..., None], 0, 1)
+    color = np.asarray(color, dtype=float)
+    base = color[np.maximum(fid, 0)] if color.ndim == 2 else color
+    rgb = np.clip(shade[..., None] * base + spec[..., None], 0, 1)
 
     # feature edges: silhouette, depth steps and creases between neighbouring pixels
     edge = np.zeros((W, W), bool)

@@ -5,18 +5,18 @@
 
 // pins
 namespace pins {
-constexpr int I2C_SDA = 8;        // MPRLS (cuff pressure), LIS3DH (motion), 2x TMP117 (heat-flux temp)
+constexpr int I2C_SDA = 8;        // MPRLS 0x18, LIS3DH 0x19 (SDO to 3.3 V), 2x TMP117 0x48 and 0x49
 constexpr int I2C_SCL = 9;
 constexpr int SPI_SCLK = 12;      // ADS1256 24-bit ADC (2x OPT101 photodetectors)
 constexpr int SPI_MOSI = 11;
 constexpr int SPI_MISO = 13;
 constexpr int ADC_CS = 10;
 constexpr int ADC_DRDY = 14;
-constexpr int LED_760 = 4;        // -> MOSFET + constant-current sink (see hardware/electronics)
+constexpr int LED_760 = 4;        // -> 50 mA constant-current sink (see hardware/electronics)
 constexpr int LED_850 = 5;
 constexpr int PUMP_EN = 6;        // gate of Q1 (in series with Q2 = SAFE_OK)
 constexpr int VALVE_EN = 7;       // gate of Q3 (in series with Q4 = SAFE_OK); valve is NORMALLY OPEN
-constexpr int SAFE_ARM = 16;      // pulse -> NPN -> 555 TRIG (starts the hardware max-occlusion window)
+constexpr int SAFE_ARM = 16;      // edge -> NPN -> 100 nF -> 555 TRIG (starts the hardware max-occlusion window)
 constexpr int SAFE_OK_SENSE = 17; // 555 output (via divider): hardware window open
 constexpr int STOP_SENSE = 18;    // NC mushroom STOP chain (LOW = pressed or wire broken)
 constexpr int OVERP_SENSE = 21;   // LM393 output from the independent analog sensor (LOW = overpressure)

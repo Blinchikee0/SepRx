@@ -1,0 +1,11 @@
+{
+    "autodeskProduct": "Fusion",
+    "type": "script",
+    "id": "4a0d3f0e-6f0b-4c58-9a53-5b1f6f2f7c21",
+    "author": "SepRx",
+    "description": {
+        "": "Builds the complete SepRx assembly: bench rig, wearable patch and ImmunoChip reader."
+    },
+    "supportedOS": "windows|mac",
+    "editEnabled": true
+}

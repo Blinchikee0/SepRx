@@ -173,7 +173,7 @@ the ImmunoChip stands on its own.
 | P4 | Dynamic NIRS metrics are less sensitive to skin tone (StO2 bias up to -4 points, k_rec 2% or less) | code plus a bench test on volunteers (with consent) | a very current fairness topic |
 | P5 | Self-supervised eigenvalue identification with a latent neural SDE | code, no GPU needed | ML workshop |
 | P6 | ImmunoChip sensor requirements from a design space study | code | engineering competition |
-| P7 | Bench rig (step 2 of the report): repeatability of tau_rec on yourself under exercise or cooling | about 150-250 USD of parts | invention competition |
+| P7 | Bench rig (step 2 of the report): repeatability of tau_rec on yourself under exercise or cooling | about 200-300 USD of parts | invention competition |
 | P8 | Is there a critical slowing down signal in routine ICU data? A negative result on 40k patients and the charting artefact trap | code plus open PhysioNet 2019 data (one command to download) | the strongest candidate: real data, an honest negative result and a methods lesson |
 
 Suggested plan: for the next competition, P1 + P2 (theory and simulation, no risk) and P7 (bench rig, on yourself

@@ -8,9 +8,12 @@ CPU,Compute,Raspberry Pi 5 (8 GB) or NVIDIA Jetson Orin Nano,1,120,on-device CNN
 POT,Potentiostat,PalmSens EmStat Pico (OEM; SWV) or open-source Rodeostat,1,300,square-wave voltammetry at 2 frequencies (KDM)
 FLOW,Flow control,open-source syringe pump (e.g. Poseidon) or pressure controller (pump + proportional valve + sensor),1,150,
 TEC,Thermal,20 x 20 mm Peltier + 10k NTC + H-bridge (DRV8871) + Al spreader,1,20,37.0 +/- 0.2 C PID
-DOCK,Reader dock,hardware/cad/stl/reader_dock.stl + 8 pogo pins + O-rings 2.5x1,1,15,
+DOCK,Reader dock,hardware/cad/stl/reader_dock.stl + 8 pogo pins + O-rings 1.5 x 1,1,15,
 DISP,Display,7 inch touch display,1,60,
 FRAME,Frame,2020 aluminium extrusion + 3 mm Al panels (300 x 250 x 200),1,80,
+PSU,Power supply,24 V 50 W (Mean Well LRS-50 class) + 24 V to 5 V 5 A converter for the Raspberry Pi,1,30,certified supply; fuse and earth on the frame
+CARD,Cartridge blank,"hardware/cad/stl/cartridge.stl, SLA or milled PMMA",5,10,macro geometry only; the chiplet is separate
+MISC,Hardware,"M3 x 20 screws, T-nuts and brackets for the 2020 profile",1,15,
 CHIP-A,Constriction chiplet (prototype),PDMS on glass from SU-8 master (15 um constriction; outsourced photolithography),10,20,partner lab / microfluidics foundry; not printable
 CHIP-B,Electrodes,screen-printed gold electrodes (e.g. Metrohm DropSens 220AT) for early E-AB work,20,5,
 REAG,Reagents (LAB ONLY),thiol- and methylene-blue-modified aptamer; 6-mercapto-1-hexanol; LPS E. coli O111:B4; anti-ferritin antibody; ferritin + TNF ELISA kits for reference,1,1500,BSL-2 lab + ethics approval for human blood; never at home

@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased: full CAD model and wiring diagram
+
+Model and drawings
+- `hardware/cad/fusion/`: a Fusion script that builds the bench rig, the wearable patch and the ImmunoChip reader from native
+  solids, 273 placed parts, each with a part number, a designator and a note on where its size comes from.
+- `hardware/cad/assembly.py`: collision check, pictures and `parts_list.csv`.
+- `hardware/electronics/`: one description of the circuit (`circuit.py`) gives a five-sheet schematic, a wiring diagram, a table of
+  all wires and `seprx_bench.sch` for Fusion. The old block diagram and partial schematics are gone.
+- `tests/test_hardware.py` compares circuit, model, parts lists and firmware pins. 104 tests.
+
+Design faults found on the way and fixed
+- The accelerometer and the pressure sensor had the same I2C address. The accelerometer is now at 0x19 (SDO to 3.3 V).
+- A processor stuck with the start signal high could hold the hardware window open. The start signal now goes through a capacitor.
+- The comparator input was outside the range allowed for the LM393. A divider was added: trip at 252 mmHg, release at 247.
+- The timer values in the parts list and in the text did not agree. Now 1 MOhm and 110 uF everywhere, 121 s.
+- The buzzer had no driver, the power input had no fuse or switch, the valve got 5 V instead of 3 V.
+- The detector pockets, the bench box (now 206 x 156 x 72 mm) and the patch housing (now 62 x 35 x 14 mm) were too small for
+  the real parts.
+- The parts for the bench rig cost about 200-300 USD, not 150-250.
+
 ## 0.7.0: two real-data tests with fixed rules, two firmware safety faults, competition documents
 
 Data

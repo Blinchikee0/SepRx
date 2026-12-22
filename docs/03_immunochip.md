@@ -23,7 +23,7 @@ Prototype: milled PMMA or an SLA body with a PDMS chiplet on glass.
 
 ## Reader
 
-Layout: `drawings/reader_layout.png` (300 x 250 x 200 mm). Cartridge dock: `stl/reader_dock.stl`
+Layout: `drawings/reader_layout.png` (300 x 250 x 200 mm), as a Fusion model in `hardware/cad/fusion`. Cartridge dock: `stl/reader_dock.stl`
 (8 spring contacts, 3 ports with O-ring seats, a 20 x 20 mm Peltier pocket under zone B, a window under zone A).
 BOM: [`hardware/bom/immunochip_proto.csv`](../hardware/bom/immunochip_proto.csv).
 
