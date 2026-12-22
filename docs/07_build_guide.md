@@ -1,24 +1,25 @@
-# 07. Build guide: from nothing to the first tau_rec measurement
+# 07. Build guide: from an empty table to the first recovery time
 
-## Safety rules (read before buying parts)
+Nobody has built this rig yet, so treat the guide as a plan and expect to correct it.
 
-1. This is a research prototype, not a medical device. Measure only yourself, seated, with a second person next to
-   you who knows where the STOP button is and how to undo the Velcro. Never while asleep. Never on other people
-   without ethics approval and informed consent. Never in people with bleeding disorders, lymphoedema, neuropathy or
-   vascular disease, and never on an arm with a fistula or a line. Pain, numbness or pallor means STOP.
-2. Safety circuit first, then pneumatics, then a person. Test each stage on the bench (see "Test order" in
-   [`hardware/electronics/bench_wiring.md`](../hardware/electronics/bench_wiring.md)).
-3. Power from a battery or power bank only. A laptop connected to the device on your arm runs on battery, not mains.
-4. Pressure no higher than 220 mmHg, 60 s occlusion, at most once every 10 minutes. For the first sessions, 1-3
-   cycles a day.
-5. The valve must be normally open. Check it with a multimeter and by blowing through it before you install it
-   (unpowered, air should pass).
-6. Blood, LPS and reagents only in a lab (see [03_immunochip.md](03_immunochip.md)).
+## Safety rules
 
-## Step 0: software (free, today)
+1. This is a research prototype. Measure only yourself, sitting, with a second person beside you who knows the STOP
+   button and can pull off the Velcro. Never while asleep. Never on other people without ethics approval and their
+   written consent, and for minors also the consent of their parents.
+2. Not at all with bleeding disorders, lymphoedema, neuropathy, vascular disease, or on an arm with a fistula or a line.
+   Pain, numbness or a white hand: STOP.
+3. Safety circuit first, air second, a person last. Every step has its own test in
+   [`bench_wiring.md`](../hardware/electronics/bench_wiring.md).
+4. Power from a power bank. A laptop connected to the rig runs on its battery.
+5. At most 220 mmHg, 60 s of occlusion, 10 minutes between two cycles, and one to three cycles a day in the first weeks.
+6. The valve must be the normally open kind. Blow through it before you install it: without current, air has to pass.
+7. No blood and no reagents outside a laboratory.
+
+## Step 0. Software
 
 ```powershell
-git clone https://github.com/<your-account>/SepRx.git
+git clone https://github.com/Blinchikee0/SepRx.git
 ```
 ```powershell
 cd SepRx; python -m pip install -e ".[dev,ml,cad]"
@@ -30,96 +31,123 @@ python -m pytest
 python -m seprx demo --out demo.png
 ```
 
-Re-run the experiments in `experiments/`. That is already material for a research project (see
-[00_assessment.md](00_assessment.md), section 5).
+## Step 1. Printing
 
-## Step 1: printing (one evening)
+- `optode_holder.stl` and `optode_cover.stl` in black PETG or TPU 95A, 0.2 mm layers, solid around the two openings for
+  the detectors. Curved side up.
+- `bench_box_base.stl` and `bench_box_lid.stl` in PETG, 3 walls, 25% infill. The base is 206 x 156 mm and needs a bed of
+  220 x 220 mm.
+- `temp_pod.stl` and `temp_pod_cap.stl` only if you want the temperature channel.
 
-- `optode_holder.stl`, `optode_cover.stl`: black PETG or TPU 95A, 0.2 mm layers, 100% infill around the apertures. Print the
-  holder with the curved side up.
-- `bench_box_base.stl`, `bench_box_lid.stl`: PETG, 3 perimeters, 25%. The base is 206 x 156 mm, so it needs a 220 x 220 bed.
-- `temp_pod.stl`, `temp_pod_cap.stl`: PETG, only if you use the temperature sensors.
-- Measure the bought parts first. Sizes marked "measure" in `hardware/cad/fusion/parts_list.csv` come from shop
-  listings, not from drawings.
-- Parameters live in `hardware/cad/fusion/SepRx_Assembly/printed.py` (for example the arm radius or the 15/30 mm spacings). Run
-  `python hardware/cad/build.py` to rebuild the STLs and drawings.
+Order the parts before you print, and measure them. The column "size from" in
+[`parts_list.csv`](../hardware/cad/fusion/parts_list.csv) says which sizes come from a published model or a data sheet
+and which are marked "measure", meaning that I had to estimate them. If something differs, change the number in
+[`printed.py`](../hardware/cad/fusion/SepRx_Assembly/printed.py) or `components.py` and run
+`python hardware/cad/build.py`.
 
-## Step 2: electronics (3-4 evenings)
+![Box base](../hardware/cad/renders/bench_box_base.png)
 
-Work from `hardware/electronics/wiring_diagram.pdf` (cables) and `schematic.pdf` (parts and values).
+## Step 2. Electronics
 
-1. Build the safety board, with LEDs in place of the pump and valve. Time the 555 window with a
-   stopwatch (100-140 s, and it must be longer than 92 s).
-2. Optics: solder the LEDs and the two OPT101s on the 56 x 20 mm board, all facing the skin side, and lay it on the ledge of the
-   holder. Clear 0.5 mm PET between the detectors and the apertures, black silicone in the gaps, shielded cable. Tie SDO of
-   the LIS3DH to 3.3 V, otherwise it shares the address of the pressure sensor and the boot test fails.
-3. ESP32 firmware through PlatformIO:
+Three drawings help here: [`wiring_diagram.pdf`](../hardware/electronics/wiring_diagram.pdf) for the cables,
+[`schematic.pdf`](../hardware/electronics/schematic.pdf) for the circuit, and the
+[board plans](../hardware/electronics/bench_wiring.md#building-the-boards), which show the hole of every part and every
+wire on the solder side.
+
+1. **Safety board.** Connect LEDs where the pump and the valve will be. Start the timer and take the time with a
+   stopwatch: it should be 100 to 140 s, and it must be longer than the 92 s that the firmware allows.
+2. **Sensor head.** Solder the LEDs and both detectors on the 56 x 20 mm board so that all of them face the skin. The
+   board lies on the ledge of the holder, with clear 0.5 mm PET between detectors and openings and black silicone in the
+   gaps. Use a shielded cable.
+3. **Motion sensor.** Tie SDO of the LIS3DH to 3.3 V. Otherwise it answers at the same address as the pressure sensor
+   and the rig refuses to start.
+4. **Firmware.**
    ```powershell
    cd firmware/bench_esp32; pio run -e esp32s3 -t upload
    ```
-   Host tests of the logic (on the PC):
-   ```powershell
-   cd firmware/bench_esp32; pio test -e native
-   ```
-4. Serial monitor at 921600: you should see `P,...` lines (100 Hz) and `N,...` lines (~10 Hz).
+   The logic can be tested on the PC first, see [firmware/bench_esp32](../firmware/bench_esp32/README.md). Try the bedside
+   program as well before you need it: `python -m seprx live --sim`.
+5. Open the serial monitor at 921600 baud and send `info`. The answer names every sensor that does not work after the
+   word `missing=`. At rest one line with `P,` and one with `N,` arrive every second, during a test 100 and 9.
 
-## Step 3: pneumatics without a person
+![Sensor head and temperature board](../hardware/electronics/schematic_5_optode_temperature.png)
 
-Follow the test order in `bench_wiring.md`. Then wrap the cuff around an empty 0.5 L plastic bottle and connect the reference gauge through a tee. Send `s` in the
-monitor to run a full cycle. Check that the pressure error is within 3 mmHg, that STOP deflates immediately, that the
-comparator trips when you pump to 250 with the bulb, and that the mechanical valve vents at about 300.
+## Step 3. Air, without a person
 
-A bottle has no oscillations, so the firmware will correctly abort with "SBP not found". For the pneumatic test only,
-set `allow_default_target = true` in `config.h`, and set it back to false afterwards.
+Wrap the cuff around an empty half-litre bottle and connect the gauge through a T piece. The light and motion sensors
+have to be connected too, because the rig closes no cuff without a measurement. Send `start` to begin a cycle. Things
+to see:
 
-## Step 4: optics on yourself, no cuff
+- control sensor and gauge agree within 3 mmHg;
+- STOP empties the cuff at once;
+- pumping by hand to 250 mmHg makes the comparator cut the power;
+- the relief valve opens at about 300 mmHg.
 
-Put the holder on the forearm (flexor muscles, 10 cm below the elbow) with the 20 mm straps snug but not tight. Check
-that the 30 mm signal is 5-20 times weaker than the 15 mm one, and that StO2 (from
-`python -m seprx.io.bench analyze`) is plausible (55-85%) and stable at rest (within 1-2 points).
+A bottle has no pulse, so the firmware will stop with "SBP not found below cap". That is correct. For this test only,
+set `allow_default_target = true` in `config.h`, and set it back afterwards.
 
-## Step 5: first VOT on yourself (with a helper)
+## Step 4. Light on your own arm, no cuff
 
-Cuff proximal, optics 2 cm distal to the edge of the bladder. Seated, arm on the table at heart level.
+Strap the holder to the soft side of the forearm, 10 cm below the elbow, snug but not tight. The number
+of the far detector should be 5 to 20 times smaller than that of the near one. At rest the oxygen value should lie between 55 and 85% and stay within 1 or
+2 points.
 
-```powershell
-python -m seprx.io.bench log --port COM5 --out session1.csv
-```
+## Step 5. The first real test, with a helper
 
-While it is logging, type `s` and Enter to start a cycle, `x` to abort, `r` to reset after an abort, `i` for the state.
-
-Send `s` from a separate monitor to start a cycle. After 3-5 cycles (with at least 10 min rest between them):
+Cuff above, sensor head 2 cm below the edge of the bladder, arm on the table at the height of the heart.
 
 ```powershell
-python -m seprx.io.bench analyze session1.csv
+python -m seprx live --port COM5 --plan manual --folder data/session1
 ```
 
-What to expect: linear desaturation during the occlusion (QC "slowdown" 0.9 or higher), a rise with a hyperaemic
-overshoot after release, tau_rec around 10-30 s. With three or more valid cycles in the session, the analysis first
-fits them jointly to get your own S_a and tau_h and then fits each cycle with that personal prior, which is about five
-times more accurate than fitting each cycle alone (docs/06, section 18). If a challenge in your protocol could change
-the hyperaemia itself (cooling, for example), run the analysis once more with `--no-personal` and compare.
+The screen has a button for a test and a big red one for STOP; the red button on the rig works even if the PC hangs. If
+the rig refuses, the screen names the sensor or the switch it is waiting for. After three cycles, with 10 minutes
+between them:
 
-## Step 6: the experiment for a research project (step 2 of the report)
+```powershell
+python -m seprx.io.bench analyze data/session1/raw.log
+```
 
-The goal is repeatability and sensitivity of tau_rec:
+Without a screen, `python -m seprx.io.bench log --port COM5 --out session1.csv` does the recording alone: `s` and Enter
+to start, `x` to stop, `i` for the state.
 
-- repeatability: 5 cycles at rest on one day and 5 on another, then the coefficient of variation and Bland-Altman;
-- controlled challenges: after 2 min of squats, after cooling the hand (cold water for 1 min), after a breath hold.
-  Compare tau_rec with rest (paired test, hypothesis stated in advance);
-- keep a log of everything: time, posture, room temperature, coffee, sleep.
+You should see the oxygen fall in a straight line while the cuff is closed (a "slowdown" of 0.9 or more), shoot above
+the resting value after release, and settle. Expect a `tau_rec` of 10 to 30 s. If the ECG is connected, the heart rate
+is printed as well.
 
-Success criterion (state it in advance): CV of tau_rec at rest below 15%, and the challenges shift tau_rec by more
-than 2 SD of the repeatability.
+With three or more good cycles the program first works out what is constant in your arm and then uses it for every
+single cycle, which is about five times more exact ([06_results.md](06_results.md), section 18). If you did something
+that changes the blood rush itself, such as cooling the arm, run it again with `--no-personal` and compare.
 
-The analysis template is `experiments/protocol_step2_analysis.py`. Write each valid test as a line
-`date,session,condition,tau_rec_s` in a CSV and run
+## Step 6. Is it repeatable, and does it react?
+
+This is the experiment the rig exists for. Decide on the rules before you collect data and write them down.
+
+- **Repeatability.** Five cycles at rest on one day and five on another.
+- **Reaction.** One cycle after two minutes of squats, one after a minute with the hand in cold water, one after holding
+  your breath. Compare each with rest on the same day.
+- **Diary.** Time, posture, room temperature, coffee, sleep.
+
+Call it a success if the values at rest scatter by less than 15% (coefficient of variation) and if a challenge moves
+`tau_rec` by more than two standard deviations of that scatter.
+
+Put every valid test into a CSV file as `date,session,condition,tau_rec_s`, one line each, and run
 
 ```powershell
 python experiments/protocol_step2_analysis.py my_tests.csv
 ```
 
-It computes the within-session CV, ICC, the repeatability coefficient and paired permutation tests for each challenge.
-You need at least 6 sessions per challenge: the smallest possible p value of an exact permutation test is 2/2^n, and
-with n = 5 that is 0.0625, so p < 0.05 cannot be reached whatever the effect. Example on synthetic data (`--demo`):
-CV 3.9%, ICC 0.83; after squats tau_rec x 0.83 (p = 0.031), cold x 1.33 (p = 0.031).
+You get the scatter within a session, the intraclass correlation, the repeatability coefficient and a paired permutation
+test for each challenge. Plan at least six sessions per challenge. With five, the smallest p value such a test can give
+is 2/2^5 = 0.0625, so it could never fall below 0.05, however strong the effect. To see what the output looks like, try
+`--demo` with invented data: scatter 3.9%, ICC 0.83, squats x 0.83 (p = 0.031), cold x 1.33 (p = 0.031).
+
+## If something looks wrong
+
+| What the program says | First thing to check |
+|---|---|
+| incomplete occlusion | cuff too narrow or too loose; the bladder should be about 40% as wide as your forearm is round |
+| motion | rest the whole arm on a cushion |
+| poor fit | daylight under the holder |
+| pressure sensors disagree | a kinked or blocked hose, or air in the cuff at power-on |
+| safety chain not armed | STOP is pressed, or its cable is loose |

@@ -6,21 +6,18 @@ from __future__ import annotations
 
 import json
 import pathlib
+import sys
 
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
+import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from seprx.plotstyle import BAND, BLUE, MUTED, ORANGE, pyplot  # noqa: E402
+
 RES, FIG = ROOT / "docs" / "results", ROOT / "docs" / "figures" / "infomatrix"
-BLUE, ORANGE, INK, MUTED, BAND = "#2a6db0", "#e07b28", "#222222", "#6b7280", "#e8eaed"
 VITALS = {"HR": "Heart rate", "MAP": "Blood pressure (MAP)", "Resp": "Breathing rate", "O2Sat": "SpO2"}
-plt.rcParams.update({"font.family": "Times New Roman", "font.size": 11, "axes.spines.top": False,
-                     "axes.spines.right": False, "axes.edgecolor": MUTED, "text.color": INK, "axes.labelcolor": INK,
-                     "xtick.color": INK, "ytick.color": INK, "axes.titlesize": 11.5, "axes.titlelocation": "left",
-                     "legend.frameon": False, "savefig.dpi": 360})
+plt = pyplot()
+plt.rcParams.update({"savefig.dpi": 360, "legend.fontsize": "medium"})
 
 
 def save(fig, name):

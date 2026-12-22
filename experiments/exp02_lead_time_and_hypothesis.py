@@ -90,21 +90,9 @@ def main(n=40, seed=11, priors=None):
     json.dump(res, open(OUT / "results" / f"exp02{tag}_summary.json", "w"), indent=1)
     print(json.dumps(res, indent=1))
 
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    fig, ax = plt.subplots(1, 2, figsize=(11, 3.8))
-    ax[0].hist(leads, bins=12, color="#2a6fdb")
-    ax[0].set(xlabel="alarm lead time before shock (h)", ylabel="patients",
-              title=f"Lead time (sens {sens:.0%}, FA {fa_rate:.2f}/patient-day)")
-    bins = np.linspace(min(bf_d.min(), bf_l.min()), max(bf_d.max(), bf_l.max()), 20)
-    ax[1].hist(bf_d, bins=bins, alpha=0.7, label="truth H_dyn (critical slowing)")
-    ax[1].hist(bf_l, bins=bins, alpha=0.7, label="truth H_level (generic biomarker)")
-    ax[1].axvline(0, color="k", lw=0.8)
-    ax[1].set(xlabel="log Bayes factor  sqrt-law vs linear", title="Phase-3 hypothesis test (virtual)")
-    ax[1].legend(fontsize=8)
-    fig.tight_layout()
-    fig.savefig(OUT / "figures" / f"exp02_lead_time_hypothesis{tag}.png", dpi=130)
+    if not tag:
+        import fig_results
+        fig_results.trial()
 
 
 if __name__ == "__main__":

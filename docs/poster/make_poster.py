@@ -83,7 +83,7 @@ def main():
     a.text(0.5, 0.42, r"$k_{rec}(t)=a+b\sqrt{(t_c-t)_+}\qquad(\lambda_1^2\propto t_c-t)$", transform=a.transAxes,
            ha="center", fontsize=30, color=RED)
     text(a, 0.03, 0.25, "Alternative H_level: 'just a biomarker' (linear decline). The Bayes factor between the two\n"
-                        "is the pre-registered scientific endpoint.", 16)
+                        "is the scientific endpoint of the study plan.", 16)
 
     a = panel(fig, [0.02, 0.50, 0.96, 0.265], "3. How one measurement works")
     image(fig, [0.03, 0.505, 0.94, 0.23], FIG / "how_it_works.png")
@@ -118,7 +118,7 @@ def main():
          f"- Calibrated intervals: Bayes 80% covers {100 * e9.get('raw_bayes_coverage', float('nan')):.0f}%,"
          f" {100 * e9.get('cqr_coverage', float('nan')):.0f}% after conformal correction.\n"
          "- Skin tone: StO2 off by up to 4 points, k_rec by 2% or less.\n"
-         "- Firmware: 10/10 safety scenarios, 3 independent safety layers.", 17)
+         "- Firmware: 22/22 scenarios on a simulated arm, 3 independent safety layers.", 17)
 
     a = panel(fig, [0.02, 0.012, 0.96, 0.08], "8. Conclusions and limitations", color=RED)
     text(a, 0.02, 0.62,

@@ -1,188 +1,178 @@
-# 00. Originality and research potential of SEPSIS-λ
+# 00. What is new here, what is not, and what I had to correct
 
-Based on the SEPSIS-λ technical report (27.11.2026) and on the calculations and simulations in this repository.
-All numbers below come from the simulator (`seprx.physio`) with stated assumptions, except section 4a, which uses the
-public PhysioNet 2019 data. Nothing here has been tested on people. This is an assessment of the concept and the
-tools, not a clinical claim.
+The project started with a technical report on SEPSIS-λ (27 November 2026). This document goes through that report with
+a calculator and a simulator: which claims hold, which need other numbers, and which parts of the idea had been
+published before. Section 4a and nothing else uses data from real patients. The literature below was collected from
+memory while the concept was written, so check each reference before citing it; the references that were verified are in
+the Infomatrix documentation.
 
-## 1. Summary
+## 1. In short
 
-| Criterion | Rating | Notes |
+| Question | My rating | Why |
 |---|---|---|
-| Novelty of the loop "active probing, then alarm, then functional endotype" | high (8/10) | I could not find a complete system like this in the literature |
-| Novelty of the individual parts | medium (4-6/10) | VOT with NIRS, critical slowing down, endotypes and deformability cytometry are each known |
-| Testability | high | there is a falsifiable prediction (square-root law, section 4) and failure criteria stated in advance |
-| Engineering feasibility, patch | medium | doable, but four parameters from the report need to change (section 3) |
-| Engineering feasibility, ImmunoChip | low to medium | the bottleneck is TNF sensor sensitivity at 30 min (section 3.7) |
-| Potential for competitions and papers | very high | at least 5 separate projects that need no patients (section 5) |
-| Clinical potential | high but far off | 5-10 years and multicentre trials |
+| Is the whole loop new (probe, alarm, blood test for the immune state)? | 8 of 10 | I found no published system that does all three |
+| Are the parts new? | 4 to 6 of 10 | cuff tests with near-infrared light, critical slowing down, sepsis endotypes and cell deformability all exist separately |
+| Can it be tested? | yes | the square-root law of section 4 can turn out wrong |
+| Can the patch be built? | with work | four numbers in the report had to change (section 3) |
+| Can the ImmunoChip be built? | uncertain | the TNF sensor would have to be about a hundred times better than a typical one (section 3.7) |
+| Is there clinical use? | possible, 5 to 10 years away | it would take trials in several hospitals |
 
-The strongest part of the project is not the device but the hypothesis, because it makes a sharp prediction. If sepsis
-is a saddle-node bifurcation, then the recovery rate after a standard perturbation should fall to zero following a
-square-root law at the moment of collapse. That can be tested, and the project can be built around that test.
+If I had to keep only one thing, I would keep the hypothesis and drop the device. It says something specific: if sepsis
+tips over the way a saddle-node bifurcation does, then the recovery rate has to fall to zero along a square root of the
+time that is left. A measurement can contradict that.
 
-## 2. What is new and what is already known
+## 2. What others have done
 
-Already known (which is good, there is something to build on):
+- Systems near a transition recover slowly. This was shown for lakes and climate (Scheffer et al., Nature 2009; Dakos et
+  al., PLoS ONE 2012), and physicians proposed it for disease (Olde Rikkert et al., Crit Care Med 2016; Scheffer et al.,
+  PNAS 2018).
+- Measuring it with a push has been done in a living system: Veraart et al. (Nature 2012) disturbed cyanobacteria and
+  timed the return. I know of nobody who has done it hourly and automatically in people.
+- The law "return time grows as (mu - mu_c)^(-1/2)" is from Wissel (Oecologia, 1984).
+- The cuff test itself, called the vascular occlusion test or VOT, has been used in sepsis research for years, always as
+  a single examination.
+- The immune endotypes MALS and immunoparalysis, and treatment chosen by them, come from the PROVIDE and ImmunoSep
+  studies.
 
-- Critical slowing down as an early warning of transitions in ecology and climate (Scheffer et al., Nature 2009;
-  Dakos et al., PLoS ONE 2012). In medicine, "dynamic indicators of resilience" (Olde Rikkert et al., Crit Care Med
-  2016; Scheffer et al., PNAS 2018, "Quantifying resilience of humans and other animals").
-- Measuring resilience actively, through the recovery rate after a perturbation, has been shown in a living system
-  (Veraart et al., Nature 2012, cyanobacteria). So "perturb the system and measure the response" is an accepted idea,
-  but nobody has done it hourly and automatically in human physiology.
-- The law "return time scales as (mu - mu_c)^(-1/2)" near the threshold: Wissel, Oecologia 1984.
-- VOT with NIRS and its prognostic value in sepsis: the Crit Care papers (2011, 2016) cited in the report.
-- MALS and immunoparalysis endotypes and endotype-guided treatment: PROVIDE, ImmunoSep (JAMA).
+What the report added to this: the cuff test as a time series in which every patient is their own control; an alarm that
+leads to a blood test and not straight to treatment, so that a false alarm costs little; and an immune test at the
+bedside.
 
-New in SEPSIS-λ:
+Working on the code added more:
 
-1. Automated VOT as a time series (the tau_rec trajectory, each patient is their own control).
-2. The patch alarm triggers a blood draw, not a treatment, which lowers the cost of a false alarm.
-3. A functional endotype at the bedside instead of flow cytometry.
+1. a calculation (Cramer-Rao bounds and a robustness test) of what a push gives you that watching does not;
+2. a forecast of the time to shock built on the square-root law, and a Bayes factor that tells the law from a plain
+   decline;
+3. a forecast that also knows the flat part before the decline and the region where the law stops being valid, which cut
+   the timing error from 8-10 h to 3-4 h;
+4. a schedule that closes the cuff only when the answer is worth it (63% fewer closures);
+5. a personal reference from the patient's first tests, which makes the recovery rate about five times more exact;
+6. an alarm whose false alarm rate is set in advance;
+7. a check that the measured curve could have come from the model at all;
+8. blood pressure from the same cuff, and a test for a cuff that did not close completely;
+9. a map of which sensor and which waiting time the ImmunoChip needs.
 
-Added in this repository (not in the report):
+## 3. Corrections to the report
 
-4. An information-theoretic argument for active over passive measurement (Cramer-Rao bounds plus robustness).
-5. A Bayesian tipping forecast built on the square-root law, and a Bayes factor as the Phase 3 endpoint.
-6. Bayesian adaptive scheduling of occlusions (optimal experimental design): 63% fewer occlusions.
-11. A personal prior from the patient's own first tests, which makes the recovery-rate estimate five times more
-    accurate and its intervals honest (v0.4-v0.5); since v0.6 it starts at the third test.
-12. A tipping model that knows where the square-root law holds: a plateau before the drift starts and saturation far
-    from the fold, with both sizes learned by empirical Bayes, and trained on a mix of patients from both hypotheses
-    (v0.6.1). The time-to-shock forecast error falls from 8-10 h to 3-4 h, and false alarms from 4 of 30 to 0 of 30
-    stable stays (experiments 21 and 24).
-7. A self-starting CUSUM with a false alarm budget calibrated by the Brook-Evans method.
-8. A model-data consistency check using a parametric bootstrap of DMD (guards against out-of-distribution data).
-9. Oscillometry on the same cuff (so "SBP + 30" needs no external BP monitor) and a QC check for incomplete occlusion.
-10. A design space study for the ImmunoChip: which aptamer affinity and incubation time are actually needed.
+### 3.1. Which passive signal is confused by what
 
-## 3. Where the report needs fixing (checked by calculation)
+The report said that both variance and autocorrelation mix the recovery rate with the noise strength D. For
+autocorrelation this is wrong. In an Ornstein-Uhlenbeck process the lag-1 autocorrelation is
+$\varphi = e^{\lambda_1\Delta t}$, with no D in it. The mixing appears only after measurement noise, coloured noise or a
+drift is added. How bad it gets, for a true rate of -0.02 per second:
 
-### 3.1. "Variance and autocorrelation contain lambda_1 multiplied by D" is not accurate
-
-For an Ornstein-Uhlenbeck process the lag-1 autocorrelation is $\varphi = e^{\lambda_1\Delta t}$ and does not depend
-on D. Only the variance depends on D. The two get mixed up only because of (a) measurement noise, (b) coloured noise,
-(c) non-stationarity. A reviewer will spot this. The correct statement and a numerical check are in
-[04_mathematics.md](04_mathematics.md) section 3 and experiment 1:
-
-| Scenario (lambda = -0.02 1/s) | AR(1) OLS bias | gamma(2)/gamma(1) bias | Active probe bias |
+| Situation | AR(1) by least squares | gamma(2)/gamma(1) | One active probe |
 |---|---|---|---|
-| ideal OU plus measurement noise | +207% | +5% | -1% |
-| non-stationary noise D(t) | +110% | +12% | 0% |
-| coloured noise (tau = 60 s) | +120% | -96% (false "slowing") | +1% |
-| lambda drifting inside the window | +467% | +97% | +14% |
+| textbook process plus measurement noise | +207% | +5% | -1% |
+| noise strength changes with time | +110% | +12% | 0% |
+| coloured noise, 60 s | +120% | -96%, looks like slowing | +1% |
+| the rate itself drifts in the window | +467% | +97% | +14% |
 
-In terms of precision (Cramer-Rao bounds), one 2-minute probe is about as good as an hour of passive recording, and 6
-hours of passive recording is even better, provided the system stays stationary for 6 hours, which it does not near
-collapse. So the real advantage of active probing is that it is unbiased and robust, not that it is more precise.
-That is how it should be written.
+The probe does not win on precision. By the Cramer-Rao bound two minutes of probing are worth about one hour of
+watching, and six hours of watching are worth more, as long as nothing changes during those six hours. Near a collapse
+something always changes. So the argument for the probe is that its answer is not biased.
 
-### 3.2. "Extrapolating lambda_1(t) to zero" uses the wrong functional form
+### 3.2. A straight line to zero
 
-Near a saddle-node $\lambda_1 \propto -\sqrt{\mu-\mu_c}$, and with a linear drift in $\mu(t)$ we get
-$\lambda_1 \propto -\sqrt{t_c - t}$. A linear extrapolation of lambda_1 is biased. The quantity that is linear in time
-is $\lambda_1^2$. The Bayesian forecast in this repo uses that form with a floor ([04](04_mathematics.md), section 6).
+The report extrapolated $\lambda_1(t)$ to zero with a straight line. Near a fold $\lambda_1 \propto -\sqrt{t_c - t}$, so
+the line misses. The square of the rate is what falls linearly with time. The forecast uses that form
+([04](04_mathematics.md), section 6).
 
-### 3.3. "SBP + 30 mmHg" requires knowing SBP
+### 3.3. "Inflate to systolic plus 30"
 
-Solution: every inflation is also an oscillometric BP measurement (fixed-ratio method). Implemented in Python and in
-the firmware. On the simulated bench the online estimate is off by -4 to -0.5 mmHg. As a side effect the patch gets
-an hourly BP reading.
+For that you need the systolic pressure. The cuff can supply it: pulsations in the cuff during inflation give blood
+pressure, the way an automatic cuff at the pharmacy does it. In the simulated rig the estimate is 0.5 to 4 mmHg too low.
+An hourly blood pressure comes for free.
 
-### 3.4. Cuff and optics geometry
+### 3.4. Where the light sensor sits
 
-- Optics under the bladder measure compressed tissue. The optical head should sit about 2 cm distal to the bladder.
-- The forearm has two bones and interosseous arteries, and a narrow cuff needs more pressure. Occlusion completeness
-  has to be checked: with full occlusion the desaturation is linear, with residual inflow it is exponential and slows
-  down. There is now a QC feature, "desaturation slowdown" (normal 0.98 or more, incomplete occlusion 0.79-0.85).
-- A 120 s recovery window is too short near collapse because tau grows. The window should be adaptive, at least
-  3 tau_rec.
+Under the inflated bladder the sensor would look at squeezed tissue. It has to sit about 2 cm further down the arm. The
+forearm also has two bones with an artery between them that a narrow cuff may not close. A complete closure shows as a
+straight fall of the oxygen curve; with a leak the fall flattens. The ratio of the two halves of the fall is now a
+quality check (above 0.98 when closed, 0.79 to 0.85 when leaking). Close to a collapse, recovery is slow, and 120 s of
+recording may be too short for it; three time constants are the minimum.
 
-### 3.5. A 200 mAh battery for 7 days does not add up
+### 3.5. The battery
 
-`hardware/power_budget.py`: the report's scenario needs about 700 mAh. With on-device processing about 460, and with
-adaptive scheduling as well about 320 mAh. Recommendation: a 500 mAh LiPo (503035) and only features over BLE.
+200 mAh do not last seven days. The scenario in the report needs about 700 mAh. If the patch computes the features
+itself and does not send the raw signal, 460 mAh are enough, and with the adaptive schedule 320. I planned for 500
+(`hardware/power_budget.py`).
 
-### 3.6. 24 occlusions a day is the main Phase 0 risk
+### 3.6. 24 closures a day
 
-Bayesian adaptive scheduling (experiment 7; v0.6 forecaster: 11.8 a day with a median lead time of 10.6 h, see
-docs/06, section 28). With the default priors: 9.0 occlusions a day (7.3 in stable patients) instead of 24, with
-100% sensitivity and a median lead time of 5.8 h instead of 10.0 h (6.3 h in v0.5). The trade-off can be tuned.
+Nobody knows how an arm takes that for a week, and it is the first thing a safety study would have to find out. The
+adaptive schedule needs about 9 closures a day (7.3 in stable patients), misses nobody in the simulation, and gives up
+part of the warning time: 5.8 h of lead time against 10.0 h. With the later forecast it is 11.4 closures and 9.5 h.
 
-### 3.7. 30 min incubation with an aptamer TNF sensor is the riskiest part
+### 3.7. TNF in 30 minutes
 
-TNF secretion in whole blood after LPS is a cascade (signalling, mRNA, protein) and starts like $t^3$. After 30 min
-there is little protein (about 100 pg/mL in our model, roughly 2 pM of trimer). A typical aptamer has K_d around 1 nM,
-which gives about 0.2% occupancy, below the noise. Experiment 4 (ferritin and TNF only): K_d = 1 nM at 30 min gives
-AUROC 0.80; K_d of 10 pM or lower at 30 min gives 0.975; K_d = 100 pM at 60 min gives 0.97. So either a sensor with
-K_d of 10 pM or lower (a sandwich with amplification, magnetic bead pre-concentration), or a 60 min incubation, or an
-extra channel: "functional mechanophenotyping" (leukocyte deformability before and after LPS; our proposal, not yet
-tested).
+White blood cells need time to make TNF: first the signal, then the RNA, then the protein, so the amount starts like
+$t^3$. After 30 minutes my model has about 100 pg/mL, roughly 2 pM. A typical aptamer binds with K_d around 1 nM, which
+means 0.2% of it is occupied, less than the noise.
 
-### 3.8. "lambda_1 is the Jacobian eigenvalue at the estimated state": which state matters
+| Sensor and waiting time | AUROC with ferritin and TNF |
+|---|---|
+| K_d 1 nM, 30 min | 0.80 |
+| K_d 100 pM, 60 min | 0.975 |
+| K_d 10 pM, 30 min | 0.98 |
 
-Experiment 6: the Jacobian of the learned latent SDE at the resting point does not track k_rec (Spearman -0.32), but
-at the current state right after cuff release it does (Spearman +0.76, p = 5e-10), without labels. The hyperaemic mode
-is not excited at rest, which is exactly why an active probe is needed. One more argument for the report's idea.
+Either the sensor gets much better (amplification, magnetic beads), or the test takes an hour, or a second channel
+helps: how soft the cells are before and after contact with LPS. That last one is my own suggestion and has not been
+tested.
 
-Later check (v0.4, exp. 15): with 8 seeds the eigenvalue readout turned out to be unstable, its sign changes with the
-seed, so the single-seed 0.76 was a lucky draw. Reading the rate from the model's simulated response after release
-instead is stable (positive on all 8 seeds, 0.76 for the top three by validation ELBO). The conclusion above holds for
-that readout.
+### 3.8. Where to read the eigenvalue
 
-## 4. The central hypothesis in falsifiable form
+The report wanted the leading eigenvalue at the current state. In a neural model trained on simulated cuff tests that
+eigenvalue says nothing about recovery while the arm is at rest, and a lot right after the cuff opens. That makes sense,
+because at rest the relevant motion is not excited. The first number I got for it (Spearman 0.76) was a lucky random
+seed, which came out when I trained eight models. Four times more training data made the readout stable
+([06](06_results.md), sections 20 and 27).
 
-> H_dyn: the reoxygenation rate after a standard occlusion reflects the dominant eigenvalue of the systemic dynamics,
-> and as septic shock approaches it decreases as $k(t)=a+b\sqrt{(t_c-t)_+}$.
+## 4. The hypothesis, written so that it can fail
+
+> H_dyn: the speed of reoxygenation after a standard occlusion follows the leading eigenvalue of the patient's dynamics,
+> and falls as $k(t)=a+b\sqrt{(t_c-t)_+}$ when shock approaches.
 >
-> H_level: it is "just a good severity biomarker" that declines without a singularity (roughly linearly).
+> H_level: the speed is one more marker of severity. It goes down too, roughly in a straight line.
 
-The square-root form is the asymptotic one, valid close to the fold. For forecasting, v0.6 uses a family that contains
-it and also allows a plateau before the drift and saturation far from the fold (docs/04, section 16.1); the Bayes
-factor below still tests the pure law against a linear decline, so the falsifiable statement is unchanged.
+The square root holds close to the fold. For forecasting I use a wider family that contains it (docs/04, section 16.1),
+but the test between the two hypotheses compares the pure law with the straight line.
 
-The Bayes factor between the two families has a closed form (`seprx.ews.tipping.bayes_factor_sqrt_vs_linear`).
-Virtual Phase 3 (experiment 2, 40 patients per arm, v0.5 monitor): median log BF +22.4 under H_dyn and -5.0 under H_level. With a
-threshold of log BF > 5 the power is 100% and the false positive rate 10%. This is a ready pre-registered endpoint, and
-either outcome is a result: confirmation is new knowledge about sepsis, rejection means the patch stays a biomarker and
-the ImmunoChip stands on its own.
+In a simulated study with 40 patients per arm the median log Bayes factor was +22.4 when H_dyn was true and -5.0 when
+H_level was. A threshold of 5 finds H_dyn every time and is wrong in 10% of the H_level patients
+(`seprx.ews.tipping.bayes_factor_sqrt_vs_linear`). It is ready to be the endpoint of a real study. Both outcomes would
+be worth knowing. If the line wins, the patch is a useful marker without the theory, and the ImmunoChip does not depend
+on it anyway.
 
-## 4a. First check on real data (v0.2, PhysioNet 2019, 40,336 patients)
+## 4a. First contact with real data
 
-- Passive critical slowing down trends in hourly vital signs do not predict sepsis 6 h ahead: matched AUROC 0.478-0.524
-  for eight indicators, 654 cases with 20 controls each (v0.7; the first look in v0.2 had a flaw in its controls, see
-  [06_results.md](06_results.md), sections 15 and 30).
-- A strong early warning model does not get physiological information from them either. The apparent gain
-  (AUPRC 0.108 to 0.183) came entirely from the HR-MAP correlation computed on forward-filled series. That feature
-  encodes the nurses' charting pattern. Computed only on hours that were actually measured, it adds nothing
-  (0.115 to 0.120).
-- So hourly ICU data do not carry a usable resilience signal. That motivates an active probe but does not prove that one
-  works; for that, see the published occlusion tests in [06_results.md](06_results.md), section 31. A separate methods lesson: "dynamics" features on forward-filled series are easy to
-  confuse with charting artefacts.
-- For a research project this is a finished result on open data (CC BY 4.0) with no credentialing or ethics approval
-  needed: [06_results.md](06_results.md), sections 15 and 30.
+On 40,336 stays of PhysioNet 2019, hourly vital signs did not show slowing down before sepsis: AUROC 0.478 to 0.524 for
+eight indicators six hours before onset, 654 cases with 20 matched controls each. My first attempt in November had
+compared some patients at the wrong hour; the matching fixed that and the answer stayed the same.
 
-## 5. Research projects that need no patients and no money
+A model with "dynamics" features looked much better at first (AUPRC 0.108 to 0.183). The gain came from one feature, the
+correlation of heart rate and pressure on filled-in series, and that feature knew the nurses' schedule, not the heart.
+On measured hours it adds nothing (0.115 to 0.120).
 
-| # | Project | What you need | Level |
-|---|---|---|---|
-| P1 | Active vs passive measurement of resilience: Cramer-Rao bounds and robustness | this code | school or student conference, complex systems paper |
-| P2 | The square-root law as a falsifiable test of critical slowing down in sepsis, with a Phase 3 plan | code plus MIMIC-IV (after the ethics course) | paper or preprint |
-| P3 | Bayesian adaptive probing: 63% fewer occlusions without missing a patient | code | biomedical engineering conference |
-| P4 | Dynamic NIRS metrics are less sensitive to skin tone (StO2 bias up to -4 points, k_rec 2% or less) | code plus a bench test on volunteers (with consent) | a very current fairness topic |
-| P5 | Self-supervised eigenvalue identification with a latent neural SDE | code, no GPU needed | ML workshop |
-| P6 | ImmunoChip sensor requirements from a design space study | code | engineering competition |
-| P7 | Bench rig (step 2 of the report): repeatability of tau_rec on yourself under exercise or cooling | about 200-300 USD of parts | invention competition |
-| P8 | Is there a critical slowing down signal in routine ICU data? A negative result on 40k patients and the charting artefact trap | code plus open PhysioNet 2019 data (one command to download) | the strongest candidate: real data, an honest negative result and a methods lesson |
+This is an argument for trying an active probe. It is no evidence that one works. For that see the published cuff tests
+in [06_results.md](06_results.md), section 31.
 
-Suggested plan: for the next competition, P1 + P2 (theory and simulation, no risk) and P7 (bench rig, on yourself
-only, after calibration and after checking the safety layers). Clinical phases only with a medical co-author and an
-ethics committee.
+## 5. Projects that could grow out of this without patients or money
 
-## 6. Limits of this assessment
+| # | Topic | Needs |
+|---|---|---|
+| P1 | Watching against probing: information bounds and robustness | this code |
+| P2 | The square-root law as a test of critical slowing down in sepsis | this code, MIMIC-IV access |
+| P3 | Fewer cuff closures through adaptive scheduling | this code |
+| P4 | Recovery rate is less sensitive to skin colour than the oxygen value | this code, later volunteers with consent |
+| P5 | Learning the recovery rate without labels | this code, no graphics card |
+| P6 | What the ImmunoChip sensor must achieve | this code |
+| P7 | The bench rig: does a known recovery time come out right? | 200 to 300 USD of parts |
+| P8 | No slowing down in 40,000 ICU stays, and the charting trap | this code, open data |
 
-- The simulator was built to reproduce the report's hypotheses. It does not prove that they hold in nature.
-- The immune synthetic data (TNF kinetics, cell morphology) rest on assumptions that have to be replaced by
-  measurements.
-- The literature references were written from memory and must be checked before submitting anything.
+P8 is the strongest today because it stands on real data. P7 is the next step that matters most.
+
+## 6. Limits
+
+The simulator repeats the assumptions of the report, so it cannot confirm them. TNF kinetics and cell images are
+assumptions too, waiting for measurements. And the ratings in section 1 are one person's opinion.

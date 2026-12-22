@@ -98,38 +98,14 @@ def part_b(n_rep=120, seed=1):
 
 
 def main():
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
+    import fig_results
 
     a = part_a()
     b = part_b()
     (OUT / "results").mkdir(parents=True, exist_ok=True)
     json.dump({"crlb": a, "robustness": b}, open(OUT / "results" / "exp01.json", "w"), indent=1)
 
-    fig, ax = plt.subplots(1, 3, figsize=(15, 4))
-    for i, regime in enumerate(("fixed_variance", "fixed_D")):
-        rr = [r for r in a if r["regime"] == regime]
-        x = [abs(r["lambda"]) for r in rr]
-        ax[i].loglog(x, [r["passive_1h"] for r in rr], "o-", label="passive, 1 h window")
-        ax[i].loglog(x, [r["passive_6h"] for r in rr], "s-", label="passive, 6 h window")
-        ax[i].loglog(x, [r["active_1probe"] for r in rr], "^-", label="active, ONE 2-min probe")
-        ax[i].invert_xaxis()
-        ax[i].set(xlabel="|lambda| (1/s)  -> towards tipping", ylabel="CRLB relative SD of lambda",
-                  title=("A: stationary variance fixed" if i == 0 else "A: noise intensity D fixed"))
-        ax[i].legend(fontsize=8)
-        ax[i].grid(alpha=0.3, which="both")
-    scen = list(b)
-    meth = list(b[scen[0]])
-    w = 0.25
-    for j, m in enumerate(meth):
-        ax[2].bar(np.arange(len(scen)) + (j - 1) * w, [abs(b[s][m]["rel_bias"]) for s in scen], w, label=m)
-    ax[2].set_xticks(np.arange(len(scen)))
-    ax[2].set_xticklabels(scen, rotation=15, fontsize=8)
-    ax[2].set(ylabel="|relative bias| of lambda", title="B: robustness (Monte Carlo)", yscale="log")
-    ax[2].legend(fontsize=8)
-    fig.tight_layout()
-    fig.savefig(OUT / "figures" / "exp01_passive_vs_active.png", dpi=130)
+    fig_results.passive_vs_active()
 
     print("Part A (relative SD):")
     for r in a:

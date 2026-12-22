@@ -1,92 +1,111 @@
-# 02. The patch: parts, 3D models, operation
+# 02. The patch: bench rig and wearable version
 
-There are two versions.
+There are two designs. The bench rig is a box on the table with a cuff and a sensor head on cables; its only job is to
+show that a recovery time can be measured, and measured again with the same result. The wearable patch is what it might
+shrink to later. The rig comes first.
 
-- v0, the bench rig (step 2 of the original report). Built from off-the-shelf modules for roughly 200-300 USD. Its job is
-  to show that tau_rec can be measured repeatably and that it responds to controlled challenges. Build this first.
-- v1, the wearable mock-up (step 3). 62 x 35 x 14 mm, flex PCB, nRF52840. Only after v0 works.
+## Bench rig
 
-## v0 parts
+![Bench rig with the cuff on an arm](../hardware/cad/renders/assembly_bench_full.png)
 
-The full list with part numbers and rough prices is in [`hardware/bom/bench_v0.csv`](../hardware/bom/bench_v0.csv).
-
-| Block | Part | Why |
+| Block | Part | Job |
 |---|---|---|
-| MCU | ESP32-S3-DevKitC-1 | 100 Hz control loop, BLE and USB |
-| Pressure, control | Adafruit MPRLS breakout, or an XGZP6847A 40 kPa read through the ADS1256 | cuff pressure and oscillometry |
-| Pressure, safety | XGZP6847A 40 kPa, analog | separate sensor that only feeds the hardware comparator |
-| Safety board | LM393, TLC555, 4 MOSFETs, NC STOP button | ~120 s hardware window and a 250 mmHg trip (252 on, 247 off) |
-| Pneumatics | 3-6 V blood pressure pump, normally open valve, ~300 mmHg mechanical relief valve, small adult or pediatric cuff | forearm occlusion |
-| NIRS | 760 and 850 nm 5 mm LEDs, 2 x OPT101, ADS1256 | StO2 by spatially resolved spectroscopy at 15 and 30 mm |
-| Other | LIS3DH (motion), AD8232 (ECG, optional), 2 x TMP117 (optional) | QC and extra channels |
-| Reference | aneroid sphygmomanometer with a tee | pressure calibration |
+| Processor | ESP32-S3-DevKitC-1 | control loop 100 times a second, USB |
+| Cuff pressure | Adafruit MPRLS, or a second XGZP6847A read through the ADS1256 | control and blood pressure |
+| Safety pressure | XGZP6847A, 40 kPa, analog | its own sensor on its own circuit |
+| Safety board | LM393, TLC555, four MOSFETs, STOP button | time window of about 120 s, cut at 252 mmHg |
+| Air | 3-6 V pump, normally open valve, relief valve at about 300 mmHg, small adult cuff (20-28 cm) | closing the forearm |
+| Light | LEDs of 760 and 850 nm, two OPT101 detectors, ADS1256 converter | oxygen in the muscle |
+| Extras | LIS3DH for motion, AD8232 for ECG, two TMP117 for temperature | quality check, heart rate |
+| Reference | aneroid gauge on a T piece | checking the pressure sensors |
 
-Two identical XGZP6847A sensors (one for control, one for safety) are fine. What matters is that they are separate
-devices on separate circuits. Check both against the reference gauge at 0, 100, 200 and 250 mmHg before use.
+The full list with prices is [`bench_v0.csv`](../hardware/bom/bench_v0.csv); it adds up to roughly 200 to 300 USD. If
+you prefer two identical pressure sensors, use two XGZP6847A. They only have to be separate devices on separate
+circuits. Compare both with the gauge at 0, 100, 200 and 250 mmHg before anything else.
 
-## v0 printed parts
+### Where it sits on the arm
 
-| File | Material | Notes |
+![Cuff and sensor head on the forearm: view from above and two sections](figures/sensor_placement.png)
+
+The cuff sits on the elbow side and stops the blood on its way down, the sensor head sits on the wrist side and looks at
+the muscle that is cut off. LEDs and detectors stand in a line along the arm. Between the bladder and the head are 20 mm,
+so that the cuff does not press on the muscle under the light. `experiments/fig_sensor_placement.py` cuts the drawing
+out of the CAD model, including the numbers. Bones and vessels are only sketched.
+
+### The sensor head
+
+![Sensor head taken apart](../hardware/cad/renders/assembly_optode_exploded.png)
+
+Two LEDs shine into the arm, and two detectors catch what comes back 15 and 30 mm away. The far detector looks deeper,
+so the difference between them belongs mostly to muscle and less to skin. The holder is curved for a forearm of 45 mm
+radius. Print it in black, otherwise light travels through the plastic straight to the detector.
+
+Printed parts are described in Python, so a changed number changes the STL file, the drawing, the STEP model and the
+Fusion model together. The two apertures and pockets of the detectors, for example, are these lines in
+[`printed.py`](../hardware/cad/fusion/SepRx_Assembly/printed.py):
+
+```python
+    for x in (p["pd1_x"], p["pd2_x"]):
+        cut.append(box(*p["opt101"], 10, x, 0, p["pocket_z"]))
+        cut.append(cyl(p["aperture"] / 2, 20, x, 0, -5))
+```
+
+| Printed part | Material | Size and remarks |
 |---|---|---|
-| `hardware/cad/stl/optode_holder.stl`, `optode_cover.stl` | black PETG or TPU | R45 mm underside for the forearm, two 5.2 mm LED holes, ledge for a 56 x 20 mm board, two DIP-8 pockets, 3 mm apertures, two 20 mm straps |
-| `hardware/cad/stl/temp_pod.stl`, `temp_pod_cap.stl` | PETG | two TMP117 boards with foam between them, 20 mm strap (optional) |
-| `hardware/cad/stl/bench_box_base.stl` | PETG | 206 x 156 x 69 mm, M3 insert posts for two 90 x 70 mm boards, pump saddles, valve clip, openings for USB, power inlet, switch, PG7 gland and the 8 mm air port |
-| `hardware/cad/stl/bench_box_lid.stl` | PETG | 22.5 mm hole for the STOP button, 3 status LEDs, buzzer holes |
+| `optode_holder`, `optode_cover` | black PETG or TPU | 76 x 30 mm, ledge for a 56 x 20 mm board, slots for two 20 mm straps |
+| `temp_pod`, `temp_pod_cap` | PETG | two temperature boards with foam between them, optional |
+| `bench_box_base` | PETG | 206 x 156 x 69 mm, posts for two 90 x 70 mm boards, clips for pump and valve |
+| `bench_box_lid` | PETG | 22.5 mm hole for STOP, three lamps, buzzer |
 
-Drawings with views, sections and dimensions are in `hardware/cad/drawings/` and in one PDF,
-`hardware/cad/drawings/SepRx_drawings.pdf`. The models are parametric: change the numbers in
-`hardware/cad/fusion/SepRx_Assembly/printed.py` and run `python hardware/cad/build.py`.
+Drawings: [`SepRx_drawings.pdf`](../hardware/cad/drawings/SepRx_drawings.pdf). How to assemble and test:
+[07_build_guide.md](07_build_guide.md). Cables: [`bench_wiring.md`](../hardware/electronics/bench_wiring.md).
 
-The complete device with every bought part in its place is a Fusion model: [`hardware/cad/fusion`](../hardware/cad/fusion/README.md).
+### One cycle
 
-![Bench rig, open box](../hardware/cad/renders/assembly_bench_open.png)
-
-## Assembly
-
-Step by step with the safety checks: [07_build_guide.md](07_build_guide.md). Wiring:
-[`hardware/electronics/bench_wiring.md`](../hardware/electronics/bench_wiring.md).
-
-## Cycle protocol (firmware in `firmware/bench_esp32`)
-
-| Phase | Duration | What happens | Aborts if |
+| Phase | Length | What happens | Ends early if |
 |---|---|---|---|
-| PRECHECK | instant | cuff empty, sensor alive | pressure above 5 mmHg |
-| BASELINE | 60 s | StO2 at rest, motion restarts the window | motion for more than 5 min |
-| INFLATE | ~10-25 s | ARM opens the 555 window, valve closed, pump on, oscillometry looks for SBP | window not open after 0.3 s, longer than 30 s, no SBP below 220 |
-| HOLD | 60 s | SBP + 30 (max 220), top-up on leak | valve closed longer than 92 s, 555 window closed |
-| DEFLATE | ~2 s | valve open | pressure not down after 10 s |
-| RECOVERY | 120 s | the main measurement: reoxygenation and hyperemia | |
-| between cycles | at least 10 min | rest, at most 24 cycles a day | |
+| PRECHECK | instant | is the cuff empty, do the sensors answer? | more than 5 mmHg in the cuff |
+| BASELINE | 60 s | oxygen at rest; moving the arm starts the minute again | five minutes of movement |
+| INFLATE | 10-25 s | valve closes, pump runs, pulsations give the systolic pressure | the hardware window does not open within 0.3 s, more than 30 s, no systolic pressure found below 220 |
+| HOLD | 60 s | systolic plus 30 mmHg, at most 220; the pump tops up a slow leak | valve closed for more than 92 s, hardware window ends |
+| DEFLATE | about 2 s | valve open | still under pressure after 10 s |
+| RECOVERY | 120 s | the measurement | |
+| pause | 10 min or more | at most 24 cycles in 24 hours | |
 
-In any phase, STOP, the hardware comparator, pressure above 240 or a sensor fault cause an immediate abort: pump off,
-valve open, buzzer on. Only the user can clear the abort.
+STOP, the comparator, more than 240 mmHg, a dead sensor or two sensors that disagree end any phase at once: pump off,
+valve open, buzzer on. The rig stays in that state until a person clears it.
 
-## Changes compared with the original report
+## What changed against the first report
 
-The reasoning is in [00_assessment.md](00_assessment.md), section 3.
+The reasons are in [00_assessment.md](00_assessment.md), section 3.
 
-1. Optical head about 2 cm distal to the bladder, not under it. A 100 mm band: 60 mm bladder (proximal) plus the optical zone.
-2. Bladder width about 40% of limb circumference (AHA cuff rule). Narrow cuffs need more pressure. Template: `cuff_bladder`
-   (60 x 200 mm, 5 mm seam).
-3. SBP from oscillometry on the same cuff at every inflation. No SBP, no occlusion.
-4. Occlusion completeness checked from the linearity of the desaturation (a slowdown ratio below 0.9 rejects the test).
-5. Recovery window of at least 3 tau_rec, and adaptive scheduling (~9 occlusions a day instead of 24).
-6. Battery of at least 500 mAh and on-device processing (below).
-7. Two-channel safety: a small separate supervisor MCU with its own pressure sensor owns the valve.
+1. The sensor head sits 2 cm below the bladder, not under it.
+2. Cuff width. A cuff should be about 40% as wide as the limb is round, which makes 10 to 11 cm on a grown forearm. The
+   bench rig therefore uses a small adult cuff with a bladder of about 100 x 220 mm; an earlier parts list had a child's
+   cuff, which would have been too small. The 60 mm bladder of the wearable version breaks this rule for lack of space.
+   It will need more pressure and has to be compared with a normal cuff before anyone relies on it.
+3. Every inflation measures blood pressure first. Without a systolic value there is no occlusion.
+4. A test counts only if the oxygen falls in a straight line, which shows that the cuff was closed (a slowdown ratio
+   below 0.9 rejects it).
+5. The recovery is recorded for at least three time constants, and the schedule adapts (about 9 to 11 tests a day in
+   place of 24).
+6. The battery grew to 500 mAh and the signals are processed on the arm.
+7. In a wearable version a second small processor with its own pressure sensor would own the valve.
 
-## v1 wearable
+## Wearable patch
 
-BOM: [`hardware/bom/wearable_v1.csv`](../hardware/bom/wearable_v1.csv). Housing: `patch_base` and `patch_lid`
-(SLA prototype; a product would use rigid TPU with a silicone overmould and a 1 mm silicone cord for IP67). The first sketch was
-55 x 35 x 12 mm. With real parts inside (a 5 mm battery above the PCB, the pump and the valve next to it) it became 62 x 35 x 14 mm.
+![Wearable patch taken apart](../hardware/cad/renders/assembly_patch_exploded.png)
 
-### Power budget (`python hardware/power_budget.py`)
+My first sketch was 55 x 35 x 12 mm. Then I put the real parts in. A battery of 4.8 mm sits above the board, pump and
+valve sit beside it, and the housing became 62 x 35 x 14 mm. For a prototype it can be printed in resin; a product would
+need a sealed soft housing. Parts: [`wearable_v1.csv`](../hardware/bom/wearable_v1.csv).
 
-| Scenario | Energy over 7 days | Battery needed |
+| Seven days with | Energy | Battery |
 |---|---|---|
-| A. as in the report: 24 occlusions/day, raw ECG over BLE | 7943 J | about 700 mAh |
-| B. only features over BLE (HRV and respiration computed on the MCU) | 5222 J | about 460 mAh |
-| C. B plus adaptive scheduling (~9/day) | 3572 J | about 320 mAh |
+| 24 tests a day, raw ECG by radio (as in the report) | 7943 J | about 700 mAh |
+| only computed features by radio | 5222 J | about 460 mAh |
+| features only, adaptive schedule of about 9 tests | 3572 J | about 320 mAh |
 
-In scenario A almost half of the energy goes to the radio and another 27% to the pump and to holding the valve. So:
-compute on the device, and reduce the valve hold current with PWM.
+In the first case the radio takes almost half of the energy, and pump and valve another 27%.
+`python hardware/power_budget.py` prints the whole budget with its assumptions. Two savings follow from it: compute on
+the arm, and lower the holding current of the valve with PWM.

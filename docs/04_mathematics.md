@@ -1,39 +1,51 @@
-# 04. The maths behind SepRx
+# 04. Mathematics
 
-Each section names the module where the formula is implemented and the test that checks it.
+All formulas of the project in one place. The name in brackets after a heading is the module that computes it, and most
+sections end with the test that checks it. Sections 13 to 16 describe later improvements of earlier sections; section 17
+covers the statistics used on real data.
 
-## 1. System model with a fold (`seprx/physio/systemic.py`)
+## 1. A system with a tipping point (`seprx/physio/systemic.py`)
 
-State $z=(x,y)$, where $x$ is the compensation reserve and $y$ is a slow "vascular tone":
+The simulated patient has two variables: a reserve $x$ and a slow "vascular tone" $y$ that follows it.
 
 $$
 dx = s\,[\,x - x^3 + \mu(t) + c\,(y-x)\,]\,dt + \sigma_x\,dW_1,\qquad
 dy = s\,\gamma\,(x-y)\,dt + \sigma_y\,dW_2 .
 $$
 
-At equilibrium $y=x$, so the equilibria are the roots of $x-x^3+\mu=0$ for any $c,\gamma$. The Jacobian is
+In equilibrium $y=x$, so the resting states solve $x-x^3+\mu=0$ whatever $c$ and $\gamma$ are. The Jacobian there is
 
 $$
 J/s=\begin{pmatrix}1-3x^2-c & c\\ \gamma & -\gamma\end{pmatrix},\qquad \det(J/s)=\gamma\,(3x^2-1).
 $$
 
-The fold of the 2-D system is the same as in 1-D: $x_f=1/\sqrt3$, $\mu_c=-2/(3\sqrt3)\approx-0.385$.
+The upper resting state disappears where the determinant is zero, at $x_f=1/\sqrt3$ and
+$\mu_c=-2/(3\sqrt3)\approx-0.385$. That is the fold, the same as in one dimension.
 
-Square-root law (Wissel 1984). Expand $f(x)=x-x^3+\mu$ around $x_f$: $f'(x_f)=0$, $f''(x_f)=-2\sqrt3$. The equilibrium
-$x^*=x_f+\delta$ satisfies $(\mu-\mu_c)+\tfrac12 f''\delta^2=0$, so $\delta=\sqrt{(\mu-\mu_c)/\sqrt3}$. Since one
-eigenvalue is small, $\lambda_1\approx\det J/\operatorname{tr}J$:
+How does recovery slow down on the way there? Expand $f(x)=x-x^3+\mu$ around the fold: $f'(x_f)=0$ and
+$f''(x_f)=-2\sqrt3$. A resting state $x^*=x_f+\delta$ then satisfies $(\mu-\mu_c)+\tfrac12 f''\delta^2=0$, which gives
+$\delta=\sqrt{(\mu-\mu_c)/\sqrt3}$. One of the two eigenvalues is small, and for it
+$\lambda_1\approx\det J/\operatorname{tr}J$:
 
 $$
 \lambda_1 \approx -\,C\sqrt{\mu-\mu_c}\quad\Longrightarrow\quad \lambda_1^2 \propto (t_c-t)\ \text{ for } \mu(t)=\mu_0-rt .
 $$
 
-Test: `tests/test_physio.py::test_fold_location_and_sqrt_law` (the ratio $\lambda_1^2/(\mu-\mu_c)$ is constant to 5%).
+This is the square-root law (Wissel 1984) on which the whole project rests. If the stress $\mu$ grows steadily, the
+square of the recovery rate falls along a straight line and hits zero at the moment of collapse.
 
-## 2. Tissue oxygen balance during VOT (`seprx/physio/microvascular.py`)
+Test: `tests/test_physio.py::test_fold_location_and_sqrt_law`, the ratio $\lambda_1^2/(\mu-\mu_c)$ stays constant within
+5%.
+
+## 2. Oxygen in the muscle during a cuff test (`seprx/physio/microvascular.py`)
+
+Blood brings oxygen, tissue uses it:
 
 $$
 \frac{dS}{dt}=q(t)\,(S_a-S)-m .
 $$
+
+$S$ is the oxygen saturation of the tissue, $S_a$ that of arterial blood, $q$ the flow and $m$ the consumption.
 
 | Phase | $q(t)$ | Solution |
 |---|---|---|
@@ -42,241 +54,262 @@ $$
 | incomplete occlusion | $\epsilon q_0$ | exponential approach to $S_a-m/(\epsilon q_0)$, so the desaturation slows down |
 | release | $q_0(1+h\,e^{-(t-t_r)/\tau_h})$ | see below (reactive hyperaemia) |
 
-After release the equation is linear with a time-varying coefficient. With
-$Q(t)=\int_0^t q = q_0\big[t+h\tau_h(1-e^{-t/\tau_h})\big]$ and $u=S-S_a$ we get $\dot u=-q u - m$, hence
+After release the equation is still linear, only its coefficient changes with time. With
+$Q(t)=\int_0^t q = q_0\big[t+h\tau_h(1-e^{-t/\tau_h})\big]$ and $u=S-S_a$ it becomes $\dot u=-q u - m$, and
 
 $$
 S(t)=S_a-(S_a-S_0)\,e^{-Q(t)}-m\,e^{-Q(t)}\!\int_0^t e^{Q(s)}ds .
 $$
 
-For numerical stability $\int e^{Q(s)}ds = e^{Q_{\max}}\int e^{Q(s)-Q_{\max}}ds$. The recovery rate is
-$k_{rec}=q_0(1+h)$ (the initial reoxygenation rate constant), and $\tau_{rec}=1/k_{rec}$.
-Test: `test_vot_ode_solution_matches_numerical_integration` (within 0.2 points of direct integration).
+The factor $e^{Q}$ grows quickly, so the code pulls the largest one out of the integral:
+$\int e^{Q(s)}ds = e^{Q_{\max}}\int e^{Q(s)-Q_{\max}}ds$. The number we are after is $k_{rec}=q_0(1+h)$, the speed at
+the first moment after release, and $\tau_{rec}=1/k_{rec}$. Test: `test_vot_ode_solution_matches_numerical_integration`,
+within 0.2 points of a direct integration.
 
-Fit (`seprx/signal/vot.py`): $\theta=(\log m,\log q_0,\log h,\log\tau_h,S_a)$, bounded trust region. The Gauss-Newton
-covariance is inflated for correlated residuals (effective sample size):
+**The fit** (`seprx/signal/vot.py`) has five parameters, $\theta=(\log m,\log q_0,\log h,\log\tau_h,S_a)$. Neighbouring
+samples are correlated, which makes naive errors too small, so the covariance is inflated by the lag-1 correlation
+$\rho$ of the residuals:
 
 $$
 \widehat{\operatorname{Cov}}(\theta)=\hat\sigma^2\,(J^\top J)^{-1}\,\frac{1+\rho}{1-\rho},\qquad
 \operatorname{SE}(\log k_{rec})=\sqrt{g^\top \widehat{\operatorname{Cov}}\,g},\ g=(0,1,\tfrac{h}{1+h},0,0).
 $$
 
-Incomplete occlusion QC: the ratio of the desaturation slopes in the second and first half of the occlusion. With
-$q=0$ it equals 1, with residual inflow it is about $e^{-\epsilon q_0 T/2}<1$. Threshold 0.9.
+**Was the cuff really closed?** With no flow, oxygen falls along a straight line. With a small leak it bends. The ratio
+of the slopes in the second and first half of the occlusion is 1 in the first case and about $e^{-\epsilon q_0 T/2}<1$
+in the second. Tests below 0.9 are rejected.
 
-## 3. Passive indicators and how noise confuses them (`seprx/ews/passive.py`)
+## 3. What passive indicators really measure (`seprx/ews/passive.py`)
 
-OU process $dx=\lambda x\,dt+\sqrt{2D}\,dW$, sampling step $\Delta$, observation $y=x+\varepsilon$,
-$\varepsilon\sim\mathcal N(0,s^2)$:
+Take an Ornstein-Uhlenbeck process $dx=\lambda x\,dt+\sqrt{2D}\,dW$, sampled every $\Delta$, and observe
+$y=x+\varepsilon$ with $\varepsilon\sim\mathcal N(0,s^2)$:
 
 $$
 \gamma_x(k)=\frac{D}{|\lambda|}\varphi^{k},\quad \varphi=e^{\lambda\Delta};\qquad
 \gamma_y(0)=\frac{D}{|\lambda|}+s^2,\quad \gamma_y(k\ge1)=\gamma_x(k).
 $$
 
-Consequences:
+- The variance $D/|\lambda|+s^2$ mixes three things: recovery, strength of the noise and measurement error.
+- The lag-1 autocorrelation is $\varphi\cdot\frac{D/|\lambda|}{D/|\lambda|+s^2}$. Without measurement error it is just
+  $\varphi$, and $D$ drops out.
+- The ratio $\gamma_y(2)/\gamma_y(1)=\varphi$ holds for any $D$ and $s^2$. It is unbiased and noisy
+  (`ar1_noise_robust`).
+- Coloured noise, noise that depends on the state, or a rate that drifts during the window defeat all of them.
 
-- the variance $D/|\lambda|+s^2$ mixes $\lambda$, $D$ and $s^2$;
-- $\mathrm{ACF}_y(1)=\varphi\cdot\frac{D/|\lambda|}{D/|\lambda|+s^2}$. Without measurement noise it equals $\varphi$ and
-  does not depend on D;
-- $\gamma_y(2)/\gamma_y(1)=\varphi$ exactly for any $D,s^2$ (unbiased but noisy, `ar1_noise_robust`);
-- no passive estimator removes coloured or state-dependent noise, or non-stationarity of $\lambda$ within the window.
+The exact maximum likelihood estimate of $(\lambda,D,s^2)$ uses a scalar Kalman filter (`ou_mle`). Tests:
+`test_gamma_ratio_is_robust_to_observation_noise`, `test_ou_mle`.
 
-The exact MLE of $(\lambda,D,s^2)$ uses a scalar Kalman filter (`ou_mle`).
-Tests: `test_gamma_ratio_is_robust_to_observation_noise`, `test_ou_mle`.
+## 4. How much can be learned: watching and probing (`seprx/ews/fisher.py`)
 
-## 4. Fisher information: passive vs active (`seprx/ews/fisher.py`)
-
-Passive (Whittle approximation, $n$ stationary samples):
+**Watching.** For $n$ samples of a stationary process the Whittle approximation gives the information matrix
 
 $$
 S(\omega)=\frac{q}{1-2\varphi\cos\omega+\varphi^2}+s^2,\quad q=\frac{D}{|\lambda|}(1-\varphi^2),\qquad
 I_{ij}=\frac{n}{4\pi}\int_{-\pi}^{\pi}\partial_i\log S\;\partial_j\log S\;d\omega ,
 $$
 
-with nuisance parameters $(D,s^2)$ and $\operatorname{CRLB}(\lambda)=[I^{-1}]_{\lambda\lambda}$. Without measurement
-noise this is the classical $\operatorname{var}\hat\varphi=(1-\varphi^2)/n$, i.e.
+$D$ and $s^2$ are unknown as well, so the bound for the rate is
+$\operatorname{CRLB}(\lambda)=[I^{-1}]_{\lambda\lambda}$. Without measurement error it reduces to the classical
+$\operatorname{var}\hat\varphi=(1-\varphi^2)/n$, or
 
 $$
 \frac{\operatorname{sd}(\hat\lambda)}{|\lambda|}\approx\sqrt{\frac{2}{|\lambda|\,T}}\quad(|\lambda|\Delta\ll1).
 $$
 
-The relative error grows as $\lambda\to0$ for a fixed window $T$, so the passive estimate gets worse exactly where it
-is needed. Test: `test_whittle_matches_ar1_closed_form` (agreement to $10^{-3}$).
+For a window of fixed length the relative error grows as $\lambda\to0$. Watching gets worse exactly where it matters.
+Test: `test_whittle_matches_ar1_closed_form`, agreement to $10^{-3}$.
 
-Active (one probe of amplitude $A$, window $W$). The response is Gaussian:
+**Probing.** One push of size $A$, observed for a time $W$:
 
 $$
 \mu_k=A e^{\lambda t_k},\qquad \Sigma=\frac{D}{|\lambda|}\varphi^{|i-j|}+s^2 I,\qquad
 I_{ij}=\partial_i\mu^\top\Sigma^{-1}\partial_j\mu+\tfrac12\operatorname{tr}\!\big(\Sigma^{-1}\partial_i\Sigma\,\Sigma^{-1}\partial_j\Sigma\big)
 $$
 
-over $\theta=(A,\lambda,D,s^2)$. The first term scales with $A^2$ and is controlled by the experimenter. The second is
-the passive information in the same window. Results: [06_results.md](06_results.md), section 1.
+over $\theta=(A,\lambda,D,s^2)$. The first term grows with $A^2$, and $A$ is chosen by whoever does the experiment. The
+second term is what the same window would give without a push. Numbers are in [06_results.md](06_results.md), section 1.
 
-## 5. Oscillometry (`seprx/physio/oscillometry.py`, `firmware/.../oscillometry.cpp`)
+## 5. Blood pressure from the cuff (`seprx/physio/oscillometry.py`, `firmware/bench_esp32/src/oscillometry.cpp`)
 
-The envelope of cuff pressure pulsations is an asymmetric Gaussian
-$a(P)=a_{\max}\exp(-((P-\mathrm{MAP})/w_{\pm})^2)$. SBP is the point on the upper branch where $a=0.55\,a_{\max}$,
-DBP the point on the lower branch where $a=0.85\,a_{\max}$. Offline: least squares fit of the envelope. Online
-(firmware): a cascade of 0.5-5 Hz biquads, a peak detector with a 0.33 s refractory period, a 3-beat moving average
-centred on the pressure of the middle beat, confirmation by a second beat, and interpolation of the first crossing.
+While the cuff inflates, the pulse shakes it, most strongly near the mean pressure. The strength follows a lopsided bell
+curve $a(P)=a_{\max}\exp(-((P-\mathrm{MAP})/w_{\pm})^2)$. The systolic pressure is where the upper branch has fallen to
+$0.55\,a_{\max}$, the diastolic where the lower one has fallen to $0.85\,a_{\max}$.
 
-## 6. Bayesian tipping forecast from the square-root law (`seprx/ews/tipping.py`)
+The Python version fits the curve afterwards. The firmware has to decide while the pump runs: a cascade of filters for
+0.5-5 Hz, peaks at least 0.33 s apart, an average over three beats assigned to the pressure of the middle one, a second
+beat as confirmation, and interpolation of the first crossing.
 
-Normalised rate $r_i=k_i/\bar k_{\text{base}}$. For a given $t_c$:
+## 6. Forecast of the time to shock (`seprx/ews/tipping.py`)
+
+Divide every rate by the patient's baseline, $r_i=k_i/\bar k_{\text{base}}$. For a given tipping time $t_c$ the law of
+section 1 reads
 
 $$
 r_i=a+b\sqrt{(t_c-t_i)_+}+e_i,\qquad e_i\sim\mathcal N(0,v_i),\quad v_i=(r_i\,\mathrm{SE}(\log k_i))^2+\sigma_{\text{phys}}^2,
 \qquad (a,b)\sim\mathcal N(m_0,S_0).
 $$
 
-For fixed $t_c$ the model is linear in $(a,b)$, so the marginal likelihood is closed form:
+This is linear in $(a,b)$, so both can be integrated out exactly:
 
 $$
 \log p(r\mid t_c)=\log\mathcal N\big(r;\,G m_0,\;V+G S_0G^\top\big),
 $$
 
-computed in $O(n)$ with the Woodbury identity: $P=S_0^{-1}+G^\top V^{-1}G$,
-$r^\top\Sigma^{-1}r=\tilde r^\top V^{-1}\tilde r-(G^\top V^{-1}\tilde r)^\top P^{-1}(G^\top V^{-1}\tilde r)$,
+The Woodbury identity makes that $O(n)$. With $P=S_0^{-1}+G^\top V^{-1}G$:
+$r^\top\Sigma^{-1}r=\tilde r^\top V^{-1}\tilde r-(G^\top V^{-1}\tilde r)^\top P^{-1}(G^\top V^{-1}\tilde r)$ and
 $\log|\Sigma|=\log|V|+\log|S_0|+\log|P|$.
-The posterior is computed on a grid of $t_c$, plus a competing "no tipping" model $r=a+b(t-t_{now})$ with a narrow
-prior on the slope:
+
+The program evaluates it for a grid of tipping times and for a rival, "no tipping", with $r=a+b(t-t_{now})$ and a slope
+that is probably small:
 
 $$
 p(t_c\mid r)\propto p(t_c)\,p(r\mid t_c),\qquad P(\text{tipping within }H)=\sum_{t_c\le t_{now}+H}p(t_c\mid r).
 $$
 
-Bayes factor between hypotheses: $\log BF=\log p(r\mid\sqrt{\ }\text{ family})-\log p(r\mid\text{linear decline})$,
-where the first term is the likelihood averaged over the $t_c$ grid. Tests: `test_tipping_posterior_*`,
-`test_bayes_factor_*`.
+**Is it a tipping point at all?** The Bayes factor compares the square root with a straight decline:
+$\log BF=\log p(r\mid\sqrt{\ }\text{ family})-\log p(r\mid\text{linear decline})$, the first term averaged over the grid
+of $t_c$. Tests: `test_tipping_posterior_*`, `test_bayes_factor_*`.
 
-## 7. Alarm with a false alarm budget (`seprx/ews/cusum.py`)
+## 7. An alarm with a budget for false alarms (`seprx/ews/cusum.py`)
 
-Hierarchical baseline: $\beta\sim\mathcal N(m_{pop},s_{pop}^2)$, $y_i\mid\beta\sim\mathcal N(\beta,s_w^2)$.
-Self-starting CUSUM on the predictive residuals
+Each patient has a baseline $\beta\sim\mathcal N(m_{pop},s_{pop}^2)$ that the device learns from the first tests,
+$y_i\mid\beta\sim\mathcal N(\beta,s_w^2)$. Every new value is compared with what the earlier ones predict:
 
 $$
 z_n=\frac{y_n-m_{n-1}}{\sqrt{s_w^2+v_{n-1}}}
 $$
 
-which are iid $\mathcal N(0,1)$ in control (they are the Kalman filter innovations), so the calibration is exact.
-The baseline update is winsorised ($|z|\le2.5$) and frozen after 12 tests (residual correlation after freezing is
-about $v/(s_w^2+v)\approx1/13$). $S_t=\max(0,S_{t-1}+z_t-k)$, alarm when $S_t>h$.
+As long as nothing changes, these $z_n$ are independent standard normal numbers (they are the innovations of a Kalman
+filter), and the calibration below is exact. Outliers are clipped at 2.5, and after 12 tests the baseline is frozen. The
+remaining correlation is about $v/(s_w^2+v)\approx1/13$. The alarm adds up what exceeds $k$,
+$S_t=\max(0,S_{t-1}+z_t-k)$, and fires at $S_t>h$.
 
-Brook-Evans method. Discretise $[0,h]$ into $m$ states with step $w=2h/(2m-1)$, transition matrix
-$R_{ij}=\Phi(c_j+\tfrac w2-c_i+k-\delta)-\Phi(c_j-\tfrac w2-c_i+k-\delta)$. Then
+In code one step is short:
+
+```python
+        sd = np.sqrt(self.prior.s_w**2 + self.v)
+        z = (log_tau - self.m) / sd
+```
+
+To choose $h$, cut $[0,h]$ into $m$ states of width $w=2h/(2m-1)$. The sum then moves between them as a Markov chain
+with $R_{ij}=\Phi(c_j+\tfrac w2-c_i+k-\delta)-\Phi(c_j-\tfrac w2-c_i+k-\delta)$ (Brook and Evans), and
 
 $$
 \mathrm{ARL}=e_0^\top(I-R)^{-1}\mathbf 1,\qquad P(\mathrm{RL}\le n)=1-e_0^\top R^n\mathbf 1 .
 $$
 
-$h$ is found by bisection so that $P(\text{false alarm within 168 tests})\le 0.2$, which gives $h=4.77$,
-ARL0 = 734, and ARL = 3.9 tests for a 2 sigma shift. Test: agrees with Monte Carlo to within 8%.
+Bisection finds the $h$ with a 20% chance of a false alarm in 168 hourly tests: $h=4.77$. On average it takes 734 tests
+to a false alarm and 3.9 tests to notice a shift of two standard deviations. A Monte Carlo test agrees within 8%.
 
-## 8. Adaptive probing (`seprx/ews/adaptive.py`)
+## 8. Is the next cuff closure worth it? (`seprx/ews/adaptive.py`)
 
-The predictive distribution of a new measurement is a Gaussian mixture over hypotheses $j$ ($t_c$ grid points plus
-"no tipping"): $p(y)=\sum_j w_j\mathcal N(y;\mu_j,v_j)$. Expected information gain about the event
-$E_H=\{t_c\le t+H\}$:
+Before measuring, the forecast already says what the next value might be: a mixture over all tipping times and "no
+tipping", $p(y)=\sum_j w_j\mathcal N(y;\mu_j,v_j)$. The value of a test is how much it is expected to reduce the
+uncertainty about the event $E_H=\{t_c\le t+H\}$:
 
 $$
 \mathrm{EIG}=H_b(P)-\mathbb E_{y}\big[H_b(P'(y))\big],\qquad
 P'(y)=\frac{\sum_{j\in E_H}w_j\mathcal N(y;\mu_j,v_j)}{p(y)} ,
 $$
 
-with Monte Carlo over $y$. Policy: occlude if $P\ge p_{\text{watch}}$, or $\mathrm{EIG}\ge\varepsilon$, or 4 h or more
-have passed.
+computed by drawing $y$. The cuff closes if the probability of shock is above a threshold, if the expected gain is large
+enough, or if four hours have passed.
 
-## 9. DMD and Koopman (`seprx/koopman/dmd.py`)
+## 9. Does the curve fit the model? DMD (`seprx/koopman/dmd.py`)
 
-Exact DMD: $X=U\Sigma V^*$, $\tilde A=U_r^*X'V_r\Sigma_r^{-1}$, $\tilde AW=W\Lambda$, $\Phi=X'V_r\Sigma_r^{-1}W$,
-$\omega=\log\Lambda/\Delta t$. Hankel DMD is Prony's method for sums of exponentials (VOT recovery). DMD with control:
-$X'=AX+BU$ via an SVD of the stacked matrix $[X;U]$. Rank from the Gavish-Donoho optimal hard threshold
-$\tau=\omega(\beta)\,\mathrm{median}(\sigma_i)$, $\omega(\beta)\approx0.56\beta^3-0.95\beta^2+1.82\beta+1.43$.
+Dynamic mode decomposition reads decay rates directly from data without knowing the model: $X=U\Sigma V^*$,
+$\tilde A=U_r^*X'V_r\Sigma_r^{-1}$, $\tilde AW=W\Lambda$, $\Phi=X'V_r\Sigma_r^{-1}W$, $\omega=\log\Lambda/\Delta t$. On
+a Hankel matrix this is Prony's method for sums of exponentials. With an input, $X'=AX+BU$ is solved through an SVD of
+the stacked matrix $[X;U]$. The rank follows from the threshold of Gavish and Donoho,
+$\tau=\omega(\beta)\,\mathrm{median}(\sigma_i)$ with $\omega(\beta)\approx0.56\beta^3-0.95\beta^2+1.82\beta+1.43$.
 
-Consistency check. DMD on noisy data is biased, so comparing it directly with the model does not work (the first
-version gave 94% false flags). The right way is a parametric bootstrap: run the same DMD on 40 replicates of
-"model plus AR(1) residual noise" and compute $z=(\omega_{\text{obs}}-\bar\omega_{\text{rep}})/\mathrm{sd}(\omega_{\text{rep}})$.
-After the fix: 1-3% false flags, median $|z|\approx0.6$ (0.67 is expected for $\mathcal N(0,1)$).
+On noisy data DMD is biased, so its rate must not be compared with the model directly. My first version did that and
+flagged 94% of perfectly good tests. The way out is to treat model and data alike: simulate 40 copies of the fitted
+curve with noise of the same kind, run DMD on each, and ask where the real one lies,
+$z=(\omega_{\text{obs}}-\bar\omega_{\text{rep}})/\mathrm{sd}(\omega_{\text{rep}})$. Now 1-3% are flagged and the median
+of $|z|$ is about 0.6, close to the 0.67 of a standard normal.
 
-## 10. Conformal prediction (`seprx/conformal/`)
+## 10. Sets that contain the truth (`seprx/conformal/`)
 
-The split conformal quantile $\hat q=\mathrm{Quantile}\big(\{s_i\},\lceil(n+1)(1-\alpha)\rceil/n\big)$ guarantees
-$P(Y\in C(X))\ge1-\alpha$ under exchangeability. Scores: LAC $1-p_y$; APS $\sum_{c:p_c>p_y}p_c+U p_y$. Mondrian by
-class means a separate quantile per endotype, so coverage holds within each endotype. This matters because confusing
-MALS with immunoparalysis leads to drugs with opposite effects. Safety rule: if the set contains both MALS and
-immunoparalysis, the output is "DISCORDANT, do not use for drug choice". CQR for time-to-tipping intervals:
-$E_i=\max(\hat q_{lo}-y_i,\,y_i-\hat q_{hi})$.
+Take a calibration sample that the classifier has not seen, compute how badly it did on each true label ($s_i$), and use
+the quantile $\hat q=\mathrm{Quantile}\big(\{s_i\},\lceil(n+1)(1-\alpha)\rceil/n\big)$ as threshold for new patients. If
+they come from the same population, $P(Y\in C(X))\ge1-\alpha$, whatever the classifier is.
 
-## 11. NIRS optics (`seprx/physio/nirs.py`)
+Two scores are implemented, LAC $1-p_y$ and APS $\sum_{c:p_c>p_y}p_c+U p_y$. The quantile is taken separately for each
+endotype, since an average guarantee could hide that one endotype is usually missed, and the drugs for the two extremes
+work in opposite directions. If both extremes are in the set, the answer is "DISCORDANT, do not use for drug choice".
+For the time to shock the same idea is applied to intervals (CQR) with $E_i=\max(\hat q_{lo}-y_i,\,y_i-\hat q_{hi})$.
 
-Forward model: diffuse reflectance from a semi-infinite medium (Farrell et al. 1992). Inverse model: SRS,
+## 11. Oxygen from light (`seprx/physio/nirs.py`)
+
+The simulator computes the reflected light by diffusion theory (Farrell et al. 1992). The inverse, spatially resolved
+spectroscopy, needs only how fast the light fades with distance:
 
 $$
 \frac{\partial A}{\partial\rho}\approx\frac1{\ln10}\Big(\sqrt{3\mu_a\mu_s'}+\frac2\rho\Big)\ \Rightarrow\
 k\mu_a(\lambda)=\frac{\big(\ln10\,\partial A/\partial\rho-2/\rho\big)^2}{3(1-h\lambda)},
 $$
 
-then a 2x2 system with the extinction coefficients (Prahl) gives $\mathrm{StO_2}=c_{HbO_2}/(c_{HbO_2}+c_{HHb})$,
-independent of the scattering scale $k$. For changes, the modified Beer-Lambert law with a DPF.
+At two wavelengths this gives two equations for oxygenated and deoxygenated haemoglobin (extinction coefficients by
+Prahl). Their ratio is $\mathrm{StO_2}=c_{HbO_2}/(c_{HbO_2}+c_{HHb})$, and the unknown scattering factor $k$ cancels.
+Changes in time use the modified Beer-Lambert law.
 
-## 12. Latent neural SDE (`seprx/ml/latent_sde.py`)
+## 12. Neural SDE (`seprx/ml/latent_sde.py`)
 
-Prior: $dz=f_\theta(z,u_t,w)\,dt+g_\theta\,dW_t$, $y_t\sim\mathcal N(Cz_t+d,\sigma^2)$, where $w$ is a static latent
-vector for the cycle. Posterior: same diffusion, drift $h_\phi(z,u,w,c_t)$. By Girsanov
+A hidden state moves as $dz=f_\theta(z,u_t,w)\,dt+g_\theta\,dW_t$ and is seen through
+$y_t\sim\mathcal N(Cz_t+d,\sigma^2)$. Here $u_t$ is the cuff pressure and $w$ a constant of the single test. The
+approximate posterior has the same noise and another drift $h_\phi(z,u,w,c_t)$. Girsanov's theorem gives the training
+objective:
 
 $$
 \mathrm{ELBO}=\mathbb E_q\Big[\sum_t\log p(y_t\mid z_t)\Big]-\mathbb E_q\!\int_0^T\tfrac12\Big\|\frac{h_\phi-f_\theta}{g_\theta}\Big\|^2dt
 -\mathrm{KL}(q(z_0)\|p)-\mathrm{KL}(q(w)\|p).
 $$
 
-Readout: $\lambda_1(\hat x_t)=\max\operatorname{Re}\operatorname{eig}\,\partial f_\theta/\partial z$ along the posterior
-trajectory in the window $[t_r+2,\,t_r+30]$ s, median. Online state estimation uses a bootstrap particle filter with
-systematic resampling triggered by ESS (`seprx/filtering/particle.py`; the test compares it with a Kalman filter).
+The rate is read as $\max\operatorname{Re}\operatorname{eig}\,\partial f_\theta/\partial z$ along the inferred path,
+median over $[t_r+2,\,t_r+30]$ s. Live tracking uses a particle filter with systematic resampling
+(`seprx/filtering/particle.py`), which a test compares with a Kalman filter.
 
-Free bits (v0.3). The KL term on $w$ is replaced by $\max(\mathrm{KL}(q(w)\|p),\,\lambda_{fb})$ summed per dimension,
-so the optimiser has no incentive to push $q(w)$ all the way to the prior. This is the standard fix for posterior
-collapse (Kingma et al., 2016).
+Training tends to ignore $w$, because every use of it costs a KL penalty. Free bits (Kingma et al., 2016) let a small
+amount of information through free of charge: the penalty is $\max(\mathrm{KL}(q(w)\|p),\,\lambda_{fb})$ per dimension.
 
-## 13. v0.2: accuracy and efficiency
+## 13. Better fits, faster code
 
-### 13.1. MAP fit for VOT instead of plain least squares (`seprx/signal/vot.py`)
+### 13.1. Priors in the fit of a cuff test (`seprx/signal/vot.py`)
 
-The parameters $(S_a, q_0, h)$ lie on a ridge of the likelihood. With noise, the least squares optimum wanders along
-the ridge and biases $k_{rec}$ by 10-30%, and the linearised SE does not see it. Multi-start with the lowest sum of
-squares makes it worse (RMSE 6.5% vs 4.8%), because a lower minimum just means fitting the noise. The fix is weak
-population priors on the poorly determined directions only:
+$S_a$, $q_0$ and $h$ can trade against each other with hardly any change in the curve. The likelihood is a ridge, and
+with noise the least squares solution wanders along it and shifts $k_{rec}$ by 10-30% without the standard error
+noticing. More starting points make it worse (6.5% against 4.8%): a lower sum of squares then means a better fit to the
+noise. What helps is a weak prior on the two directions that the data cannot settle:
 
 $$
 \hat\theta=\arg\min_\theta\;\sum_i\big(S(t_i;\theta)-y_i\big)^2+s_{\text{eff}}^2\Big[\tfrac{(S_a-0.95)^2}{0.03^2}+\tfrac{(\log\tau_h-\log 30)^2}{0.7^2}\Big],
 \qquad s_{\text{eff}}^2=\hat\sigma^2\frac{1+\hat\rho}{1-\hat\rho}.
 $$
 
-$s_{\text{eff}}$ is estimated before the fit from the flat part of the baseline (variance and lag-1 autocorrelation),
-so the problem is solved in one pass. The covariance is the Laplace one, $C=s_{\text{eff}}^2(J_{\text{aug}}^\top J_{\text{aug}})^{-1}$,
-where the prior rows are part of the augmented Jacobian. The recovery rate $q_0(1+h)$ stays free.
+$s_{\text{eff}}$ comes from the flat minute before the cuff closes, so one pass is enough. The covariance is
+$C=s_{\text{eff}}^2(J_{\text{aug}}^\top J_{\text{aug}})^{-1}$, with the priors as extra rows of the Jacobian. There is
+no prior on the recovery rate itself.
 
-### 13.2. Empirical Bayes (`seprx/ews/empirical_bayes.py`)
+### 13.2. Learning the settings from training patients (`seprx/ews/empirical_bayes.py`)
 
-- Fold-to-event delay $\delta$: profile weighted least squares over training series with known shock times $e_i$,
-  $t_{c,i}=e_i-\delta$, $\hat\delta=\arg\min_\delta\sum_i\sum_j w_{ij}\,\hat r_{ij}^2(\delta)$.
-- Prior on $(a,b)$: method of moments corrected for estimation noise,
+- The delay $\delta$ between fold and visible shock: weighted least squares over training patients with known shock
+  times $e_i$, $t_{c,i}=e_i-\delta$, $\hat\delta=\arg\min_\delta\sum_i\sum_j w_{ij}\,\hat r_{ij}^2(\delta)$.
+- The prior for $(a,b)$: moments, with the estimation error taken out,
   $\widehat{\operatorname{var}}(a)=\operatorname{var}(\hat a_i)-\overline{\operatorname{se}^2(\hat a_i)}$.
-- $\sigma_{\text{phys}}$: fixed point of $\sigma^2=\overline{\hat r^2}-\overline{(y\,\mathrm{SE})^2}$, refitting the
-  weights each time.
-- $p_{\text{no tip}}$ and the temper $\kappa$: chosen by cross-validated log score of $P(\text{event within }H)$
-  (in-sample tuning over-fitted).
-- CUSUM: $s_w^2$ is the pooled within-patient variance of $\log\tau$ during the learning phase,
+- The scatter of a patient from test to test: a fixed point of
+  $\sigma^2=\overline{\hat r^2}-\overline{(y\,\mathrm{SE})^2}$.
+- The weight of "no tipping" and the softening $\kappa$: chosen by the cross-validated log score of
+  $P(\text{event within }H)$. Choosing them on the same data overfits.
+- The alarm: $s_w^2$ is the pooled variance of $\log\tau$ within patients while they are still stable, and
   $s_{pop}^2=\operatorname{var}(\bar y_i)-s_w^2/n$.
 
-### 13.3. Class-conditional LAC sets
+### 13.3. Smaller sets
 
-The score $s(x,y)=1-\hat p_y(x)$ with a separate quantile per class gives the smallest sets with coverage
-$\ge1-\alpha$ in every class (Sadinle, Lei and Wasserman, JASA 2019). Randomised APS adapts better but gives larger
-sets.
+The score $s(x,y)=1-\hat p_y(x)$ with one quantile per class gives the smallest sets that still cover every class
+(Sadinle, Lei and Wasserman, JASA 2019). Randomised APS adapts better to single patients and pays with larger sets.
 
-### 13.4. Speed without losing accuracy
+### 13.4. Speed
 
 | Part | Before | After | How |
 |---|---|---|---|
@@ -287,175 +320,201 @@ sets.
 | TNF kinetics | Euler, 2400 steps | exact solution as a sum of exponentials | error $<10^{-11}$ against `solve_ivp` (Euler was off by ~1%) |
 | Sliding windows (passive indicators, MIMIC) | Python loops | `sliding_window_view`, gaps handled with lags preserved | agrees with the scalar estimators |
 
-## 14. v0.3: calibration and honest uncertainty
+## 14. How sure is the model?
 
-### 14.1. Temperature scaling before conformal sets (`seprx/conformal/calibration.py`)
+### 14.1. Temperature (`seprx/conformal/calibration.py`)
 
-The deep endotype model is overconfident. A single temperature is fitted on the calibration split,
+The network for endotypes is too sure of itself. One number, fitted on the calibration patients, softens it:
 
 $$
 \hat T=\arg\min_{T}\;-\frac1n\sum_i\log\operatorname{softmax}\!\big(\log\hat p(x_i)/T\big)_{y_i},\qquad \log T\in[-3,3],
 $$
 
-and then class-conditional LAC is fitted on the rescaled probabilities. Temperature scaling does not change the
-argmax, so accuracy is unchanged, but the LAC scores become meaningful and the sets shrink. The calibration split is
-used twice (for $T$ and for the quantile). With one scalar parameter the effect on coverage is negligible, and the
-measured coverage confirms it. ECE is the usual 10-bin version.
+The most likely class stays the same and so does the accuracy, but the probabilities start to mean something and the
+sets shrink. The calibration patients are used twice, for $T$ and for the quantile. With a single number that hardly
+matters, and the measured coverage agrees. The calibration error (ECE) uses 10 bins.
 
-### 14.2. Parametric bootstrap SE for the VOT fit (`fit_vot(..., se="bootstrap")`)
+### 14.2. Bootstrap error of a fit (`fit_vot(..., se="bootstrap")`)
 
-The Laplace SE assumes the posterior is Gaussian in $\theta$. Near the ridge it is not, and the intervals are too
-narrow (experiment 13: 59% coverage for a nominal 68%, 80% for a nominal 95%). The bootstrap version simulates $B$ residual series from the fitted AR(1) noise
-($\hat\sigma$, $\hat\rho$), adds them to the fitted curve, refits, and reports
+The usual standard error assumes that the posterior is a Gaussian. On the ridge it is not: intervals of 68% covered 59%,
+those of 95% covered 80% (experiment 13). The bootstrap adds simulated noise of the same strength and correlation to the
+fitted curve, fits again, and reports
 
 $$
 \operatorname{SE}_{\text{boot}}(\log k)=\max\big(\operatorname{SE}_{\text{Laplace}},\ \operatorname{sd}_b(\log \hat k_b)\big).
 $$
 
-Taking the max keeps the Laplace value as a floor when $B$ is small. With $B=30$ it costs about 2 s per fit, which is
-fine at one fit per hour. It raises the coverage to 61% and 85%: better, but still short. The rest of the gap is bias
-from the priors and the ridge, which a bootstrap around the fitted curve cannot see.
+With 30 repetitions, about 2 s, coverage rises to 61% and 85%. What is still missing is bias, and a bootstrap around the
+fitted curve cannot see it. Section 15.1 deals with that.
 
-### 14.3. Out-of-fold decision threshold (`experiments/exp12_physionet2019.py`)
+### 14.3. A threshold the model has not seen (`experiments/exp12_physionet2019.py`)
 
-The PhysioNet utility depends on a probability threshold. Choosing it on the training predictions of the same model
-is biased because the model has seen those rows (train utility 0.72 against 0.38 on test). The threshold is now chosen
-on out-of-fold predictions from a GroupKFold by patient, so the training estimate of utility matches what we get on
-the held-out patients.
+The Challenge score needs a yes or no. A threshold chosen on training predictions looks wonderful in training (0.72) and
+is not (0.38 on test patients), since the model knows those rows by heart. It is now chosen on predictions from folds
+that left the patient out.
 
-## 15. v0.4
+## 15. Knowing the patient
 
-### 15.1. Personal prior from a joint fit (`seprx/signal/vot.py`, `patient_prior`)
+### 15.1. A personal prior (`patient_prior` in `seprx/signal/vot.py`)
 
-For a patient's first $N$ valid tests $j=1..N$ the shape parameters $\phi=(S_a,\log\tau_h)$ are shared and
-$\psi_j=(\log m_j,\log q_{0,j},\log h_j)$ are free:
+In the first $N$ valid tests of a patient, $\phi=(S_a,\log\tau_h)$ is the same and
+$\psi_j=(\log m_j,\log q_{0,j},\log h_j)$ is free:
 
 $$
 (\hat\phi,\hat\psi)=\arg\min\;\sum_{j=1}^{N}\frac{\|S(t;\phi,\psi_j)-y_j\|^2}{s_{\text{eff},j}^2}
 +\sum_{k}\frac{(\phi_k-\mu_k)^2}{\sigma_k^2},
 $$
 
-with the population prior $(\mu,\sigma)$ from section 13.1 and $s_{\text{eff},j}$ from each test's own baseline. The
-Jacobian is block-sparse (each test touches $\phi$ and its own $\psi_j$), which `least_squares` exploits through
-`jac_sparsity`. The personal prior is $\mathcal N(\hat\phi_k,\ \max(1.5\,\mathrm{SE}_k,\ \text{floor}_k)^2)$, with floors
-0.003 for $S_a$ and 0.07 for $\log\tau_h$, and it replaces the population prior for later tests. With $N=10$ the shared
-shape is fixed by the data, so single-test fits no longer slide along the $(S_a,q_0,h)$ ridge.
+The start values $(\mu,\sigma)$ are the population prior of 13.1. The Jacobian is mostly empty, which `least_squares`
+uses through `jac_sparsity`. For later tests the prior becomes
+$\mathcal N(\hat\phi_k,\ \max(1.5\,\mathrm{SE}_k,\ \text{floor}_k)^2)$ with floors of 0.003 for $S_a$ and 0.07 for
+$\log\tau_h$. Since the shape is now known, single fits stop sliding along the ridge.
 
-In the monitor (`personal_prior_after=N`) the first $N$ tests are refitted with the personal prior and replayed, so
-the CUSUM baseline and the forecast are built on one consistent series.
+When the prior is ready, the monitor fits the earlier tests again and replays them, so alarm and forecast rest on one
+consistent series.
 
-### 15.2. Early stopping on whole patients (`experiments/exp16_physionet_transfer.py`)
+### 15.2. Hold out patients, not hours (`experiments/exp16_physionet_transfer.py`)
 
-Hourly rows of one stay are strongly dependent. A random row-level validation split puts hours of the same patient in
-both sets, so validation loss behaves like training loss and never triggers early stopping. The validation set is now
-10% of the training patients, passed to `HistGradientBoostingClassifier.fit(X_val=..., y_val=...)`. The same rule
-(split by patient, never by row) is used for every threshold and every out-of-fold estimate.
+Hours of one stay resemble each other. If a random 10% of hours is held out, both sides contain the same people, and the
+validation loss behaves like a training loss that never tells the model to stop. Validation is therefore done on 10% of
+the patients. The same holds for every threshold and every out-of-fold number in this repository.
 
-### 15.3. Reading the recovery rate out of the latent SDE (`LatentSDE.simulated_rate`)
+### 15.3. A readout that does not depend on luck (`LatentSDE.simulated_rate`)
 
-The original readout, the largest real part of $\mathrm{eig}\,\partial f_\theta/\partial z$ along the posterior path,
-is not identifiable: a 2-D latent model can put the recovery in either mode, and which one is "slowest" changes with
-the seed. Over 8 seeds its Spearman correlation with $k_{rec}$ ranged from $-0.83$ to $+0.80$.
-
-The readout that works runs the learned prior forward from the posterior state $z(t_r+2\,\mathrm{s})$ with $u=0$,
-decodes $y_k=C z_k+d$, lets it settle to $y_\infty$, and fits
+A two-dimensional hidden state can store the recovery in either direction, and the "slowest" one changes with the random
+start: over 8 seeds the correlation with $k_{rec}$ went from $-0.83$ to $+0.80$. The alternative lets the trained model
+run forward from $z(t_r+2\,\mathrm{s})$ with an open cuff, decodes $y_k=C z_k+d$, waits for the end value $y_\infty$ and
+fits
 
 $$
 \log|y_k-y_\infty| \approx c-\hat k\,t_k,\qquad k=0..5,
 $$
 
-so $\hat k$ is the rate at which the model's own predicted signal recovers. It lives in observation space, so it is
-always a positive rate and does not depend on the latent coordinates. Picking seeds by validation ELBO (no labels)
-then works, because a better fit now means a better readout.
+so $\hat k$ is the speed at which the model's own signal recovers. That is always positive and does not care how the
+hidden state is oriented. A third idea, the mode that moves the output most ($|C v_i|\,|a_i|$ with
+$a=V^{-1}(z-z_{\text{ref}})$, `observed_eigenvalues`), follows the blood rush and not the recovery, and is not used.
+With four times more data the plain eigenvalue works as well ([06](06_results.md), section 27).
 
-A third variant, the eigenvalue of the mode that moves the decoder output most ($|C v_i|\,|a_i|$ with
-$a=V^{-1}(z-z_{\text{ref}})$, `observed_eigenvalues`), was also tried. It had a consistent but negative correlation, so
-it picks the hyperaemia mode rather than the recovery, and it is not used.
+## 16. The forecast, second version
 
-## 16. v0.6
+### 16.1. A plateau and a ceiling (`seprx/ews/tipping.py`)
 
-### 16.1. Tipping model with an onset plateau and a saturating square-root law (`seprx/ews/tipping.py`)
+The first forecast was 11-13 h late for patients who were 6-18 h away from shock. Two assumptions were wrong.
 
-With the v0.5 priors the median forecast time to shock was 11-13 h too late whenever the shock was 6-18 h away, and
-right only in the last 6 h. Two things in the model were wrong.
+1. The square root is valid close to the fold. Further away the slow variable $y$ of section 1 limits the speed, since
+   $\lambda_1 \approx -\det J/|\mathrm{tr}\,J|$ no longer holds, and the rate falls less than $\sqrt{t_c-t}$ predicts.
+   The fit explained this by moving $t_c$ into the future.
+2. Before the decline begins there is a plateau, and no curve of the form $a+b\sqrt{t_c-t}$ has one.
 
-1. The square-root law is asymptotic. For the two-variable system of section 1 the leading eigenvalue is
-   $\lambda_1 \approx -\det J/|\mathrm{tr}\,J|$ only close to the fold; far from it the slow vascular follower $y$
-   limits the rate, so $|\lambda_1|$ falls more slowly than $\sqrt{t_c-t}$. A pure square-root fit explains the
-   slow early decline by putting $t_c$ later than it is.
-2. Before the drift starts the patient is on a plateau, which no member of $a+b\sqrt{t_c-t}$ can follow.
-
-The regressor is now
+The new shape has both:
 
 $$
 g(\tau)=\sqrt{\frac{x\,S}{x+S}},\qquad x=\min(\tau,D)_+,\qquad \tau=t_c-t,
 $$
 
-so that $g\to\sqrt{x}$ for $x\ll S$ (the fold regime) and $g\to\sqrt S$ for $x\gg S$ (rate-limited regime), and $g$ is
-flat for $t<t_c-D$ (the plateau, $D$ = time from drift onset to the fold). In other words $1/g^2=1/x+1/S$: the
-squared rate is limited by whichever of the two processes is slower. $S=0$ and $D=\infty$ give the original model,
-so the square-root hypothesis is nested in the new one and the Bayes factor of section 6 is unchanged.
+Near the fold ($x\ll S$) it is the square root, far away ($x\gg S$) it levels off at $\sqrt S$, and before $t_c-D$ it is
+flat. Written as $1/g^2=1/x+1/S$ it says that the slower of two processes sets the pace. The old model is the special
+case $S=0$, $D=\infty$, so the hypothesis and its Bayes factor do not change. In code:
 
-For fixed $(t_c,D,S)$ the model $r=a+b\,g$ is still linear in $(a,b)$, so the marginal likelihood of section 6 holds
-for every point of a grid: event time on a 15 min grid times $D\in\{8,12,18,27,40,60,90,\infty\}$ h times
-$S\in\{0,5,10,20,40,80\}$ h, plus the straight decline of section 16.1a. The posterior over the event time sums over
-the 56 shapes with prior weights $w_{D,S}$:
+```python
+    x = np.clip(np.minimum(np.asarray(tau, float), onset_h), 0.0, None)
+    if sat_h < 0:
+        return x / np.sqrt(onset_h if np.isfinite(onset_h) else 1e4)
+    if sat_h == 0:
+        return np.sqrt(x)
+    return np.sqrt(x * sat_h / (x + sat_h))
+```
+
+For fixed $(t_c,D,S)$ the model is linear as before, and section 6 applies to each point of a grid: $t_c$ every 15
+minutes, $D\in\{8,12,18,27,40,60,90,\infty\}$ h, $S\in\{0,5,10,20,40,80\}$ h, and the straight decline of 16.1a. The 56
+shapes are averaged with weights learned from training patients:
 
 $$
 p(t_c\mid r)\ \propto\ \sum_{D,S} w_{D,S}\; p(r\mid t_c,D,S),
 $$
 
-all in one vectorised call. Empirical Bayes (section 13.2) gets one more step: at the pooled fold-to-shock delay,
-every septic training series picks the $(D,S)$ with the smallest weighted residual, and $w_{D,S}$ is the share of
-picks plus a pseudo-count of 0.5 per cell. The fitted weights sit at $D$ = 12-40 h and $S$ = 10-40 h; the pure law
-($S=0$) keeps 8%, "no plateau" only the pseudo-count, and the straight decline of section 16.1a a fixed 20%. The between-test variability $\sigma_{\text{phys}}$
-re-estimated under the new shape drops from 0.078 to 0.053: about a third of what looked like physiological noise was
-misfit of the old shape.
+Each septic training patient votes for the shape that fits best, and every shape gets half a vote for free. The votes
+went to $D$ = 12-40 h and $S$ = 10-40 h. The pure law kept 8%, "no plateau" only its half vote, and the straight decline
+has a fixed 20%. The scatter blamed on physiology fell from 0.078 to 0.053, so a third of it had been misfit.
 
 ### 16.1a. Two guards against a wrong model
 
-Fitted to patients from one simulator, the shape model was overconfident when the data came from somewhere else
-(exp. 22): with twice the test-to-test noise its log-loss rose from 0.155 to 0.201, and under H_level (no square root at
-all) from 0.17 to 0.58. Two additions fix most of that:
+Patients from another simulator showed that the new forecast was too confident (experiment 22). With twice the noise its
+log-loss went from 0.155 to 0.201, and for patients without any tipping point from 0.17 to 0.58. Two additions repair
+most of it.
 
-1. A straight decline as one more shape, $g=x/\sqrt{D}$ with $x=\min(	au,D)_+$, scaled to the same plateau $\sqrt D$
-   so that one prior on $b$ fits every shape. The training cohort comes from H_dyn and never picks it, so it is given a
-   fixed 20% of the prior mass: that is the share the forecaster keeps for the alternative hypothesis, a judgment
-   call shown with its trade-off in docs/06, section 26.
-2. A per-patient noise level. With second differences $d_i=r_{i+1}-2r_i+r_{i-1}$, which remove a local linear trend,
-   and the median, so that the steep hours just before a fold do not count as noise,
+1. One more shape, a straight decline $g=x/\sqrt{D}$ with $x=\min(\tau,D)_+$, scaled so that its plateau is $\sqrt D$
+   like the others. Training patients have a tipping point and never vote for it, so it holds a fixed 20% of the prior.
+   How much it should hold is a matter of judgment; [06](06_results.md), section 26, shows what each choice costs.
+2. A noise level for each patient. Second differences $d_i=r_{i+1}-2r_i+r_{i-1}$ remove any steady trend, and the median
+   ignores the steep last hours:
 
-   $$\hat s^2=rac{\mathrm{median}(d_i^2)}{0.4549\cdot 6}-\overline{v_{	ext{meas}}},\qquad
-   \sigma^2_{	ext{patient}}=rac{n_0\,\sigma_{	ext{phys}}^2+m\,\hat s^2}{n_0+m},$$
+   $$\hat s^2=\frac{\mathrm{median}(d_i^2)}{0.4549\cdot 6}-\overline{v_{\text{meas}}},\qquad
+   \sigma^2_{\text{patient}}=\frac{n_0\,\sigma_{\text{phys}}^2+m\,\hat s^2}{n_0+m},$$
 
-   where $m$ is the number of second differences and $n_0=10$: the population value counts as ten tests. For white
-   noise $\mathrm{Var}(d)=6s^2$ and the median of a squared standard normal is 0.4549. A patient as noisy as the
-   training cohort keeps $\sigma_{	ext{phys}}$; a noisier one gets a wider likelihood and less confident forecasts.
+   where $m$ is the number of differences and $n_0=10$, so the population value counts like ten tests. The constants
+   come from $\mathrm{Var}(d)=6s^2$ for white noise and from the median 0.4549 of a squared standard normal. A noisier
+   patient gets a wider and more cautious forecast.
 
-### 16.2. Scoring the monitor in real time (`experiments/exp21_realtime_pipeline.py`)
+### 16.2. Scoring in real time (`experiments/exp21_realtime_pipeline.py`)
 
-A refit with the personal prior changes earlier fits. The device can show the refitted numbers only from the moment
-of the refit on, so in exp. 21 every forecast is the one the monitor returned when that test came in, and an alarm
-counts from the time it was shown. The monitor itself now works that way: a replay never moves an alarm into the past.
-An alarm that was already shown stays shown; one that appears only on re-analysis is raised at the time of the refit.
+When the personal prior arrives, earlier fits change. A real device cannot go back and show better numbers in the past.
+So each forecast is scored as it stood when the test came in, and an alarm counts from the moment it was on the screen.
+The monitor follows the same rule: replaying old tests never moves an alarm into the past, an alarm once shown stays,
+and one that appears only in the replay is raised now.
 
-### 16.3. Personal prior refreshed at 3, 6 and 10 tests
+### 16.3. When to update the personal prior
 
-`patient_prior` on $n$ tests is the posterior of the shared $(S_a,\log\tau_h)$ under the population prior, so it is
-usable from $n=3$: with few tests it is wide (its SD is the joint SE times 1.5) and it narrows as tests come in. The
-monitor now takes a schedule, `personal_prior_after=(3, 6, 10)`: at each step it rebuilds the prior from all tests so
-far, refits and replays them; after the last step the prior is frozen, so a slow drift of the patient is not absorbed
-into it.
+Three tests are enough to start. The prior is wide then (its standard error times 1.5) and narrows with more tests. The
+monitor updates it after 3, 6 and 10 tests, `personal_prior_after=(3, 6, 10)`, and then freezes it, so that a slow
+illness is not mistaken for the patient's nature.
 
-### 16.4. A repeat test before an alarm
+### 16.4. Asking twice
 
-The test-to-test variability of $\log\tau_{rec}$ is about 6.5%, and the default CUSUM is calibrated for a 20% chance of
-one false alarm in a 7-day stay (the shipped v0.6 settings use 5%). Many false alarms are one test that happens to be
-high, which is something an active probe can check: when the alarm condition is first met, the monitor asks for a
-repeat test 15 min later and decides on it.
-The CUSUM is rolled back to the state before the triggering test and updated with the mean of the two values of
-$\log\tau$; the forecaster gets both tests as separate observations. Under the null the mean has variance
-$(s_w^2/2+v)/(s_w^2+v)<1$ in the CUSUM's units, so the run-length calibration of section 7 becomes conservative,
-while a real shift $\delta$ keeps its full size in the mean. If the repeat test fails quality control the next valid
-test decides, and if none arrives within an hour the alarm is raised anyway. The cost is one extra occlusion per
-candidate alarm and 15 min of lead time. Results, and why it is off by default: docs/06, section 24.
+From test to test $\log\tau_{rec}$ varies by about 6.5%, and the default alarm accepts a 20% chance of one false alarm
+in seven days (the shipped settings 5%). Many of these are one high value, and an active device can measure
+again. If the alarm condition is met, the monitor asks for a second test 15 minutes later, takes the alarm sum back to
+where it was and adds the mean of both values. The forecast gets both.
+
+Without a real change the mean has the variance $(s_w^2/2+v)/(s_w^2+v)<1$ in units of the alarm, so the false alarm rate
+of section 7 becomes an upper limit. A real shift keeps its size. If the second test fails, the next valid one decides,
+and if none comes within an hour the alarm is raised anyway. The price is one more closure and 15 minutes. It is off by
+default; [06](06_results.md), section 24, explains why.
+
+## 17. Statistics on real data (`seprx/stats/matched.py`)
+
+### 17.1. Matched AUROC
+
+Each septic patient $i$ is compared only with their own controls $j=1..m_i$, people of the same hospital read at the
+same hour:
+
+$$
+A_i=\frac1{m_i}\sum_{j}\Big[\mathbf 1(x_{ij}<x_i)+\tfrac12\,\mathbf 1(x_{ij}=x_i)\Big],\qquad \hat A=\frac1n\sum_i A_i .
+$$
+
+0.5 means that a case cannot be told from its controls. A long-staying patient can be a control for several cases, which
+ties the sets together, so the variance is clustered twice, by case and by control (Cameron, Gelbach and Miller 2011):
+
+```python
+    e = w * (win - m)
+    v_case = np.sum(np.bincount(s, weights=e) ** 2) * used / (used - 1)
+    v_ctrl = np.sum(np.bincount(who, weights=e) ** 2)
+    var = v_case + max(0.0, v_ctrl - np.sum(e**2))
+```
+
+### 17.2. Showing that nothing is there
+
+A large p value does not prove absence. Before the run I therefore fixed a range, 0.45 to 0.55, inside which a signal
+would be useless for a warning. If the whole 90% interval lies in it, two one-sided tests at 5% have rejected everything
+outside. For the opposite question, whether any of the eight indicators works, the p values are corrected by Holm's
+method.
+
+### 17.3. Pooling published studies
+
+Studies report slopes in different ways, so each is turned into a standardised difference with the small-sample
+correction of Hedges, $g=\big(1-\tfrac{3}{4(n_1+n_2-2)-1}\big)(\bar x_1-\bar x_2)/s_p$. Quartiles are converted to mean
+and standard deviation by the formulas of Wan et al. (2014). The random-effects mean uses the between-study variance of
+DerSimonian and Laird. With four studies the normal interval would be too narrow, so it is the one of Hartung and Knapp
+with $k-1$ degrees of freedom, and its scale factor is not allowed below 1.
+
+Tests: `tests/test_matched.py`.

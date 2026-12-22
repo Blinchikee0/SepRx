@@ -81,22 +81,8 @@ def main(n_train=192, n_test=48, seed=0, epochs=150):
            "lambda1_per_s": lam_per_s.tolist(), "k_rec_true": K[n_train:].tolist()}
     json.dump(res, open(OUT / "results" / "exp06.json", "w"), indent=1)
 
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    fig, ax = plt.subplots(1, 3, figsize=(14, 3.8))
-    ax[0].plot(hist)
-    ax[0].set(xlabel="epoch", ylabel="-ELBO per cycle", title="Latent SDE training", yscale="symlog")
-    ax[1].scatter(K[n_train:], -lam_per_s, s=14)
-    ax[1].set(xlabel="true k_rec (1/s)", ylabel="-lambda_1 of learned drift (1/s)",
-              title=f"lambda_1(x_hat) after release (Spearman {rho:.2f})")
-    t = np.arange(Y.shape[1]) * 2.0
-    ax[2].plot(t, 0.75 + 0.1 * Y[n_train, :, 0], ".", ms=3, label="observed StO2")
-    ax[2].plot(t, 0.75 + 0.1 * recon, "-", label="particle filter (learned SDE)")
-    ax[2].set(xlabel="s", ylabel="StO2", title="Online state estimation")
-    ax[2].legend(fontsize=8)
-    fig.tight_layout()
-    fig.savefig(OUT / "figures" / "exp06_latent_sde.png", dpi=130)
+    import fig_results
+    fig_results.neural_sde()
 
 
 if __name__ == "__main__":

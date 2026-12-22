@@ -23,6 +23,7 @@ FIG = ROOT / "docs" / "figures" / "infomatrix"
 CAD = ROOT / "hardware" / "cad" / "renders"
 P = json.load(open(ROOT / "docs" / "results" / "exp25_passive_matched.json"))
 A = json.load(open(ROOT / "docs" / "results" / "exp26_vot_literature.json"))
+D = json.load(open(ROOT / "docs" / "results" / "exp27_device_in_the_loop.json"))["summary"]
 FONT, INK, MUTED = "Times New Roman", RGBColor(0, 0, 0), RGBColor(90, 90, 90)
 W, H, M = 33.87, 19.05, 1.6
 
@@ -102,95 +103,121 @@ def main():
     d = Deck()
     v = A["comparisons"]["sepsis vs healthy volunteers"]["pooled"]
     hr = P["level"]["6"]["HR_level"]["auroc"]
+    c, r = D["clean"], D["rough"]
 
-    s = d.slide("", "Good morning. My name is .... My project is SepRx. I asked a question about sepsis: does the body show that it is "
-                    "losing its strength before the crisis, and can it be seen without touching the patient?")
+    s = d.slide("", "Good morning, my name is ..., and my project is SepRx. It is a cuff for the forearm that tests every few hours how fast the body "
+                    "recovers, so that a hospital can notice septic shock before blood pressure falls.")
     s.shapes.title._element.getparent().remove(s.shapes.title._element)
     d.text(s, ["SepRx"], M, 4.6, W - 2 * M, 2.4, 54, bold=True, align=PP_ALIGN.CENTER)
-    d.text(s, ["Can the loss of resilience before sepsis be seen", "without disturbing the body?"], M, 7.3, W - 2 * M, 3, 30, align=PP_ALIGN.CENTER)
+    d.text(s, ["A one-minute cuff test", "for earlier warning of septic shock"], M, 7.3, W - 2 * M, 3, 30, align=PP_ALIGN.CENTER)
     d.text(s, [NAMES, f"Supervisor: {SUPERVISOR}",
                "Nazarbayev Intellectual School, Aktobe", "INFOMATRIX-ASIA 2027, Science and Data"], M, 12.2, W - 2 * M, 4, 20, align=PP_ALIGN.CENTER)
 
-    s = d.slide("Close to collapse, recovery becomes slow",
-                "Sepsis is a dangerous reaction of the body to infection. In 2017 it was involved in about 11 million deaths, one in five in the "
-                "world. Treatment works best early. Physics gives an idea: a system near collapse recovers slowly. You can look for this in two ways. "
-                "Passive: watch the normal ups and downs of the pulse. Active: disturb the body a little and time the recovery, for example close a "
-                "cuff on the arm and measure how fast oxygen returns to the muscle. These curves are a drawing, not data.")
-    d.pic(s, FIG / "concept.png", M, 3.2, W - 2 * M, 10.6, "Drawing: passive and active ways to see slow recovery")
-    d.text(s, ["Sepsis was involved in about 11 million deaths in 2017, one in five in the world [Rudd 2020].",
-               "Drawing of the idea, not data."], M, 14.6, W - 2 * M, 2.6, 20)
+    s = d.slide("SepRx pushes the body a little and times the answer",
+                "Sepsis starts with an infection, and then the body's own response harms its organs. In 2017 it was part of about 11 million deaths. Early "
+                "treatment helps most, but blood pressure falls late. SepRx does not wait for that. The cuff closes the arm for one minute and opens, and the light sensor times how "
+                "fast oxygen comes back. The first tests give the patient's own normal value. If recovery gets slower and stays slower, the screen asks the nurse to "
+                "call a doctor. What you see is a CAD model. The device is designed and its programs run, but it is not built yet.")
+    d.pic(s, CAD / "assembly_bench_full.png", M, 3.1, 14.6, 9.4, "CAD model of the bench rig with cuff, light sensor and control box")
+    d.text(s, ["**Problem:** about 11 million deaths with sepsis in 2017, one in five worldwide [Rudd 2020]. Blood pressure falls late.",
+               "**Test:** the cuff closes for 1 minute, light measures how fast oxygen returns to the muscle. 4 minutes in all, no needle.",
+               "**Reference:** the same patient, a few hours earlier", "**Alarm:** \"call the doctor\", never \"give this drug\""],
+           17.4, 3.4, W - M - 17.4, 10, 20, gap=14)
+    d.text(s, ["Designed, programs tested on simulated patients, not built yet."], M, 14.6, W - 2 * M, 1.4, 20, color=MUTED)
 
-    s = d.slide("Our hypothesis can be disproved by data",
-                "Our hypothesis has two parts. Part P: hourly vital signs do not show the slowing. Part A: the occlusion test does. For each part we wrote "
-                "down in advance what would confirm and what would disprove it. The idea is from our report of 27 November. The exact rules are from "
-                "22 December, after a first look at the passive data. We say this openly, because it is not a blind study.")
+    s = d.slide("The solution stands on one claim: recovery slows down",
+                "The idea comes from physics: the closer a system is to collapse, the longer it needs to settle after a push. On the left you only watch. The pulse goes "
+                "up and down, and if every deviation lasts longer, the swings get bigger. If that were enough, nobody would need our cuff. On the right you push. That is "
+                "what SepRx does. These curves are drawn, they are not data.")
+    d.pic(s, FIG / "concept.png", M, 3.2, W - 2 * M, 10.6, "Drawing: passive and active ways to see slow recovery")
+    d.text(s, ["Left: watching costs nothing, but does it show anything? Right: the push of SepRx.",
+               "The curves are a drawing of the idea, not data."], M, 14.6, W - 2 * M, 2.6, 20)
+
+    s = d.slide("We wrote down what would prove us wrong",
+                "We split the hypothesis into two statements. P: watching hourly vital signs is not enough. A: the cuff test shows the slowing. For each one we "
+                "wrote down what result would prove us wrong. The hypothesis is from 27 November, the exact limits are from 22 December. Before the "
+                "limits were fixed we had already seen a first simple analysis of the passive data. So it is not a blind study, and the documentation says that.")
     d.text(s, ["The loss of resilience before sepsis **cannot be seen reliably in routine hourly vital signs**, but it **shows as slower recovery "
                "after a short occlusion of the arm**."], M, 3.4, W - 2 * M, 3, 24)
-    d.table(s, [["", "Confirmed if", "Disproved or open if"],
-                ["P: passive", "8 of 8 indicators at chance: 90% interval inside 0.45-0.55, and artificial slowing is found",
-                 "AUROC 0.55 or more with corrected p < 0.05"],
-                ["A: active", "slower recovery in sepsis than in volunteers, 95% interval without 0", "the interval includes 0"]],
-            M, 7.4, [5, 14.6, 11], 20, 2.2)
-    d.text(s, ["Hypothesis: 27 November 2026. Rules: 22 December 2026, before the two tests, after a first simple look at the passive data."],
+    d.table(s, [["Statement", "Confirmed if", "Otherwise"],
+                ["P: watching is not enough", "all 8 indicators have a 90% interval inside 0.45-0.55, and hidden slowing is found",
+                 "disproved if one reaches AUROC 0.55 with corrected p < 0.05"],
+                ["A: the cuff test shows it", "recovery slower in sepsis than in volunteers, 95% interval without 0", "not confirmed"]],
+            M, 7.4, [7, 13.4, 10.2], 20, 2.2)
+    d.text(s, ["Hypothesis: 27 November 2026. Limits: 22 December 2026, before the two tests, after a first simple look at the passive data."],
            M, 15.4, W - 2 * M, 1.6, 18, color=MUTED)
 
-    s = d.slide("Every sepsis case is compared with 20 matched patients",
-                "We used open data: 40,336 intensive care stays from two hospital systems in the USA. We did not collect them. The left graph shows a trap. "
-                "Records of patients without sepsis stop at about hour 58, but sepsis can start later. In November we read some controls at the "
-                "end of their stay, which was our mistake. Now every case has 20 controls from the same hospital, read at the same hour. On "
-                "the right you see that the groups do differ: heart rate is higher before sepsis.")
+    s = d.slide("Every sepsis case gets 20 partners",
+                "We used open data, 40,336 stays in intensive care from two hospital systems in the USA. The left graph shows a trap. Patients without sepsis leave, "
+                "and their records end at about hour 58. Sepsis can begin much later. In our first analysis some partners were read just before they went home. "
+                "That was our mistake. Now every case has 20 partners from the same hospital, read at the same hour. The price is that half of the cases "
+                "drop out. On the right you see that the groups differ: before sepsis the heart beats faster.")
     d.pic(s, FIG / "data_overview.png", M, 3.1, 19.6, 9.6, "Record length and heart rate before sepsis")
-    d.text(s, ["**Data:** PhysioNet Challenge 2019, open, 40,336 stays, two hospital systems", f"**Cases:** {P['n_cases']}, **controls:** {P['n_control_stays']:,} "
-               "different patients", "**Matching:** same hospital, same hour", "**Indicators:** variance and autocorrelation of 4 vital signs",
-               "**Score:** AUROC, 0.5 is a coin flip"], 22.2, 3.6, W - M - 22.2, 10, 20, gap=12)
+    d.text(s, ["**Source:** PhysioNet Challenge 2019, open, 40,336 stays, two hospital systems",
+               f"**Used:** {P['n_cases']} of {P['n_eligible_cases']:,} possible cases, {P['n_control_stays']:,} different partners",
+               "**Rule:** same hospital, same hour of the stay", "**Measured:** trend of variance and autocorrelation in 4 vital signs",
+               "**Score:** AUROC. 0.5 is a coin, 1.0 is perfect"], 22.2, 3.6, W - M - 22.2, 10, 20, gap=12)
     d.text(s, ["Shaded: 95% interval. Dashed line: 6 hours before onset."], M, 13.4, 19.6, 1, 16, color=MUTED)
 
     s = d.slide("Six hours before sepsis the indicators show nothing",
-                "This is the first result. Eight indicators, eight values close to one half. The grey band is the range that we fixed in advance as no useful "
-                f"signal, and all intervals are inside. Is our method blind? No. In the same patients the mean heart rate gives {hr:.2f}. And when we add "
-                "artificial slowing to real records, the method finds it: always at strength one and a half, in 60 percent of the runs at strength one. "
-                "So we can exclude moderate slowing, not weak slowing.")
+                "Every blue point is one indicator, and all eight sit near one half. The grey band is the range that we had called useless before the test. All intervals "
+                f"stay inside. Is the method blind? No. In the same patients the plain heart rate gives {hr:.2f}, so the data contain a sign of sepsis. Then we hid "
+                "artificial slowing in real records. At a strength of one and a half standard deviations the method found it in all 20 runs, at one in 12 of 20, "
+                "at one half never. So moderate slowing would have been seen, and weak slowing could still be there.")
     d.pic(s, FIG / "passive_test.png", M, 3.1, W - 2 * M, 11.4, "AUROC of eight indicators and detection of artificial slowing")
-    d.text(s, ["**Statement P is confirmed.** All 8 indicators: 0.48-0.52. Moderate slowing would have been found; weak slowing would not."],
+    d.text(s, ["**Statement P is confirmed.** All 8 values lie between 0.48 and 0.52. Moderate slowing would have been found, weak slowing not."],
            M, 15, W - 2 * M, 2, 22)
 
     s = d.slide("After an occlusion, recovery is slower in sepsis",
-                f"For the active test we used five published studies. Each compares the recovery slope between groups. Against healthy volunteers recovery "
-                f"in sepsis is slower in all four studies. The combined effect is {v['g']:.2f} standard deviations. By our rule statement A is confirmed. "
-                "But we must be careful. With the first three studies the rule was not met. If you leave out any one study, the interval includes zero. "
-                "And in the largest study patients without shock recovered normally.")
+                "For the cuff test we combined five published studies. Look at the top group. In all four studies with healthy volunteers the patients recover more "
+                f"slowly, on average by {abs(v['g']):.2f} standard deviations. By our rule that is a yes. I would not bet on it yet. With the first three studies the answer "
+                "was no, and the fourth one changed it. Take away any of the four and zero is back inside the interval. In the largest study only patients in "
+                "shock were slower.")
     d.pic(s, FIG / "vot_literature.png", M, 3, 19.4, 14.2, "Forest plot of published occlusion tests")
-    d.text(s, ["**Statement A is confirmed by our rule, but the evidence is weak:**", "four small studies; without any one of them the interval includes 0",
-               "largest study: slow recovery in septic shock, normal in sepsis without shock", "different people, not the same patient over time"],
+    d.text(s, ["**Statement A is confirmed by our rule, but the evidence is weak:**", "take away any one of the four studies, and the interval includes 0",
+               "in the largest study only septic shock was slow; sepsis without shock was normal", "nobody was followed over time"],
            21.8, 3.8, W - M - 21.8, 12, 20, gap=14)
 
-    s = d.slide("The hypothesis is supported, not proven",
-                "Our conclusion. Hourly charts are not enough: this part is confirmed. The active test: confirmed by the rule, with weak evidence. What we do "
-                "not claim: we do not say that an occlusion test warns in time. Nobody can say this without repeated tests in the same patient.")
-    d.table(s, [["What the data say", "What the data do not say"],
-                ["Variance and autocorrelation of hourly vital signs give no warning 6 hours before sepsis", "Signals measured every second may still contain a warning"],
-                ["Recovery after an occlusion is slower in patients with sepsis than in healthy people", "We do not know if it slows down hours before shock"],
-                ["Controls must be matched by hour in this data set, or the comparison is unfair", "Weak slowing, below about 1 standard deviation, could be missed"]],
-            M, 3.6, [15.3, 15.3], 20, 2.6)
-    d.text(s, ["For whom: teams that build early warning systems should not expect these two indicators to work on hourly charts."],
-           M, 15, W - 2 * M, 2, 20)
+    s = d.slide("The programs work on simulated patients",
+                "This is our own part, and I can show it live on the laptop. The program of the control box runs on a simulated arm, line by line the same code as for the chip. "
+                f"The bedside program asks for tests and raises the alarm. In all {c['septic']} septic patients the alarm came before shock, a median of {c['median_lead_h']} hours "
+                "earlier. Then we made it hard: lost lines, movement, an unplugged sensor, restarts. We put the slowing into these patients ourselves, so this shows "
+                "that the programs work. It says nothing about real patients.")
+    d.pic(s, FIG.parent / "bedside_screen.png", M, 3.1, 18.4, 13.6, "Bedside screen during a simulated stay, after the alarm")
+    d.table(s, [["Simulated patients", "Calm", "Rough"],
+                ["Alarm before shock", *(f"{x['alarms_before_shock']} of {x['septic']}" for x in (c, r))],
+                ["Hours before shock, median", *(f"{x['median_lead_h']}" for x in (c, r))],
+                ["False alarms", *(f"{x['false_alarms']} of {x['stable']}" for x in (c, r))],
+                ["Error of recovery time", *(f"{100 * x['median_tau_error'] + 1e-9:.1f}%" for x in (c, r))]],
+            20.4, 3.4, [6.4, 2.5, 2.5], 16, 1.5)
+    d.text(s, ["**Simulation, not evidence.**", "Rough: 1% of the lines lost or damaged, movement, a sensor unplugged for an hour, two restarts.",
+               "The box itself passes 22 of 22 fault scenarios."], 20.4, 11.6, W - M - 20.4, 5.4, 18, gap=8)
 
-    s = d.slide("Next step: SepRx repeats the test in the same person",
-                "This is why we designed SepRx: a forearm cuff with a light sensor that repeats the test every hour. This slide shows drawings and "
-                "simulations. The device is not built yet. In our computer model the alarm comes 9.5 to 11 hours before shock, but the model assumes that "
-                "our idea is right, so it is not evidence. First we will build the bench rig and test it without people.")
-    for i, (f, lab) in enumerate((("cuff_bladder.png", "cuff"), ("optode_holder.png", "light sensor holder"), ("bench_box_base.png", "control box"))):
+    s = d.slide("An active test is the right choice, but not yet proven",
+                "The left column is what we can defend. The right column is what we cannot. Hourly charts are not enough, that part is solid. The cuff test looks "
+                "promising. Whether it warns in time, nobody can say before it has been repeated in the same patient, hour after hour. SepRx is built for exactly that.")
+    d.table(s, [["What the data say", "What the data do not say"],
+                ["Trends of variance and autocorrelation in hourly charts give no warning 6 hours before sepsis", "Whether signals recorded every second would"],
+                ["After an occlusion, patients with sepsis recover more slowly than healthy people", "Whether recovery slows down in the hours before shock"],
+                ["The programs of SepRx find slowing in simulated patients", "Whether the built device does so on a real arm"]],
+            M, 3.6, [15.3, 15.3], 20, 2.6)
+    d.text(s, ["The hypothesis is supported, not proven."], M, 15, W - 2 * M, 2, 22)
+
+    s = d.slide("Next step: build it and measure",
+                "Every wire in the CAD model is compared with the circuit by a program. The parts cost 200 to 300 dollars. The first real test will be an object whose recovery time "
+                "we know. The pass mark is written down: a median error below five percent. Patients come later, with an ethics committee and a medical partner.")
+    for i, (name, lab) in enumerate((("assembly_bench_open.png", "bench rig, box open"), ("assembly_optode_exploded.png", "light sensor"), ("assembly_patch_on_arm.png", "later: wearable version"))):
         x = M + i * 10.4
-        d.pic(s, CAD / f, x, 3.2, 9.8, 7, f"CAD drawing: {lab}")
+        d.pic(s, CAD / name, x, 3.2, 9.8, 7, f"CAD model: {lab}")
         d.text(s, [lab], x, 10.3, 9.8, 1, 18, align=PP_ALIGN.CENTER)
-    d.text(s, ["**Designed, not built.** Control program: 10 of 10 simulated safety scenarios passed.",
-               "**Simulation, not evidence:** alarm a median of 9.5-11 hours before shock, 1 false alarm in 90 stable patients.",
-               "**Order of work:** bench rig, test object with known recovery, then patients with ethics approval and a medical partner."],
+    d.text(s, ["**1. Bench rig:** parts for about 200-300 USD, the model agrees with the circuit wire by wire",
+               "**2. Object with a known recovery time:** median error below 5%, or the sensor has to change",
+               "**3. Patients:** with ethics approval and a medical partner"],
            M, 12.2, W - 2 * M, 5, 20, gap=10)
 
     s = d.slide("Thank you. Questions are welcome",
-                "Thank you. The code, the plan and all numbers are open. An AI assistant was used for code, statistics, literature search and the first draft of the texts. This is declared "
-                "in the documentation.")
+                "Thank you. Code, plan and all numbers are open under this link. An AI assistant was used for code, the CAD model, statistics, literature search and the "
+                "first draft of the texts. The declaration in the documentation lists it.")
     d.pic(s, qr("https://github.com/Blinchikee0/SepRx"), M, 4.2, 9, 9, "QR code: project repository")
     d.text(s, ["Code, analysis plan, results", "github.com/Blinchikee0/SepRx"], M, 13.6, 9, 2, 16, align=PP_ALIGN.CENTER)
     d.text(s, ["**Data:** Reyna et al., Crit Care Med 2020, PhysioNet, CC BY 4.0",
@@ -199,17 +226,21 @@ def main():
                "**AI use:** see the AI Use Declaration in the documentation"],
            12.6, 4.4, W - M - 12.6, 10, 20, gap=14)
 
-    s = d.slide("What we changed after writing the rules", "Use this slide if the jury asks whether we adjusted the analysis.", True)
-    d.table(s, [["Change", "Why", "Effect"],
-                ["Controls may serve several cases", "first run matched only 417 cases: undecided", "654 cases, narrower intervals, errors corrected for sharing"],
-                ["Late cases compared with themselves", "many have no controls", "0.46-0.53, nothing significant"],
-                ["Artificial slowing: new patient in each repeat", "one patient left a fixed offset", "fair estimate of sensitivity"],
-                ["Broader literature search", "first pooling: -4.44 to 0.16", "one more study: -3.27 to -0.52"],
-                ["Early and late cases shown apart", "late controls come from 221 long stays", "early cases alone: 0.48-0.52, inside the range"]],
-            M, 3.4, [10.6, 10, 10], 18, 1.9)
-    d.text(s, ["The limits (0.45-0.55), the indicators and the decision rules were not changed."], M, 15.4, W - 2 * M, 1.4, 20)
+    s = d.slide("Cuff and sensor head on the forearm", "For questions about how the measurement works. The cuff on the elbow side stops the blood. The two LEDs shine into "
+                "the muscle behind it, and two detectors at 15 and 30 millimetres catch what comes back. The far one looks deeper. The drawing is cut out of the CAD model.", True)
+    d.pic(s, FIG.parent / "sensor_placement.png", M, 3.0, W - 2 * M, 14.2, "Technical drawing: view from above, section along the arm, section across the arm")
 
-    s = d.slide("All numbers of the passive test", "Use this slide for questions about single indicators or the two hospitals.", True)
+    s = d.slide("What we changed after writing the rules", "For the question whether we adjusted the analysis until it fitted. Start with the last line of the slide.", True)
+    d.table(s, [["Change", "Reason", "What it did"],
+                ["One control may serve several cases", "only 417 cases found partners, result \"undecided\"", "654 cases; the errors count shared controls"],
+                ["Late cases against their own past", "many late cases have no controls", "0.46-0.53, nothing significant"],
+                ["Hidden slowing: new patient in each repeat", "one patient left a fixed offset", "sensitivity no longer depends on one record"],
+                ["Broader literature search", "three studies: -4.44 to 0.16", "one more study: -3.27 to -0.52"],
+                ["Early and late cases shown apart", "late controls are 221 long stays", "early cases alone: 0.48-0.52, inside the range"]],
+            M, 3.4, [10.6, 10, 10], 18, 1.9)
+    d.text(s, ["Not changed: the limits 0.45-0.55, the eight indicators and the decision rules."], M, 15.4, W - 2 * M, 1.4, 20)
+
+    s = d.slide("All numbers of the passive test", "For questions about a single indicator or about the two hospitals.", True)
     lab = {"HR": "Heart rate", "MAP": "Mean arterial pressure", "Resp": "Breathing rate", "O2Sat": "SpO2"}
     rows = [["Indicator", "AUROC", "90% interval", "p, corrected", "Hospital A", "Hospital B", "Onset up to 58 h"]]
     for k, n in lab.items():
@@ -218,12 +249,12 @@ def main():
             rows.append([f"{n}, {m}", f"{r['auroc']:.3f}", f"{r['ci90'][0]:.3f}-{r['ci90'][1]:.3f}", f"{r['p_holm']:.2f}",
                          *(f"{P['by_hospital'][h][f'{k}_{i}']['auroc']:.3f}" for h in "AB"), f"{P['by_onset_hour']['up to 58'][f'{k}_{i}']['auroc']:.3f}"])
     d.table(s, rows, M, 3.3, [10.6, 3, 4.6, 3.4, 3, 3, 3], 17, 1.15)
-    d.text(s, ["At the hour of onset itself heart rate variance reaches 0.54 (0.52-0.56): weak, and too late for a warning."],
+    d.text(s, ["If the trend runs up to the onset itself, heart rate variance reaches 0.54 (0.52-0.56): weak, and too late for a warning."],
            M, 14.8, W - 2 * M, 1.4, 20)
 
-    s = d.slide("Heart rate, hour by hour", "Use this slide to explain what variance and autocorrelation look like in the data.", True)
+    s = d.slide("Heart rate, hour by hour", "For the question what the two indicators look like in the data.", True)
     d.pic(s, FIG / "no_slowing.png", M, 3.2, W - 2 * M, 12, "Variance and autocorrelation of heart rate before sepsis")
-    d.text(s, ["Heart rate, 12-hour window. Shaded: 95% interval. Dashed line: 6 hours before onset."], M, 15.8, W - 2 * M, 1.2, 18, color=MUTED)
+    d.text(s, ["Heart rate in a 12-hour window. Shaded: 95% interval. Dashed line: 6 hours before onset."], M, 15.8, W - 2 * M, 1.2, 18, color=MUTED)
 
     out = HERE / "out" / "SepRx_Infomatrix2027_slides.pptx"
     d.p.core_properties.title, d.p.core_properties.author = "SepRx, INFOMATRIX-ASIA 2027", NAMES

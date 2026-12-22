@@ -62,25 +62,8 @@ def main():
                   f"cov={r['coverage']:.3f} size={r['set_size']:.2f} discordant={r['discordant']:.3f}")
     json.dump(rows, open(OUT / "results" / "exp04.json", "w"), indent=1)
 
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    fig, ax = plt.subplots(1, 2, figsize=(11, 3.8))
-    for feat, ls in (("ferritin+TNF", "-"), ("+cells+mechanoLPS", "--")):
-        for inc, c in zip((30, 60, 120), ("#c0392b", "#e67e22", "#2a6fdb")):
-            rr = [r for r in rows if r["incubation_min"] == inc and r["features"] == feat]
-            kd = [r["kd_M"] for r in rr]
-            ax[0].semilogx(kd, [r["auroc"] for r in rr], ls, color=c, marker="o", label=f"{inc} min, {feat}")
-            ax[1].semilogx(kd, [r["discordant"] for r in rr], ls, color=c, marker="o")
-    for a in ax:
-        a.invert_xaxis()
-        a.set_xlabel("aptamer K_d (M)  -> better affinity")
-        a.grid(alpha=0.3)
-    ax[0].set(ylabel="macro AUROC", title="Endotype discrimination vs sensor & incubation")
-    ax[1].set(ylabel="DISCORDANT rate (MALS & IP in set)", title="Safety-relevant ambiguity")
-    ax[0].legend(fontsize=7)
-    fig.tight_layout()
-    fig.savefig(OUT / "figures" / "exp04_endotype_design_space.png", dpi=130)
+    import fig_results
+    fig_results.tnf_sensor()
 
 
 if __name__ == "__main__":
