@@ -29,25 +29,24 @@ def load(name):
 
 
 def realdata():
-    q1 = load("exp12_physionet2019.json")
-    q1 = (q1 or {}).get("Q1_passive_csd") or json.load(open(ROOT / "benchmarks" / ".cache" / "exp12_q1.json"))
+    e25 = load("exp25_passive_matched.json")
     abl = load("exp12c_xcorr_confound.json")
     fig, (a, b) = plt.subplots(1, 2, figsize=(12, 4.3), gridspec_kw={"width_ratios": [1, 1.35]})
 
-    rows = [r for r in q1["auroc_by_lead"] if r["lead_h"] in (0, 6, 12)]
-    leads = sorted({r["lead_h"] for r in rows})
-    rng = np.random.default_rng(0)
-    for i, L in enumerate(leads):
-        v = [r["auroc"] for r in rows if r["lead_h"] == L]
-        a.scatter(i + rng.uniform(-0.12, 0.12, len(v)), v, s=22, color=BLUE, alpha=0.75)
-    a.axhline(0.5, color=GREY, ls="--", lw=1)
-    a.text(len(leads) - 0.55, 0.503, "chance", color=GREY, fontsize=9)
-    a.set_xticks(range(len(leads)), [f"{L} h" for L in leads])
-    a.set_xlim(-0.5, len(leads) - 0.3)
-    a.set_ylim(0.40, 0.70)
-    a.set_xlabel("lead time before sepsis onset")
-    a.set_ylabel("AUROC (sepsis vs control)")
-    a.set_title("A. Passive slowing-down trends, every indicator", loc="left", fontsize=11)
+    vit = {"HR": "heart rate", "MAP": "blood pressure (MAP)", "Resp": "breathing rate", "O2Sat": "SpO2"}
+    rows = [(f"{lab}, {kl}", e25["trend"]["6"][f"{v}_{k}"], BLUE)
+            for v, lab in vit.items() for k, kl in (("var", "variance"), ("ar1", "autocorrelation"))]
+    rows.append(("heart rate, mean level", e25["level"]["6"]["HR_level"], ORANGE))
+    yy = np.arange(len(rows))[::-1]
+    a.axvspan(0.45, 0.55, color=GREY, alpha=0.15, lw=0)
+    a.axvline(0.5, color=GREY, ls="--", lw=1)
+    for yi, (_, r, col) in zip(yy, rows):
+        a.plot(r["ci90"], [yi, yi], color=col, lw=2)
+        a.plot(r["auroc"], yi, "o", color=col, ms=6)
+    a.set_yticks(yy, [lab for lab, _, _ in rows], fontsize=9)
+    a.set_xlim(0.40, 0.65)
+    a.set_xlabel(f"matched AUROC, 90% interval ({e25['n_cases']} cases, 20 controls each)")
+    a.set_title("A. Trends 6 h before sepsis onset", loc="left", fontsize=11)
 
     order = [("clinical", "clinical features only"),
              ("+charting_freq", "+ charting frequency"),
@@ -64,7 +63,7 @@ def realdata():
     b.set_yticks(y, [lab for _, lab in order], fontsize=9)
     b.set_xlim(0, 0.24)
     b.set_xlabel("AUPRC, hour-level early warning (40,336 stays)")
-    b.set_title("B. The big gain comes from charting, not physiology", loc="left", fontsize=11)
+    b.set_title("B. The gain comes from charting habits", loc="left", fontsize=11)
     fig.suptitle("PhysioNet/CinC 2019 real ICU data", x=0.01, ha="left", fontsize=12, fontweight="bold")
     fig.tight_layout()
     fig.savefig(FIG / "realdata_physionet.png", dpi=150)

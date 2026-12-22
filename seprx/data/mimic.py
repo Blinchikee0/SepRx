@@ -171,11 +171,11 @@ def run_study(vitals: Dict[int, "pd.DataFrame"], onset: "pd.Series", leads=(0, 6
         if is_shock:
             t_ref = float(onset[sid])
         else:
-            if pool.size == 0:
+            # only onset times the stay really reaches; reading short stays at discharge instead biases the controls
+            fits = pool[pool <= df.index.max()]
+            if fits.size == 0:
                 continue
-            t_ref = float(rng.choice(pool))
-            if t_ref > df.index.max():
-                t_ref = float(df.index.max())
+            t_ref = float(rng.choice(fits))
         ind = indicator_series(df, window_h)
         for L in leads:
             if t_ref - L - trend_h - window_h < df.index.min():

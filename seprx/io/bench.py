@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+import threading
 from dataclasses import dataclass, field
 from typing import List
 
@@ -102,11 +103,19 @@ def analyze(path: str, personal: bool = True) -> None:
               + (f"  BP~{bp.sbp:.0f}/{bp.dbp:.0f} (MAP {bp.map:.0f})" if bp is not None and bp.ok else ""))
 
 
+def forward_keys(src, port) -> None:
+    """Send the known one-letter commands typed by the user to the board; everything else is ignored."""
+    for line in src:
+        key = line.strip().lower()
+        if key in ("s", "x", "r", "i"):
+            port.write(key.encode("ascii"))
+
+
 def log_serial(port: str, out: str, baud: int = 921600) -> None:
     import serial  # pyserial (optional dependency)
     with serial.Serial(port, baud, timeout=1) as s, open(out, "w", encoding="utf-8") as f:
-        print("logging... keys: type 's' + Enter in a second terminal is NOT supported here; use the device button "
-              "or a serial terminal. Ctrl+C to stop.")
+        print("logging. s + Enter starts a cycle, x aborts, r resets, i shows the state. Ctrl+C stops the log.")
+        threading.Thread(target=forward_keys, args=(sys.stdin, s), daemon=True).start()
         try:
             while True:
                 line = s.readline().decode("utf-8", errors="replace")

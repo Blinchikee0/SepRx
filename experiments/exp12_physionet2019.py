@@ -1,8 +1,7 @@
 """Experiment 12: REAL ICU data (PhysioNet/CinC 2019, 40,336 stays, 2 hospitals).
 
 Questions
-  Q1 (roadmap Step 1): do passive critical-slowing indicators of the vitals change before sepsis onset?
-      Kendall-tau trends of rolling indicators over 24 h before (onset - lead) vs. matched controls.
+  Q1 (roadmap Step 1, passive trends before onset) moved to experiment 25, which matches the controls by hour.
   Q2: does CSD information add predictive value to a strong early-warning model?
       HistGradientBoosting on causal hourly features: clinical only vs clinical + CSD vs CSD-only.
   Q3 (portability claim of the concept): train on hospital A, test on hospital B (and B -> A).
@@ -26,7 +25,7 @@ import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from seprx.data.physionet2019 import load, onsets  # noqa: E402
+from seprx.data.physionet2019 import load  # noqa: E402
 from seprx.data.sepsis_features import build_feature_table, normalized_utility  # noqa: E402
 
 DATA = ROOT / "data" / "physionet2019"
@@ -45,26 +44,6 @@ def features(df):
     CACHE.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(f, X=X, y=y, pid=pid, site=site, hour=hour, names=np.array(names, dtype=object))
     return X, y, pid, site, hour, names
-
-
-# Q1: passive CSD trends
-def q1_passive(df, rng):
-    from seprx.data.mimic import evaluate, run_study
-    on = onsets(df)
-    los = df.groupby("pid")["hour"].max()
-    keep_sep = on[(on >= 36) & (on <= los.reindex(on.index) + 6)].index
-    ctrl = los[(~los.index.isin(on.index)) & (los >= 36)].index
-    ctrl = rng.choice(np.array(ctrl), size=min(len(ctrl), 4 * len(keep_sep)), replace=False)
-    sel = set(keep_sep) | set(ctrl)
-    vit = {}
-    ren = {"HR": "hr", "MAP": "map", "Resp": "rr", "O2Sat": "spo2"}
-    for pid, g in df[df.pid.isin(sel)].groupby("pid"):
-        w = g.set_index("hour")[list(ren)].rename(columns=ren)
-        vit[pid] = w
-    onset = on.loc[keep_sep].astype(float)
-    study = run_study(vit, onset, leads=(0, 6, 12, 24), trend_h=24, window_h=12, rng=rng)
-    res = evaluate(study)
-    return {"n_sepsis": int(len(keep_sep)), "n_controls": int(len(ctrl)), "auroc_by_lead": res.to_dict("records")}
 
 
 # Q2/Q3: early-warning models
@@ -99,17 +78,6 @@ def main():
           flush=True)
     res = {"n_stays": int(df.pid.nunique()), "n_hours": int(len(df)),
            "n_sepsis_stays": int(df.groupby("pid").SepsisLabel.max().sum())}
-    t0 = time.time()
-    q1f = CACHE / "exp12_q1.json"
-    if q1f.exists():
-        res["Q1_passive_csd"] = json.load(open(q1f))
-    else:
-        res["Q1_passive_csd"] = q1_passive(df, rng)
-        CACHE.mkdir(parents=True, exist_ok=True)
-        json.dump(res["Q1_passive_csd"], open(q1f, "w"), default=float)
-    print(f"Q1 done in {time.time() - t0:.0f}s", flush=True)
-    json.dump(res, open(OUT / "exp12_physionet2019.json", "w"), indent=1, default=float)
-
     X, y, pid, site, hour, names = features(df)
     names = np.array(names)
     is_csd = np.array([n.startswith("csd_") for n in names])

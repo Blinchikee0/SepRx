@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "seprx"
-version = "0.6.1"
+version = "0.7.0"
 description = "SepRx: active-probing resilience monitor + functional immune endotyping for sepsis (SEPSIS-λ research code)"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -21,6 +21,7 @@ ml = ["torch>=2.1"]
 data = ["pandas>=1.5", "scikit-learn>=1.7"]
 cad = ["manifold3d>=3.0"]
 dev = ["pytest>=7", "ruff>=0.6"]
+docs = ["python-docx>=1.1", "python-pptx>=1.0", "openpyxl>=3.1", "qrcode>=7.4"]
 
 [project.scripts]
 seprx = "seprx.cli:main"
