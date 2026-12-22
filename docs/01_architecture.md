@@ -62,11 +62,11 @@ sequenceDiagram
 
 | Layer | Mechanism | Catches | Independent of |
 |---|---|---|---|
-| L1 software | FSM: 220 mmHg cap, abort at 240, valve closed at most 92 s, at least 10 min rest, at most 24 per day, 1 s watchdog | logic errors, leaks, sensor faults | |
+| L1 software | FSM: 220 mmHg cap, abort at 240, valve closed at most 92 s, at least 10 min rest and at most 24 per 24 h (aborted cycles count too), 1 s watchdog | logic errors, leaks, sensor faults | |
 | L2 hardware | 555 window (~120 s) in series with the pump and valve MOSFETs. The 555 RESET is pulled low by an LM393 comparator on a separate pressure sensor (250 mmHg) and by the NC STOP chain | MCU hang, firmware bug, failure of the main sensor, broken STOP wire | firmware |
 | L3 physics | normally open valve (no power means the cuff vents), mechanical relief valve at ~300 mmHg, Velcro | electronics or power failure | electronics |
 
-The L1 scenarios are checked by the host simulator in `firmware/bench_esp32/host_sim` (8 of 8 pass).
+The L1 scenarios are checked by the host simulator in `firmware/bench_esp32/host_sim` (10 of 10 pass).
 
 ## Where things are computed
 

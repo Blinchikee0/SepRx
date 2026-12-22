@@ -80,6 +80,8 @@ Cuff proximal, optics 2 cm distal to the edge of the bladder. Seated, arm on the
 python -m seprx.io.bench log --port COM5 --out session1.csv
 ```
 
+While it is logging, type `s` and Enter to start a cycle, `x` to abort, `r` to reset after an abort, `i` for the state.
+
 Send `s` from a separate monitor to start a cycle. After 3-5 cycles (with at least 10 min rest between them):
 
 ```powershell

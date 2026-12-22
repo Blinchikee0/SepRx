@@ -72,7 +72,7 @@ python -m seprx.data.mimic --synthetic 160 --out mimic_synth
 ### What it computes (`seprx/data/mimic.py`)
 
 - Shock: the first vasopressor in a Sepsis-3 patient with lactate above 2 mmol/L within 6 h either side.
-- Controls: Sepsis-3 without vasopressors, aligned to a pseudo-onset drawn from the distribution of shock onsets.
+- Controls: Sepsis-3 without vasopressors, aligned to a pseudo-onset drawn from the shock onsets that the stay reaches.
 - Signals: HR, MAP, RR, SpO2 as hourly medians, detrended causally (EMA, no look-ahead).
 - Indicators (12 h window): variance, AR(1), gamma(2)/gamma(1), HR-MAP cross-correlation.
 - Trend: Kendall tau of each indicator over the 24 h before "onset minus lead time".
@@ -80,12 +80,14 @@ python -m seprx.data.mimic --synthetic 160 --out mimic_synth
 
 ### Result on synthetic data (a pipeline check, not evidence)
 
-160 stays, 58 shocks: best indicator AUROC 0.87 (0 h), 0.71 (6 h), 0.64 (12 h), 0.61 (24 h), 0.63 (36 h).
+160 stays, 58 shocks: best indicator AUROC 0.70 (0 h), 0.61 (6 h), 0.63 (12 h), 0.58 (24 h), 0.64 (36 h).
+Before v0.7, controls with short stays were read at the end of the stay, and the same data gave 0.87 at 0 h: part of that
+number came from the unfair comparison.
 Picking the best of 13 indicators is optimistic (multiple comparisons). On real data, state the indicator and lead
 time in advance and treat the rest as exploratory.
 
-On PhysioNet 2019 the same kind of analysis gave AUROC of about 0.52, i.e. nothing (section 15 of the results). Keep
-that in mind before expecting much from MIMIC.
+On PhysioNet 2019 the same kind of analysis with matched controls gave AUROC of 0.48-0.52, i.e. nothing (section 30 of
+the results). Before trusting a MIMIC result, match the controls by hour in the same way (`exp25`). Keep that in mind before expecting much from MIMIC.
 
 ## How this fits the project
 

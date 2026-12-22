@@ -110,7 +110,7 @@ def main():
     ad, hr = e7.get("adaptive", {}), e7.get("hourly", {})
     text(a, 0.03, 0.86,
          "- Real ICU data (PhysioNet 2019, 40,336 patients): passive slowing down\n"
-         "  trends do not predict sepsis (AUROC 0.52). An active probe is needed.\n"
+         "  trends do not predict sepsis 6 h ahead (matched AUROC 0.48-0.52).\n"
          "- Time-to-shock forecast (v0.6): error 8-10 h -> 3-4 h, false alarms 4/30 -> 0/30.\n"
          "- Personal prior from the 3rd test: recovery-rate error 3.6% -> 0.7%.\n"
          f"- Adaptive occlusions (Bayesian design): {ad.get('occlusions_per_day', float('nan')):.1f}/day"
@@ -118,7 +118,7 @@ def main():
          f"- Calibrated intervals: Bayes 80% covers {100 * e9.get('raw_bayes_coverage', float('nan')):.0f}%,"
          f" {100 * e9.get('cqr_coverage', float('nan')):.0f}% after conformal correction.\n"
          "- Skin tone: StO2 off by up to 4 points, k_rec by 2% or less.\n"
-         "- Firmware: 8/8 safety scenarios, 3 independent safety layers.", 17)
+         "- Firmware: 10/10 safety scenarios, 3 independent safety layers.", 17)
 
     a = panel(fig, [0.02, 0.012, 0.96, 0.08], "8. Conclusions and limitations", color=RED)
     text(a, 0.02, 0.62,

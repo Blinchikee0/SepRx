@@ -150,17 +150,18 @@ the ImmunoChip stands on its own.
 
 ## 4a. First check on real data (v0.2, PhysioNet 2019, 40,336 patients)
 
-- Passive critical slowing down trends in hourly vital signs do not predict sepsis (AUROC 0.52 at 0-12 h lead time,
-  at least 1,161 cases and 1,561 controls).
+- Passive critical slowing down trends in hourly vital signs do not predict sepsis 6 h ahead: matched AUROC 0.478-0.524
+  for eight indicators, 654 cases with 20 controls each (v0.7; the first look in v0.2 had a flaw in its controls, see
+  [06_results.md](06_results.md), sections 15 and 30).
 - A strong early warning model does not get physiological information from them either. The apparent gain
   (AUPRC 0.108 to 0.183) came entirely from the HR-MAP correlation computed on forward-filled series. That feature
   encodes the nurses' charting pattern. Computed only on hours that were actually measured, it adds nothing
   (0.115 to 0.120).
-- So passive ICU data do not carry a robust resilience signal. That is empirical support for the report's main point
-  that an active probe is needed. A separate methods lesson: "dynamics" features on forward-filled series are easy to
+- So hourly ICU data do not carry a usable resilience signal. That motivates an active probe but does not prove that one
+  works; for that, see the published occlusion tests in [06_results.md](06_results.md), section 31. A separate methods lesson: "dynamics" features on forward-filled series are easy to
   confuse with charting artefacts.
 - For a research project this is a finished result on open data (CC BY 4.0) with no credentialing or ethics approval
-  needed: [06_results.md](06_results.md), section 15.
+  needed: [06_results.md](06_results.md), sections 15 and 30.
 
 ## 5. Research projects that need no patients and no money
 

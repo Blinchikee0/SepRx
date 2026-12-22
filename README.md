@@ -33,7 +33,7 @@ screen would say "DISCORDANT, do not use for drug choice". Reproduce it with
 
 ## Results
 
-### Real ICU data: passive monitoring does not see it coming
+### Real ICU data: hourly vital signs do not show it coming
 
 The first thing to check was whether the idea is needed at all: maybe ordinary ICU vital signs already show the
 critical slowing down. I tested that on the open PhysioNet/CinC 2019 data (40,336 ICU stays from two hospitals,
@@ -41,13 +41,26 @@ critical slowing down. I tested that on the open PhysioNet/CinC 2019 data (40,33
 
 ![PhysioNet results](docs/figures/realdata_physionet.png)
 
-- **A.** Trends in variance and autocorrelation of heart rate, blood pressure, breathing rate and SpO2 are at chance
-  level (AUROC about 0.5) at every lead time.
+- **A.** Six hours before sepsis, trends in variance and autocorrelation of heart rate, blood pressure, breathing rate and
+  SpO2 are at chance level: matched AUROC 0.48-0.52, and all eight 90% intervals stay inside 0.45-0.55, the range fixed in
+  advance as "no useful signal". 654 cases, each with 20 patients of the same hospital read at the same hour. The mean
+  heart rate does differ in the same patients (0.57), and artificial slowing added to real records is found, so the
+  method is not blind.
 - **B.** In a gradient boosting early warning model, one "dynamics" feature seemed to nearly double the AUPRC. It
   turned out to be an artefact: computed on forward-filled data it encodes when nurses chart, not how the heart and
   vessels interact. Computed only on hours that were actually measured, it adds nothing.
 
-So routine hourly data do not carry a usable resilience signal, which is the case for an active probe.
+So routine hourly data do not carry a usable resilience signal. That is the reason to try an active probe, not a proof
+that one works.
+
+### Published occlusion tests: recovery is slower in sepsis, mostly in shock
+
+![Published occlusion tests](docs/figures/infomatrix/vot_literature.png)
+
+Four published studies compared the recovery slope in sepsis with healthy volunteers: pooled Hedges g -1.89 (95% CI -3.27
+to -0.52). The support is thin. Without any one of the four studies the interval includes zero, and in the largest study
+patients with sepsis but no shock recovered as fast as patients without infection. I found no published
+hourly tests in the same patient before shock. Details: [docs/06_results.md](docs/06_results.md), sections 30 and 31.
 
 The early warning model itself is strong. In v0.4 I found that its early stopping was split by row, so hours of the
 same patient leaked into validation and training never stopped. With a validation set of whole patients:
@@ -127,7 +140,7 @@ valve) for roughly 150-250 USD. Parts list: [hardware/bom/bench_v0.csv](hardware
 
 The cuff can only stay inflated while three independent layers agree: the firmware (pressure cap, time limits,
 watchdog), a hardware 555 timer window with its own pressure comparator and a hard-wired STOP button, and the physics
-of a normally open valve plus a mechanical relief valve. The firmware state machine passes 8 of 8 fault scenarios in a
+of a normally open valve plus a mechanical relief valve. The firmware state machine passes 10 of 10 scenarios in a
 host simulator, and the Arduino part is compiled in CI with all warnings as errors.
 
 ## How to check it yourself
@@ -145,14 +158,15 @@ python -m seprx demo --out demo.png
 python hardware/cad/build.py
 ```
 
-- 85 tests cover the physics, the estimators (against closed forms and Monte Carlo), causality of the real-data
+- 92 tests cover the physics, the estimators (against closed forms and Monte Carlo), causality of the real-data
   features, the conformal guarantees, the calibration code, the personal prior, the tipping model shapes, the
   real-time alarm logic, the bench log parser and the demo.
 - GitHub Actions runs lint, the tests on Python 3.10 and 3.12, the CAD build, the firmware simulator and a compile
   check of the Arduino code on every push.
 - Every number above comes from a script in `experiments/` with a fixed seed. Raw outputs are in `docs/results/`.
 - Real data: `python -m seprx.data.physionet2019 download` fetches the PhysioNet 2019 files and checks their MD5
-  sums, then `python experiments/exp12_physionet2019.py` reproduces section 15.
+  sums, then `python experiments/exp25_passive_matched.py` reproduces section 30 in about half a minute and
+  `python experiments/exp12_physionet2019.py` the early warning models of section 15.
 
 ## Documentation
 
@@ -169,6 +183,7 @@ python hardware/cad/build.py
 | [08 Validation and ethics](docs/08_validation_ethics.md) | study phases, sample sizes, ethics |
 | [09 Real ICU data](docs/09_step1_mimic.md) | PhysioNet 2019 and MIMIC-IV pipelines |
 | [Poster](docs/poster/SepRx_poster.pdf) | A1 poster for a science fair |
+| [Infomatrix 2027](docs/infomatrix/README.md) | documentation, analysis plan, slides, poster and checklist for the competition |
 
 ## Repository layout
 
@@ -191,13 +206,13 @@ tests/          pytest suite
 
 ## Limitations
 
-- Apart from the PhysioNet analysis, results come from simulators that were built around the hypotheses. They show
+- Apart from the PhysioNet analysis and the published occlusion tests, results come from simulators that were built around the hypotheses. They show
   that the methods work, not that the hypotheses are true.
 - The immune side (TNF kinetics, cell images) is synthetic.
 - The bench rig has not been built yet. The Arduino part of the firmware is compiled against stub headers in CI,
   not yet against the real ESP32 libraries.
-- References in the docs were collected for a concept study and should be checked against the originals before
-  publication.
+- The references in the Infomatrix documentation were checked against PubMed and Crossref. Those in the older concept
+  documents were not.
 
 ## Data and licence
 

@@ -1,11 +1,12 @@
 # 06. Results of the computational experiments
 
 Every experiment can be reproduced with the scripts in `experiments/` (fixed seeds). Raw numbers are in
-`docs/results/*.json`. Except for sections 15, 19 and 22 (PhysioNet), all results come from the simulator. They test
+`docs/results/*.json`. Sections 15, 19, 22 and 30 (PhysioNet) and 31 (published measurements) use real data; all other
+results come from the simulator. They test
 the logic and the methods, not clinical performance. The sections are in the order the work was done; the table below
 gives the current numbers.
 
-## Current numbers at a glance (v0.6.1)
+## Current numbers at a glance (v0.7.0)
 
 | What | Number | Section |
 |---|---|---|
@@ -21,9 +22,10 @@ gives the current numbers.
 | Endotype, ferritin + TNF classifier: balanced accuracy, AUROC, discordant sets | 0.926, 0.983, 0.2% | 5 |
 | TNF sensor needed for a 30 min assay | K_d of 10 pM or better | 4 |
 | Neural SDE readout of k_rec without labels (Spearman, top 3 seeds by validation ELBO): 160 / 640 training sequences | 0.77-0.86 / 0.91 (eigenvalue; no seed below +0.63) | 20, 27 |
-| PhysioNet, passive slowing-down trends (AUROC) | 0.52 | 15 |
+| PhysioNet, passive slowing-down trends 6 h before onset: matched AUROC of 8 indicators | 0.478-0.524, all 90% intervals inside 0.45-0.55 | 30 |
+| Published occlusion tests, recovery slope in sepsis against healthy volunteers (4 studies) | Hedges g -1.89 (95% CI -3.27 to -0.52) | 31 |
 | PhysioNet early warning utility, within / A to B / B to A | 0.46 / 0.38 / 0.36 | 19, 22 |
-| Firmware fault scenarios in the host simulator | 8 of 8 | 10 |
+| Firmware scenarios in the host simulator | 10 of 10 | 10 |
 
 ## 1. Active vs passive (`exp01_passive_vs_active.py`)
 
@@ -149,9 +151,14 @@ immunoparalysis the screen says "DISCORDANT, do not use for drug choice" instead
 
 ## 10. Firmware (`firmware/bench_esp32/host_sim`)
 
-8 of 8 scenarios pass: normal cycle (SBP 120, estimate 119.1, occlusion exactly 60.0 s), STOP during the hold, leak,
-faulty hardware window, rest interval, SBP above the limit, 555 window too short, and a sweep of SBP 95-185 and HR
-55-120 (SBP error -4.1 to -0.5 mmHg).
+10 of 10 scenarios pass: normal cycle (SBP 120, estimate 119.1, occlusion exactly 60.0 s), STOP during the hold, leak,
+faulty hardware window, rest interval, rest and count after an aborted cycle, 24 cycles a day, SBP above the limit, 555
+window too short, and a sweep of SBP 95-185 and HR 55-120 (SBP error -4.1 to -0.5 mmHg).
+
+Two safety faults were found and fixed in v0.7.0. Before the fix, a cycle stopped in the middle of an occlusion did not
+start the 10 min rest and was not counted, so the arm could be occluded again 30 s later. And the daily counter was
+never cleared, so the device refused to work after 24 cycles until it was restarted. Cycles are now counted over a
+sliding 24 h, aborted ones included.
 
 ## 11. Are the time-to-tipping intervals honest? (`exp09_calibrated_time_to_tip.py`)
 
@@ -221,21 +228,12 @@ false alarm budget holds: 3 of 30 stable stays (10%, under the 20% budget).
 Open data, CC BY 4.0, downloaded from the official PhysioNet S3 bucket with an MD5 check of all 40,336 files (0
 errors). Citation: Reyna MA et al., Crit Care Med 48(2):210-217 (2020); doi:10.13026/v64v-d857.
 
-### Q1. Passive slowing down trends (step 1 of the report) do not work on real hourly vitals
+### Q1. Passive slowing down trends: replaced by section 30
 
-Kendall tau of the indicators (variance, AR(1), gamma2/gamma1, HR-MAP correlation) over the 24 h before
-"onset minus lead time", with causal detrending:
-
-| Lead time | Sepsis / control | Best indicator | AUROC |
-|---|---|---|---|
-| 0 h | 1,422 / 5,695 | HR variance | 0.524 |
-| 6 h | 1,281 / 3,300 | SpO2 AR(1) | 0.515 |
-| 12 h | 1,161 / 1,561 | HR AR(1) | 0.521 |
-| 24 h | 942 / 40 | (not interpretable with 40 controls) | - |
-
-A strong negative result for the passive approach, and direct empirical support for the main claim of SEPSIS-λ that
-passive observation does not give a reliable resilience signal. Caveats: hourly charting rather than continuous
-waveforms, and the endpoint is sepsis onset rather than septic shock.
+The first version of this analysis (v0.2 to v0.6.1) reported a best AUROC of 0.52. It had an error: a control patient whose
+stay was shorter than the drawn reference time was read at the end of the stay, just before discharge. It also had no
+confidence intervals, no correction for the number of indicators and no positive control. Section 30 repeats the question
+with controls matched by hour and hospital. The answer is the same, and now it can be checked.
 
 ### Q2-Q3. Early warning models: the apparent gain from "dynamics" is a charting artefact
 
@@ -751,3 +749,68 @@ Against v0.6.0 it trades about 0.01 of log-loss and 0.3-1.5 h of timing on the H
 | virtual trial, 40 + 40 | **v0.6.1 priors** | 24 | 100% | 13.5 h (IQR 9.3-20.2) | **0 of 40** |
 | adaptive scheduling, 20 + 20 | v0.6.1 priors, hourly | 24.3 | 100% | 11.5 h | 1 of 20 |
 | adaptive scheduling, 20 + 20 | v0.6.1 priors, adaptive | 11.4 (8.7) | 100% | 9.5 h | 0 of 20 |
+
+## 30. Passive trends again, with matched controls (`exp25_passive_matched.py`)
+
+The plan with its decision rule was written before the run, and the changes made afterwards are listed in it:
+[infomatrix/analysis_plan.md](infomatrix/analysis_plan.md).
+
+![Trends before sepsis](figures/infomatrix/passive_test.png)
+
+654 sepsis cases (onset at hour 42 to 230), each with 20 never-septic patients of the same hospital read at the same hour;
+4,316 different control stays. Trend = Kendall tau of the indicator over the 24 h that end 6 h before onset.
+
+| Indicator | Matched AUROC | 90% interval | p (Holm, 8 tests) | Hospital A / B |
+|---|---|---|---|---|
+| heart rate, variance | 0.524 | 0.503-0.544 | 0.44 | 0.533 / 0.520 |
+| heart rate, AR(1) | 0.486 | 0.465-0.506 | 0.96 | 0.539 / 0.465 |
+| MAP, variance | 0.497 | 0.476-0.517 | 1.00 | 0.481 / 0.503 |
+| MAP, AR(1) | 0.510 | 0.489-0.531 | 1.00 | 0.508 / 0.511 |
+| breathing rate, variance | 0.478 | 0.457-0.499 | 0.59 | 0.492 / 0.472 |
+| breathing rate, AR(1) | 0.494 | 0.474-0.514 | 1.00 | 0.497 / 0.493 |
+| SpO2, variance | 0.520 | 0.499-0.540 | 0.60 | 0.507 / 0.524 |
+| SpO2, AR(1) | 0.520 | 0.500-0.540 | 0.59 | 0.522 / 0.520 |
+
+- All eight intervals lie inside 0.45-0.55, the range fixed in advance as "no useful signal".
+- The data do contain a sign of sepsis at the same hour: the plain mean heart rate gives 0.570 (95% CI 0.537-0.602).
+- The method can see slowing down. Artificial slowing with 1.5 times the patient's own SD, added to real records, is
+  found by the heart rate AR(1) in every run; with 1 SD in 60% of runs; with 0.5 SD never. Variance is much less
+  sensitive (65% of runs at 3 SD).
+- Shuffled labels give 0.500. Twelve variants of the window settings give 0.457-0.531.
+- At the hour of onset itself (lead 0) the trend of the heart rate variance reaches 0.540 (95% CI 0.517-0.564, p = 0.001
+  before correction). That is weak and gives no warning time.
+- 637 of the 1,291 eligible cases have no 20 controls; 610 of them are in hospital A, where no never-septic record goes past
+  hour 58. After hour 58 the controls come from 221 unusually long stays of hospital B. With onset up to hour 58 (308
+  cases, many controls in both hospitals) the eight AUROC values are 0.483-0.519, and all 90% intervals are still inside
+  0.45-0.55. After hour 58 (346 cases) they are 0.456-0.535 and some intervals are wider than the range.
+- All 732 cases with onset at hour 78 or later, compared with their own trend 36 h earlier: 0.464-0.531, nothing
+  significant.
+
+What this does not show: hourly charting says nothing about signals sampled every second, the endpoint is sepsis and not
+septic shock, and weak slowing (below about 1 SD) would have been missed. Ghalati et al. (Sci Rep 2019;9:12888) report
+transitions a median of 35 h before septic shock in MIMIC-III with a different method, a model's surprise loss, and
+found variance and autocorrelation weaker than their measure.
+
+This result motivates an active probe. It does not prove that an active probe works.
+
+## 31. Is recovery after an occlusion slower in sepsis? Published measurements (`exp26_vot_literature.py`)
+
+![Published occlusion tests](figures/infomatrix/vot_literature.png)
+
+Five published studies give the StO2 recovery slope with its spread and group sizes.
+
+| Comparison | Studies | Pooled Hedges g (95% CI, Hartung-Knapp) |
+|---|---|---|
+| sepsis vs healthy volunteers | 4 | -1.89 (-3.27 to -0.52) |
+| sepsis vs patients without infection | 3 | -0.87 (-2.28 to 0.54) |
+| septic shock vs sepsis without shock | 2 | -0.90 (-3.17 to 1.38) |
+
+By the rule fixed in advance the statement "recovery is slower in sepsis" is confirmed, but the support is thin:
+
+- the first pooling, with three studies, gave -2.14 (-4.44 to 0.16) and was "not confirmed". A broader search found one
+  more study that fits the unchanged rule, and that changed the outcome. Leave any one of the four out and the interval
+  includes 0 again;
+- in the largest study (Shapiro 2011) patients with sepsis but without shock recovered as fast as patients without
+  infection (3.9 against 3.8 %/s). Only septic shock was slower (2.4 %/s);
+- all these are comparisons between groups of people who are already ill or healthy. We found no published hourly tests in
+  the same patient in the hours before shock, which is what SepRx would have to measure.

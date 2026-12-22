@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.7.0: two real-data tests with fixed rules, two firmware safety faults, competition documents
+
+Data
+- Experiment 25 replaces the first question of exp. 12. The old version read controls with short stays at discharge and had
+  no intervals. Now 654 cases are matched with 20 controls each by hospital and hour, with an equivalence range fixed in
+  advance, Holm correction, positive and negative controls. Eight indicators give AUROC 0.478-0.524 six hours before
+  onset, all inside 0.45-0.55 (docs/06, section 30).
+- Experiment 26 pools published occlusion tests: slower recovery in sepsis than in healthy volunteers, g -1.89 (-3.27 to
+  -0.52), with the weak points written next to it (docs/06, section 31).
+- `seprx/stats/matched.py`: matched AUROC with clustered errors, equivalence test, Holm, random-effects pooling.
+- `mimic.run_study` draws the reference time of a control only from hours the stay reaches.
+
+Firmware
+- An aborted occlusion now starts the 10 min rest and counts towards the daily limit. Before, a new cycle could start
+  right after a reset.
+- The limit of 24 cycles works over a sliding 24 h. Before, the counter was never cleared.
+- Movement between two NIRS frames is latched, so short movements are no longer lost.
+- 10 host simulator scenarios (8 before).
+
+Other
+- `seprx.io.bench log` forwards the commands s, x, r and i to the board, so a cycle can be started while logging.
+- `docs/infomatrix/`: documents for Infomatrix 2027.
+- 92 tests.
+
 ## 0.6.1: fewer false alarms, an honest interval, a hedge between the two hypotheses
 
 Three weak points of 0.6.0, each with a rule written into exp. 24 before it ran (docs/06, section 29).

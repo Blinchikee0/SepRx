@@ -33,6 +33,8 @@ like a false positive. Apart from AUROC, the key metric is false alarms per pati
 
 ## Submitting to a science competition
 
+For Infomatrix 2027 (section Science and Data) everything is in [infomatrix/](infomatrix/README.md). In general:
+
 1. Question: can we predict the transition to septic shock by measuring the recovery rate after a standard
    perturbation, and can we tell a dynamic mechanism apart from a plain biomarker?
 2. Hypothesis in falsifiable form: the square-root law ([00_assessment.md](00_assessment.md), section 4).
@@ -43,6 +45,7 @@ like a false positive. Apart from AUROC, the key metric is false alarms per pati
 
 ## Before you submit
 
-- Check every reference against the original source.
+- Read every paper you cite. The bibliographic data in the Infomatrix documentation were checked against PubMed and
+  Crossref in December 2026.
 - Read the competition rules on outside help and software tools, and declare what they ask for.
 - Pin the code version (a git tag) and the experiment seeds.
