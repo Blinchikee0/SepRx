@@ -5,18 +5,13 @@
 #include <Arduino.h>
 #include <SPI.h>
 
-struct NirsFrame {
-  uint32_t t_ms;
-  int32_t dark[2];
-  int32_t i760[2];
-  int32_t i850[2];
-};
+#include "nirs_frame.h"
 
 class NirsFrontEnd {
  public:
   bool begin(SPIClass& spi, int cs, int drdy, int led760, int led850);
-  // averages `n_avg` raw frames (~ 5 ms each) -> one output frame
-  NirsFrame read_frame(uint8_t n_avg = 20);
+  // averages `n_avg` raw frames (about 7 ms each) -> one output frame
+  NirsFrame read_frame(uint8_t n_avg = 16);
 
  private:
   int32_t read_channel_(uint8_t mux);

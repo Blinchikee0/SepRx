@@ -71,4 +71,4 @@ def test_logger_forwards_only_known_commands():
     from seprx.io.bench import forward_keys
     port = io.BytesIO()
     forward_keys(io.StringIO("s\nhello\nX\n\ni\n"), port)
-    assert port.getvalue() == b"sxi"
+    assert port.getvalue() == b"s\nx\ni\n"

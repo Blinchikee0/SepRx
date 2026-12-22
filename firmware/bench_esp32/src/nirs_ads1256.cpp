@@ -7,7 +7,7 @@ constexpr uint8_t REG_STATUS = 0x00, REG_MUX = 0x01, REG_ADCON = 0x02, REG_DRATE
 constexpr uint8_t DRATE_2000SPS = 0xB0;
 constexpr uint8_t MUX_D1 = 0x08;   // AIN0 vs AINCOM  (detector 1, 15 mm)
 constexpr uint8_t MUX_D2 = 0x18;   // AIN1 vs AINCOM  (detector 2, 30 mm)
-constexpr uint32_t LED_SETTLE_US = 300;
+constexpr uint32_t LED_SETTLE_US = 800;   // 8 time constants of the slower amplifier (30 mm: 10 MOhm x 10 pF = 100 us)
 }  // namespace
 
 void NirsFrontEnd::cmd_(uint8_t c) {
@@ -83,6 +83,7 @@ NirsFrame NirsFrontEnd::read_frame(uint8_t n_avg) {
   // with zero intensities, which the PC side turns into a gap (NaN) instead of a wrong value.
   int64_t acc[3][2] = {{0, 0}, {0, 0}, {0, 0}};
   uint8_t cnt[3][2] = {{0, 0}, {0, 0}, {0, 0}};
+  int32_t highest = 0;
   const uint8_t muxes[2] = {MUX_D1, MUX_D2};
   for (uint8_t k = 0; k < n_avg; ++k) {
     for (int src = 0; src < 3; ++src) {   // 0 dark, 1 = 760, 2 = 850
@@ -93,6 +94,7 @@ NirsFrame NirsFrontEnd::read_frame(uint8_t n_avg) {
         int32_t v = read_channel_(muxes[d]);
         if (v != INT32_MIN) {
           acc[src][d] += v;
+          if (v > highest) highest = v;
           ++cnt[src][d];
         }
       }
@@ -105,14 +107,16 @@ NirsFrame NirsFrontEnd::read_frame(uint8_t n_avg) {
   bool ok = true;
   for (int src = 0; src < 3; ++src)
     for (int d = 0; d < 2; ++d) ok &= 2 * cnt[src][d] >= n_avg && cnt[src][d] > 0;
+  if (!ok) {
+    f.flags = NirsFrame::TIMEOUT;
+    return f;
+  }
+  if (highest >= kMaxLinearCounts) f.flags |= NirsFrame::SATURATED;
   for (int d = 0; d < 2; ++d) {
-    if (!ok) {
-      f.dark[d] = f.i760[d] = f.i850[d] = 0;
-      continue;
-    }
     f.dark[d] = (int32_t)(acc[0][d] / cnt[0][d]);
     f.i760[d] = (int32_t)(acc[1][d] / cnt[1][d]) - f.dark[d];
     f.i850[d] = (int32_t)(acc[2][d] / cnt[2][d]) - f.dark[d];
+    if (f.dark[d] > kMaxLinearCounts / 2) f.flags |= NirsFrame::AMBIENT;
   }
   return f;
 }

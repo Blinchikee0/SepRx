@@ -26,10 +26,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Host simulation of the VOT state machine
+      - name: Scenarios on the simulated arm
         working-directory: firmware/bench_esp32/host_sim
         run: |
-          g++ -std=c++17 -O1 -Wall -I../src sim_main.cpp ../src/vot_fsm.cpp ../src/oscillometry.cpp -o sim
+          g++ -std=c++17 -O1 -Wall -Wextra -Werror -I../src sim_main.cpp ../src/vot_fsm.cpp ../src/oscillometry.cpp ../src/protocol.cpp ../src/app.cpp -o sim
           ./sim
-      - name: Compile check of the Arduino glue against stub headers
-        run: sh firmware/bench_esp32/host_sim/check_arduino_glue.sh
+  firmware-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build for the ESP32-S3
+        working-directory: firmware/bench_esp32
+        run: |
+          python -m pip install platformio
+          pio run -e esp32s3

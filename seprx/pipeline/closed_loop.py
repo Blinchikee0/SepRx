@@ -17,7 +17,7 @@ from ..endotype.synth import AssayConfig, ImmuneSample, sample_cohort, to_matrix
 from ..ews.cusum import BaselineCUSUM
 from ..ews.tipping import TippingForecaster, TippingPosterior
 from ..koopman.consistency import ConsistencyMonitor
-from ..koopman.dmd import recovery_rate_dmd, recovery_rate_dmd_batch  # noqa: F401
+from ..koopman.dmd import recovery_rate_dmd_batch
 from ..physio.microvascular import vot_curve, MicrovascularParams
 from ..signal.vot import VOTFit, VOTFitPrior, VOTRecord, fit_vot, patient_prior
 
@@ -118,6 +118,8 @@ class SepRxMonitor:
         valid = np.isfinite(rec.sto2) & (~rec.motion if rec.motion is not None else True)
         model = vot_curve(rec.t, mp, rec.t_occ, rec.t_rel)
         r = (rec.sto2 - model)[valid]
+        seen = np.isfinite(rec.sto2)
+        observed = np.interp(rec.t, rec.t[seen], rec.sto2[seen])         # the DMD needs an even time grid without gaps
         rho = float(np.clip(np.corrcoef(r[:-1], r[1:])[0, 1], 0, 0.95)) if r.size > 3 else 0.0
         sd = float(np.std(r))
         rng = np.random.default_rng(int(1e3 * rec.meta.get("t_h", 0)) + 7)
@@ -125,7 +127,7 @@ class SepRxMonitor:
         w = rng.standard_normal((n_boot, rec.t.size))
         w[:, 0] /= np.sqrt(1 - rho**2)
         E = lfilter([sd * np.sqrt(1 - rho**2)], [1.0, -rho], w, axis=1)
-        Y = np.vstack([rec.sto2, model[None, :] + E])
+        Y = np.vstack([observed, model[None, :] + E])
         base_win = (rec.t >= rec.t_occ - 30) & (rec.t < rec.t_occ)
         bases = np.r_[fit.features["s_base"], np.median(Y[1:, base_win], axis=1)]
         rates = recovery_rate_dmd_batch(rec.t, Y, rec.t_rel, bases)       # row 0 = observed

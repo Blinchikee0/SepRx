@@ -1,9 +1,10 @@
+import copy
 import pickle
 
 import numpy as np
 
 from seprx.ews.cusum import BaselineCUSUM, BaselinePrior
-from seprx.physio.patient import random_patient
+from seprx.physio.patient import VirtualPatient, random_patient
 from seprx.pipeline.closed_loop import SepRxMonitor, doctor_screen_text
 from seprx.signal.vot import VOTFit
 
@@ -87,3 +88,18 @@ def test_virtual_patient_pickles():
     pt = random_patient(np.random.default_rng(2), septic=True)
     clone = pickle.loads(pickle.dumps(pt))
     assert clone.mu_fn(30.0) == pt.mu_fn(30.0)
+
+
+def test_monitor_survives_missing_frames():
+    rng = np.random.default_rng(1)
+    whole, gappy = SepRxMonitor(), SepRxMonitor()
+    pt = VirtualPatient(seed=4, p_motion=0, p_incomplete=0)
+    for h in range(8):
+        rec = pt.vot_record(float(h))
+        whole.ingest(float(h), rec)
+        cut = copy.deepcopy(rec)
+        cut.sto2[rng.choice(cut.sto2.size, 20, replace=False)] = np.nan
+        gappy.ingest(float(h), cut)
+    assert [s.valid for s in gappy.history] == [s.valid for s in whole.history]
+    assert np.allclose(np.log(gappy.K), np.log(whole.K), atol=0.05)
+    assert all(np.isfinite(s.consistency["z"]) for s in gappy.history if s.valid)

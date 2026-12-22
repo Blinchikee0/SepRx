@@ -173,6 +173,17 @@ def srs_sto2(I_nA: np.ndarray, geom: OptodeGeometry = OptodeGeometry(),
     return float(c[0] / c.sum()), c
 
 
+def srs_sto2_many(I: np.ndarray, geom: OptodeGeometry = OptodeGeometry(), h: float = SRS_H) -> np.ndarray:
+    """srs_sto2 for a whole series, I of shape (n, n_wl, 2)."""
+    A = -np.log10(np.maximum(np.asarray(I, float), 1e-12))
+    slope = (A[:, :, 1] - A[:, :, 0]) / (geom.rho2_cm - geom.rho1_cm)
+    rho_bar = 0.5 * (geom.rho1_cm + geom.rho2_cm)
+    kmua = (LN10 * slope - 2.0 / rho_bar) ** 2 / (3.0 * (1.0 - h * np.array(geom.wavelengths, float)))
+    E = LN10 * np.array([EXTINCTION[wl] for wl in geom.wavelengths])
+    c = np.maximum(np.linalg.solve(E, kmua.T), 1e-12)
+    return c[0] / c.sum(axis=0)
+
+
 def mbll_changes(dOD: np.ndarray, rho_cm: float, dpf: np.ndarray | float = 4.0,
                  wavelengths: Tuple[int, int] = (760, 850)) -> np.ndarray:
     """ΔOD (n_wl, ...) -> [Δc_HbO2, Δc_HHb] in micromolar via the modified Beer-Lambert law."""
@@ -205,7 +216,6 @@ def simulate_sto2_series(sto2_true: np.ndarray, rng: np.random.Generator, tissue
     """Pass a true StO2 trajectory through optics + detector noise + SRS inversion (vectorised)."""
     s = np.clip(np.asarray(sto2_true, float), 0.0, 1.0)
     rhos = np.array([geom.rho1_cm, geom.rho2_cm])
-    wls = np.array(geom.wavelengths, float)
     I = np.empty((s.size, len(geom.wavelengths), 2))
     c_tot = tissue.thb_uM * 1e-6
     for i, wl in enumerate(geom.wavelengths):
@@ -214,14 +224,7 @@ def simulate_sto2_series(sto2_true: np.ndarray, rng: np.random.Generator, tissue
                + tissue.melanin_mua * (wl / 760.0) ** -3.5)
         R = farrell_reflectance(rhos[None, :], mua[:, None], tissue.musp(wl), tissue.n_tissue)
         I[:, i, :] = 10.0 * 1e-3 * R * 0.07 * 0.5 * 1e9
-    I = np.maximum(add_detector_noise(I, rng, **noise_kw), 1e-12)
-    A = -np.log10(I)
-    slope = (A[:, :, 1] - A[:, :, 0]) / (geom.rho2_cm - geom.rho1_cm)
-    rho_bar = 0.5 * (geom.rho1_cm + geom.rho2_cm)
-    kmua = (LN10 * slope - 2.0 / rho_bar) ** 2 / (3.0 * (1.0 - SRS_H * wls[None, :]))
-    E = LN10 * np.array([EXTINCTION[wl] for wl in geom.wavelengths])
-    c = np.maximum(np.linalg.solve(E, kmua.T), 1e-12)
-    out = c[0] / c.sum(axis=0)
+    out = srs_sto2_many(add_detector_noise(I, rng, **noise_kw), geom)
     return calib(out) if calib is not None else out
 
 

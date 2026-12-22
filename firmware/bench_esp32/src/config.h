@@ -20,7 +20,7 @@ constexpr int SAFE_ARM = 16;      // edge -> NPN -> 100 nF -> 555 TRIG (starts t
 constexpr int SAFE_OK_SENSE = 17; // 555 output (via divider): hardware window open
 constexpr int STOP_SENSE = 18;    // NC mushroom STOP chain (LOW = pressed or wire broken)
 constexpr int OVERP_SENSE = 21;   // LM393 output from the independent analog sensor (LOW = overpressure)
-constexpr int P_SAFETY_ADC = 1;   // XGZP6847A analog output (cross-check only)
+constexpr int P_SAFETY_ADC = 1;   // XGZP6847A through 100k/200k, compared with the MPRLS
 constexpr int ECG_ADC = 3;        // AD8232 output
 constexpr int BUZZER = 2;
 constexpr int LED_ARMED = 38;
@@ -38,7 +38,11 @@ struct VotConfig {
   float p_default_mmHg = 180.0f;      // used only if oscillometry fails AND allow_default_target
   bool allow_default_target = false;  // safer default: abort if SBP cannot be estimated
   float hold_band_mmHg = 6.0f;        // top-up hysteresis during hold
+  float p_tight_mmHg = 10.0f;         // while the artery is closed the cuff stays this far above the systolic pressure,
+  uint32_t p_tight_ms = 1000;         // a shorter dip than this is forgiven
   float p_empty_mmHg = 5.0f;          // "cuff empty" threshold
+  float p_disagree_mmHg = 25.0f;      // the two pressure sensors may differ by this much...
+  uint32_t p_disagree_ms = 500;       // ...or for this long, then the cycle is aborted
   uint32_t inflate_timeout_ms = 30000;
   // software limit on total valve-closed time (inflation <= 30 s + occlusion 60 s + margin).
   // The 555 hardware window is 120 s nominal (1 MOhm x 110 uF; 96-144 s with tolerance) and

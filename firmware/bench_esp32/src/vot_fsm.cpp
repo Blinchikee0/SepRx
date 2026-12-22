@@ -1,5 +1,11 @@
 #include "vot_fsm.h"
 
+#include <math.h>
+
+namespace {
+constexpr uint32_t kDayMs = 24UL * 60UL * 60UL * 1000UL;
+}
+
 const char* phase_name(Phase p) {
   switch (p) {
     case Phase::IDLE: return "IDLE";
@@ -15,11 +21,36 @@ const char* phase_name(Phase p) {
   return "?";
 }
 
-bool VotFsm::start(uint32_t t) {
-  if (ph_ != Phase::IDLE && ph_ != Phase::DONE) return false;
-  if (have_last_end_ && (t - last_end_) < cfg_.min_rest_ms) return false;
+const char* refusal_name(Refusal r) {
+  switch (r) {
+    case Refusal::NONE: return "none";
+    case Refusal::BUSY: return "busy";
+    case Refusal::RESTING: return "resting";
+    case Refusal::DAILY_LIMIT: return "daily limit";
+  }
+  return "?";
+}
+
+Refusal VotFsm::refusal(uint32_t t) {
+  if (ph_ != Phase::IDLE && ph_ != Phase::DONE) return Refusal::BUSY;
+  if (have_last_end_ && t - last_end_ < cfg_.min_rest_ms) return Refusal::RESTING;
   forget_old_(t);
-  if (n_recent_ >= cfg_.max_cycles_per_day || n_recent_ >= kMaxPerDay) return false;
+  if (n_recent_ >= cfg_.max_cycles_per_day || n_recent_ >= kMaxPerDay) return Refusal::DAILY_LIMIT;
+  return Refusal::NONE;
+}
+
+uint32_t VotFsm::wait_ms(uint32_t t) const {
+  uint32_t wait = 0;
+  if (have_last_end_ && t - last_end_ < cfg_.min_rest_ms) wait = cfg_.min_rest_ms - (t - last_end_);
+  if (n_recent_ >= cfg_.max_cycles_per_day || n_recent_ >= kMaxPerDay) {
+    const uint32_t age = t - recent_[0];
+    if (age < kDayMs && kDayMs - age > wait) wait = kDayMs - age;
+  }
+  return wait;
+}
+
+bool VotFsm::start(uint32_t t) {
+  if (refusal(t) != Refusal::NONE) return false;
   mk_ = CycleMarkers();
   mk_.t_start = t;
   osc_.reset();
@@ -27,6 +58,7 @@ bool VotFsm::start(uint32_t t) {
   armed_sent_ = false;
   pressurised_ = false;
   t_baseline_first_ = t;
+  t_agree_ = t;
   enter_(Phase::PRECHECK, t);
   return true;
 }
@@ -38,6 +70,14 @@ void VotFsm::reset() {
   }
 }
 
+void VotFsm::restore(uint16_t cycles, uint32_t t) {
+  if (cycles == 0) return;
+  n_recent_ = cycles < kMaxPerDay ? cycles : kMaxPerDay;
+  for (uint16_t i = 0; i < n_recent_; ++i) recent_[i] = t;
+  last_end_ = t;
+  have_last_end_ = true;
+}
+
 void VotFsm::cuff_used_(uint32_t t) {
   if (!pressurised_) return;
   pressurised_ = false;
@@ -47,9 +87,8 @@ void VotFsm::cuff_used_(uint32_t t) {
 }
 
 void VotFsm::forget_old_(uint32_t t) {
-  const uint32_t day_ms = 24UL * 60UL * 60UL * 1000UL;
   uint16_t k = 0;
-  while (k < n_recent_ && t - recent_[k] >= day_ms) ++k;
+  while (k < n_recent_ && t - recent_[k] >= kDayMs) ++k;
   if (k == 0) return;
   for (uint16_t i = k; i < n_recent_; ++i) recent_[i - k] = recent_[i];
   n_recent_ -= k;
@@ -78,7 +117,12 @@ FsmOutputs VotFsm::step(const FsmInputs& in) {
   if (in.stop) return abort_("STOP pressed / STOP chain open", in.t_ms);
   if (in.overpressure) return abort_("hardware overpressure comparator", in.t_ms);
   if (!in.sensor_ok) return abort_("pressure sensor fault", in.t_ms);
-  if (in.p_mmHg > cfg_.p_abort_mmHg) return abort_("software overpressure", in.t_ms);
+  if (!in.light_ok) return abort_("light sensor silent", in.t_ms);
+  if (!in.motion_ok) return abort_("motion sensor fault", in.t_ms);
+  if (in.p_mmHg > cfg_.p_abort_mmHg || in.p_safety_mmHg > cfg_.p_abort_mmHg)
+    return abort_("software overpressure", in.t_ms);
+  if (fabsf(in.p_mmHg - in.p_safety_mmHg) <= cfg_.p_disagree_mmHg) t_agree_ = in.t_ms;
+  if (in.t_ms - t_agree_ > cfg_.p_disagree_ms) return abort_("pressure sensors disagree", in.t_ms);
   if (valve_was_closed_ && (in.t_ms - t_valve_closed_) > cfg_.max_valve_closed_ms)
     return abort_("max valve-closed time exceeded", in.t_ms);
   if (valve_was_closed_ && !in.safe_ok) return abort_("hardware safety window closed", in.t_ms);
@@ -87,6 +131,7 @@ FsmOutputs VotFsm::step(const FsmInputs& in) {
   switch (ph_) {
     case Phase::PRECHECK:
       if (in.p_mmHg > cfg_.p_empty_mmHg) return abort_("cuff not empty at start", in.t_ms);
+      if (in.safe_ok) return abort_("hardware window open before arming", in.t_ms);
       enter_(Phase::BASELINE, in.t_ms);
       break;
 
@@ -127,6 +172,7 @@ FsmOutputs VotFsm::step(const FsmInputs& in) {
         mk_.target = target;
         mk_.t_occ = in.t_ms;
         pumping_ = false;
+        t_tight_ = in.t_ms;
         enter_(Phase::HOLD, in.t_ms);
       }
       break;
@@ -135,6 +181,9 @@ FsmOutputs VotFsm::step(const FsmInputs& in) {
     case Phase::HOLD:
       if (in.p_mmHg < mk_.target - cfg_.hold_band_mmHg) pumping_ = true;
       if (in.p_mmHg >= mk_.target) pumping_ = false;
+      // below the systolic pressure blood flows in but not out, which hurts and measures nothing
+      if (in.p_mmHg > mk_.sbp + cfg_.p_tight_mmHg) t_tight_ = in.t_ms;
+      if (in.t_ms - t_tight_ > cfg_.p_tight_ms) return abort_("cuff pressure lost during the occlusion", in.t_ms);
       if (dt >= cfg_.occlusion_ms) {
         mk_.t_rel = in.t_ms;
         enter_(Phase::DEFLATE, in.t_ms);

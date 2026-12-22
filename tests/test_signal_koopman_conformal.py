@@ -6,8 +6,9 @@ from seprx.conformal.classification import SplitConformalClassifier, class_cover
 from seprx.conformal.regression import CQR, SplitConformalRegressor
 from seprx.filtering.particle import particle_filter
 from seprx.koopman.dmd import dmd, dmdc, hankel_dmd, svht_rank
+from seprx.physio.microvascular import MicrovascularParams, vot_curve
 from seprx.physio.patient import VirtualPatient
-from seprx.signal.vot import fit_vot
+from seprx.signal.vot import VOTRecord, fit_vot
 
 
 def test_vot_fit_recovers_k_rec():
@@ -32,6 +33,22 @@ def test_vot_qc_flags_motion():
     pt = VirtualPatient(seed=6, p_motion=1.0, p_incomplete=0)
     flagged = sum(not fit_vot(pt.vot_record(0.0)).ok for _ in range(5))
     assert flagged >= 4
+
+
+def test_vot_fit_survives_missing_frames():
+    rng = np.random.default_rng(3)
+    t = np.arange(0, 240, 0.1)
+    p = MicrovascularParams(s_art=0.97, m=2.5e-3, q0=0.0125, h=4.0, tau_h=30.0)
+    s = vot_curve(t, p, 60.0, 120.0) + rng.normal(0, 0.004, t.size)
+    full = fit_vot(VOTRecord(t=t, sto2=s, t_occ=60.0, t_rel=120.0))
+    gaps = s.copy()
+    gaps[rng.choice(t.size, 60, replace=False)] = np.nan       # the board sends such frames as zeros
+    fit = fit_vot(VOTRecord(t=t, sto2=gaps, t_occ=60.0, t_rel=120.0))
+    assert full.ok and fit.ok, fit.reasons
+    assert abs(np.log(fit.k_rec / full.k_rec)) < 0.05
+    gaps[(t > 70) & (t < 100)] = np.nan
+    assert "too many missing samples" in fit_vot(VOTRecord(t=t, sto2=gaps, t_occ=60.0, t_rel=120.0)).reasons
+    assert not fit_vot(VOTRecord(t=t, sto2=np.full(t.size, np.nan), t_occ=60.0, t_rel=120.0)).ok
 
 
 def test_dmd_recovers_complex_pair():

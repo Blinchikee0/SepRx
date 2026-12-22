@@ -20,7 +20,8 @@ dependencies = [
 ml = ["torch>=2.1"]
 data = ["pandas>=1.5", "scikit-learn>=1.7"]
 cad = ["manifold3d>=3.0"]
-dev = ["pytest>=7", "ruff>=0.6"]
+rig = ["pyserial>=3.5"]
+dev = ["pytest>=7", "ruff>=0.6", "ziglang>=0.13"]
 docs = ["python-docx>=1.1", "python-pptx>=1.0", "openpyxl>=3.1", "qrcode>=7.4"]
 
 [project.scripts]
@@ -28,6 +29,9 @@ seprx = "seprx.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["seprx*"]
+
+[tool.setuptools.package-data]
+"seprx.bedside" = ["page.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

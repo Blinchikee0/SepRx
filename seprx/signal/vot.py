@@ -57,18 +57,20 @@ def _ols_slope(t, y):
 
 
 def model_free_features(rec: VOTRecord) -> Dict[str, float]:
-    t, s = rec.t, rec.sto2
+    seen = np.isfinite(rec.sto2)          # a frame the ADC missed is a gap, not a number
+    t, s = rec.t[seen], rec.sto2[seen]
     base = (t >= rec.t_occ - 30) & (t < rec.t_occ)
     occ = (t >= rec.t_occ + 5) & (t < rec.t_rel)
     rec10 = (t >= rec.t_rel + 1) & (t < rec.t_rel + 11)
     post = t >= rec.t_rel
     s_base = float(np.median(s[base])) if base.any() else np.nan
-    s_min = float(np.min(s[(t >= rec.t_occ) & (t < rec.t_rel + 3)]))
+    low = (t >= rec.t_occ) & (t < rec.t_rel + 3)
+    s_min = float(np.min(s[low])) if low.any() else np.nan
     s_peak = float(np.max(s[post])) if post.any() else np.nan
     mid = 0.5 * (s_min + s_base)
     above = np.flatnonzero(post & (s >= mid))
     t50 = float(t[above[0]] - rec.t_rel) if above.size else np.nan
-    dt = np.median(np.diff(t))
+    dt = np.median(np.diff(t)) if t.size > 1 else np.nan
     auc = float(np.sum(np.clip(s[post] - s_base, 0, None)) * dt)
     occ_a = (t >= rec.t_occ + 3) & (t < rec.t_occ + 0.5 * (rec.t_rel - rec.t_occ) + 1)
     occ_b = (t >= rec.t_occ + 0.5 * (rec.t_rel - rec.t_occ) + 1) & (t < rec.t_rel)
@@ -124,6 +126,9 @@ def fit_vot(rec: VOTRecord, s_art_fixed: Optional[float] = None,
     out = VOTFit()
     feats = model_free_features(rec)
     out.features = feats
+    if not np.isfinite([feats["s_base"], feats["s_min"], feats["s_peak"]]).all():
+        out.reasons = ["no signal before, during or after the occlusion"]
+        return out
     valid = np.ones_like(rec.t, dtype=bool) if rec.motion is None else ~np.asarray(rec.motion, bool)
     valid &= np.isfinite(rec.sto2)
     t, s = rec.t[valid], rec.sto2[valid]
@@ -316,14 +321,14 @@ def fit_series(records: List[VOTRecord], personal_prior_after: int = 10, se: str
 
 def quality_check(rec: VOTRecord, fit: VOTFit,
                   min_desat_pct_s: float = 0.05, max_baseline_slope: float = 0.05, min_decel: float = 0.9,
-                  min_r2: float = 0.90, max_resid_sd: float = 0.02, max_rel_se: float = 0.5):
+                  min_r2: float = 0.90, max_resid_sd: float = 0.02, max_rel_se: float = 0.5, max_missing: float = 0.1):
     reasons = []
     f = fit.features
-    if rec.motion is not None:
-        m = np.asarray(rec.motion, bool)
-        crit = (rec.t >= rec.t_occ - 30) & (rec.t < rec.t_rel + 60)
-        if np.any(m & crit):
-            reasons.append("motion during critical window")
+    crit = (rec.t >= rec.t_occ - 30) & (rec.t < rec.t_rel + 60)
+    if rec.motion is not None and np.any(np.asarray(rec.motion, bool) & crit):
+        reasons.append("motion during critical window")
+    if crit.any() and np.mean(~np.isfinite(rec.sto2[crit])) > max_missing:
+        reasons.append("too many missing samples")
     if not (f.get("desat_slope_pct_s", 0) < -min_desat_pct_s):
         reasons.append("insufficient desaturation (incomplete occlusion?)")
     # complete occlusion -> linear desaturation (q = 0); residual inflow -> exponential, decelerating

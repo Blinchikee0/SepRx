@@ -19,6 +19,7 @@ import concurrent.futures as cf
 import hashlib
 import pathlib
 import sys
+import threading
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -55,7 +56,7 @@ def list_keys(prefix: str = PREFIX) -> List[Tuple[str, int, str]]:
         token = nxt.text
 
 
-_local = __import__("threading").local()
+_local = threading.local()
 
 
 def _session():
